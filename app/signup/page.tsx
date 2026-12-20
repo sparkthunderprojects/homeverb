@@ -1,3 +1,4 @@
+export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { SignupForm } from '@/components/auth/signup-form';

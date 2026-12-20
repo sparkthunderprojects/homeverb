@@ -1,3 +1,4 @@
+export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { PublicNav } from '@/components/layout/public-nav';
 import { StatusBadge } from '@/components/property/status-badge';
