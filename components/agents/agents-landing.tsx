@@ -11,21 +11,21 @@ export function AgentsLanding({ total, cities }: { total: number; cities: [strin
   ];
   return (
     <>
-      <section className="bg-gradient-to-b from-[#124E50] to-[#0f4244] px-4 pb-14 pt-14 text-center text-white sm:pt-20 lg:pb-20">
+      {/* the logo image IS the hero banner */}
+      <section className="bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/estate-agent-logos.webp" alt="Reeds Rains, Connells, Your Move, Foxtons, Purple Bricks, Savills, Yopa, Chancellors, William H Brown, Hunters, Knight Frank and haart" width={776} height={318} className="mx-auto block h-auto w-full max-w-6xl px-2 pt-4 sm:px-6 sm:pt-6" />
+      </section>
+      <section className="bg-gradient-to-b from-[#124E50] to-[#0f4244] px-4 pb-12 pt-10 text-center text-white sm:pt-12">
         <div className="mx-auto max-w-7xl">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">Find an estate agent near you</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-teal-100">Search {total ? `${total.toLocaleString()} ` : ''}estate agents across the UK by name, town or postcode, on a list, grid or map.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">Find an estate agent near you</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-lg text-teal-100">Search {total ? `${total.toLocaleString()} ` : ''}estate agents across the UK by name, town or postcode, on a list, grid or map.</p>
           <AgentHeroSearch />
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {chips.map(([l, h]) => (
               <Link key={l} href={h} className="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-white/20">{l}</Link>
             ))}
           </div>
-          <div className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl bg-white p-3 shadow-xl shadow-slate-900/25 sm:p-5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/estate-agent-logos.webp" alt="Logos of well-known UK estate agents" width={776} height={318} className="h-auto w-full" />
-          </div>
-          <p className="mt-3 text-sm text-teal-100">From household names to local independents.</p>
         </div>
       </section>
 
