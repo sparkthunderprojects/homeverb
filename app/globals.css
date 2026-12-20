@@ -80,3 +80,18 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Homeverb map pins */
+.hv-pin-wrap { background: transparent !important; border: 0 !important; }
+.hv-pin {
+  display: inline-block; transform: translate(-50%, -50%);
+  white-space: nowrap; border-radius: 9999px; padding: 4px 10px;
+  font-size: 12px; font-weight: 800; line-height: 1.2;
+  background: #124E50; color: #fff; border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.35); cursor: pointer;
+  transition: transform .12s ease, background .12s ease;
+}
+.hv-pin:hover, .hv-pin.hv-active { background: #D9A41E; color: #111; transform: translate(-50%, -50%) scale(1.12); }
+.hv-pin.hv-selected { background: #7c3aed; color: #fff; transform: translate(-50%, -50%) scale(1.15); }
+.hv-measure-dot { width: 10px; height: 10px; border-radius: 9999px; background: #fff; border: 3px solid #124E50; }
+.leaflet-container { font-family: inherit; }
