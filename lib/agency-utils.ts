@@ -16,6 +16,7 @@ export type Agency = {
   claimed: boolean;
   agent_id: string | null;
   listing_count: number;
+  distance_miles?: number | null;
 };
 
 export const AGENCY_COLS =

@@ -98,3 +98,17 @@
 
 .hv-tiles-light { filter: grayscale(0.85) contrast(0.92) brightness(1.06); }
 .hv-tiles-soft { filter: saturate(0.5) contrast(0.88) brightness(1.07); }
+
+/* agency map markers */
+.hv-dot {
+  display: block; width: 16px; height: 16px; transform: translate(-50%, -50%);
+  border-radius: 9999px; background: #64748b; border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgba(0,0,0,.4); cursor: pointer;
+  transition: transform .12s ease, background .12s ease;
+}
+.hv-dot.hv-claimed { background: #124E50; }
+.hv-dot:hover, .hv-dot.hv-active { background: #D9A41E; transform: translate(-50%, -50%) scale(1.35); }
+.hv-dot.hv-selected { background: #7c3aed; transform: translate(-50%, -50%) scale(1.4); }
+.hv-pin.hv-unclaimed { background: #475569; }
+.hv-pin.hv-unclaimed:hover, .hv-pin.hv-unclaimed.hv-active { background: #D9A41E; color: #111; }
+.hv-pin.hv-unclaimed.hv-selected { background: #7c3aed; color: #fff; }
