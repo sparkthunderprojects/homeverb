@@ -10,8 +10,6 @@ import { MapView, type MapProperty } from '@/components/property/map-view';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { PropertyCardCompact } from '@/components/property/property-card-compact';
 import { SaveSearchButton } from '@/components/property/save-search';
-import { PropertyStrip } from '@/components/property/property-strip';
-import { useSaved } from '@/components/property/saved-provider';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 
 const PAGE_SIZE = 20;
@@ -33,7 +31,6 @@ export function SearchExperience({
   radiusApplied: boolean;
   radiusMissed: boolean;
 }) {
-  const { recent } = useSaved();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [view, setView] = useState<ViewMode>('list');
@@ -295,7 +292,6 @@ export function SearchExperience({
           </aside>
         </div>
 
-        <PropertyStrip ids={recent} title="Recently viewed" />
       </main>
       <CompareBarWrapper />
     </>

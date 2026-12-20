@@ -6,7 +6,13 @@ import { Heart } from 'lucide-react';
 const SAVED_KEY = 'hv_saved';
 const RECENT_KEY = 'hv_recent';
 
+export type DrawerTab = 'saved' | 'recent';
+
 type Ctx = {
+  drawer: DrawerTab | null;
+  openDrawer: (tab: DrawerTab) => void;
+  closeDrawer: () => void;
+  clearRecent: () => void;
   saved: string[];
   recent: string[];
   isSaved: (id: string) => boolean;
@@ -33,6 +39,13 @@ function write(key: string, v: string[]) {
 export function SavedProvider({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
+  const [drawer, setDrawer] = useState<DrawerTab | null>(null);
+  const openDrawer = useCallback((t: DrawerTab) => setDrawer(t), []);
+  const closeDrawer = useCallback(() => setDrawer(null), []);
+  const clearRecent = useCallback(() => {
+    write(RECENT_KEY, []);
+    setRecent([]);
+  }, []);
 
   useEffect(() => {
     setSaved(read(SAVED_KEY));
@@ -62,8 +75,8 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(
-    () => ({ saved, recent, isSaved: (id) => saved.includes(id), toggle, addRecent }),
-    [saved, recent, toggle, addRecent],
+    () => ({ saved, recent, isSaved: (id) => saved.includes(id), toggle, addRecent, drawer, openDrawer, closeDrawer, clearRecent }),
+    [saved, recent, toggle, addRecent, drawer, openDrawer, closeDrawer, clearRecent],
   );
   return <SavedContext.Provider value={value}>{children}</SavedContext.Provider>;
 }

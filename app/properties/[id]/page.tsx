@@ -13,7 +13,6 @@ import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
 import { PropertyStrip } from '@/components/property/property-strip';
 import { MobileContactBar } from '@/components/property/mobile-contact-bar';
-import { RecentStrip } from '@/components/property/recent-strip';
 import { TrackView } from '@/components/property/saved-provider';
 import { formatMoney, formatPrice, shortDate } from '@/lib/property-utils';
 import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark, Video, FileText, Box, Check } from 'lucide-react';
@@ -185,7 +184,6 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         </div>
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
-        <RecentStrip exclude={property.id} />
       </div>
       <div className="h-20 lg:hidden" />
       <MobileContactBar phone={agent?.phone ?? null} />

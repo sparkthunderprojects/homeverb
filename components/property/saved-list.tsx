@@ -6,7 +6,7 @@ import { useSaved } from '@/components/property/saved-provider';
 import { PropertyStrip } from '@/components/property/property-strip';
 
 export function SavedList() {
-  const { saved, recent } = useSaved();
+  const { saved } = useSaved();
   return (
     <>
       {saved.length === 0 ? (
@@ -19,7 +19,6 @@ export function SavedList() {
       ) : (
         <PropertyStrip ids={saved} title={`${saved.length} saved ${saved.length === 1 ? 'home' : 'homes'}`} />
       )}
-      <PropertyStrip ids={recent} title="Recently viewed" />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Search } from 'lucide-react';
+import { NavDrawerButtons } from '@/components/layout/nav-drawer-buttons';
 import { MobileMenu } from '@/components/layout/mobile-menu';
 
 const link = 'rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white';
@@ -29,11 +30,11 @@ export function PublicNav() {
           <Link href="/properties?listing_type=rent" className={link}>Rent</Link>
           <Link href="/match" className={link}>Match</Link>
           <Link href="/estate-agents" className={link}>Agents</Link>
-          <Link href="/saved" className={link}>Saved</Link>
           <Link href="/mortgage-calculator" className={`${link} hidden lg:inline-block`}>Mortgages</Link>
+          <NavDrawerButtons className="ml-1" />
           <Link href="/dashboard/login" className={`${link} ml-1 border border-white/25`}>For agents</Link>
         </nav>
-        <div className="ml-auto sm:ml-0 md:hidden"><MobileMenu /></div>
+        <div className="ml-auto flex items-center sm:ml-0 md:hidden"><NavDrawerButtons /><MobileMenu /></div>
       </div>
 
       <div className="border-t border-white/10 px-4 py-2 sm:hidden">

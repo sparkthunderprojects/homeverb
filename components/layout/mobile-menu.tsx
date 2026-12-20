@@ -9,7 +9,6 @@ const LINKS: [string, string][] = [
   ['Homes to rent', '/properties?listing_type=rent'],
   ['Match quiz', '/match'],
   ['Find an estate agent', '/estate-agents'],
-  ['Saved homes', '/saved'],
   ['Mortgage calculator', '/mortgage-calculator'],
   ['Stamp duty calculator', '/stamp-duty-calculator'],
   ['For agents', '/dashboard/login'],
