@@ -24,6 +24,7 @@ export function PublicFooter() {
           <ul className={col}>
             <li><Link href="/mortgage-calculator" className="hover:text-white">Mortgage calculator</Link></li>
             <li><Link href="/stamp-duty-calculator" className="hover:text-white">Stamp duty calculator</Link></li>
+            <li><Link href="/sold-prices" className="hover:text-white">Sold house prices</Link></li>
             <li><Link href="/estate-agents" className="hover:text-white">Find an estate agent</Link></li>
           </ul>
         </div>

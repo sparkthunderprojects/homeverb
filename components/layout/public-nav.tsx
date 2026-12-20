@@ -29,6 +29,7 @@ export function PublicNav() {
           <Link href="/properties?listing_type=sale" className={link}>Buy</Link>
           <Link href="/properties?listing_type=rent" className={link}>Rent</Link>
           <Link href="/match" className={link}>Match</Link>
+          <Link href="/sold-prices" className={`${link} hidden sm:inline-block`}>Sold prices</Link>
           <Link href="/estate-agents" className={link}>Agents</Link>
           <Link href="/mortgage-calculator" className={`${link} hidden lg:inline-block`}>Mortgages</Link>
           <NavDrawerButtons className="ml-1" />
