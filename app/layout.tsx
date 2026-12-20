@@ -1,0 +1,25 @@
+import './globals.css';
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import { CompareProvider } from '@/components/property/compare-provider';
+
+const inter = Inter({ subsets: ['latin'] });
+
+export const metadata: Metadata = {
+  title: 'Homeverb',
+  description: 'Find your next home on Homeverb',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body className={inter.className}>
+        <CompareProvider>{children}</CompareProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,318 @@
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
+import { AgentNav } from '@/components/layout/agent-nav';
+import {
+  Rss,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  Link2,
+  Link2Off,
+  Loader2,
+  Building2,
+  Image as ImageIcon,
+  ArrowRightCircle,
+  ArrowLeftCircle,
+} from 'lucide-react';
+
+const connectionStatusConfig = {
+  pending: {
+    label: 'Not Connected',
+    icon: Loader2,
+    color: 'text-slate-500',
+    bg: 'bg-slate-100',
+    border: 'border-slate-200',
+    description: 'Your BLM feed has not been connected yet. Properties will not import until a connection is established.',
+  },
+  connected: {
+    label: 'Connected',
+    icon: CheckCircle2,
+    color: 'text-emerald-700',
+    bg: 'bg-emerald-50',
+    border: 'border-emerald-200',
+    description: 'Your BLM feed is connected and importing properties automatically.',
+  },
+  error: {
+    label: 'Connection Error',
+    icon: AlertCircle,
+    color: 'text-red-700',
+    bg: 'bg-red-50',
+    border: 'border-red-200',
+    description: 'There was a problem receiving your feed. Please check the error details below.',
+  },
+  disconnected: {
+    label: 'Disconnected',
+    icon: Link2Off,
+    color: 'text-slate-600',
+    bg: 'bg-slate-100',
+    border: 'border-slate-200',
+    description: 'Your BLM feed has been disconnected. Contact support to reconnect.',
+  },
+} as const;
+
+export default async function DashboardFeedsPage() {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect('/dashboard/login');
+
+  const { data: agentUser } = await supabase
+    .from('agent_users')
+    .select('id, agent_id, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!agentUser) redirect('/dashboard/login');
+
+  // Get agent details
+  const { data: agent } = await supabase
+    .from('agents')
+    .select('id, name')
+    .eq('id', agentUser.agent_id)
+    .maybeSingle();
+
+  // Get feeds with full connection info
+  const { data: feeds } = await supabase
+    .from('blm_feeds')
+    .select(`
+      id,
+      name,
+      feed_url,
+      feed_type,
+      is_active,
+      connection_status,
+      connection_url,
+      connection_notes,
+      last_connection_attempt_at,
+      last_import_at,
+      last_import_status,
+      last_import_message,
+      last_property_count,
+      created_at,
+      blm_feed_logs (
+        id,
+        status,
+        message,
+        properties_processed,
+        properties_created,
+        properties_updated,
+        properties_withdrawn,
+        images_processed,
+        created_at
+      )
+    `)
+    .eq('agency_id', agentUser.agent_id)
+    .order('created_at', { ascending: false });
+
+  // Get property count for this agency
+  const { count: propertyCount } = await supabase
+    .from('properties')
+    .select('id', { count: 'exact', head: true })
+    .eq('agency_id', agentUser.agent_id);
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <AgentNav userEmail={user.email || ''} />
+
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Property Feed</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Manage your BLM property feed connection
+          </p>
+        </div>
+
+        {(feeds || []).length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-center">
+            <Rss className="mb-3 h-10 w-10 text-slate-300" />
+            <p className="text-sm font-medium text-slate-900">No property feed configured</p>
+            <p className="mt-1 max-w-sm text-sm text-slate-500">
+              Your agency does not have a BLM feed set up yet. Contact our support team to connect your property feed and start importing listings automatically.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {(feeds || []).map((feed) => {
+              const status = feed.connection_status as keyof typeof connectionStatusConfig;
+              const statusConfig = connectionStatusConfig[status] || connectionStatusConfig.pending;
+              const StatusIcon = statusConfig.icon;
+              const hasErrors = feed.last_import_status === 'error' || feed.last_import_status === 'partial';
+              const logs = (feed.blm_feed_logs || []).sort(
+                (a: { created_at: string }, b: { created_at: string }) =>
+                  new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+              );
+
+              return (
+                <div key={feed.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  {/* Feed header with connection status */}
+                  <div className={`flex items-start gap-3 border-b px-5 py-4 ${statusConfig.bg} ${statusConfig.border}`}>
+                    <StatusIcon className={`mt-0.5 h-5 w-5 shrink-0 ${statusConfig.color}`} />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-base font-semibold text-slate-900">{feed.name}</h2>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${statusConfig.bg} ${statusConfig.color} border ${statusConfig.border}`}>
+                          {statusConfig.label}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {statusConfig.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Feed details */}
+                  <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2">
+                    <div className="bg-white px-5 py-3">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Feed Type</p>
+                      <p className="mt-1 text-sm font-medium text-slate-900 uppercase">{feed.feed_type}</p>
+                    </div>
+                    <div className="bg-white px-5 py-3">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Properties Imported</p>
+                      <p className="mt-1 text-sm font-medium text-slate-900">{propertyCount || 0} total</p>
+                    </div>
+                    <div className="bg-white px-5 py-3">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Last Connection Attempt</p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        {feed.last_connection_attempt_at
+                          ? new Date(feed.last_connection_attempt_at).toLocaleString('en-GB')
+                          : 'Never'}
+                      </p>
+                    </div>
+                    <div className="bg-white px-5 py-3">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Last Successful Import</p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        {feed.last_import_at && feed.last_import_status === 'success'
+                          ? new Date(feed.last_import_at).toLocaleString('en-GB')
+                          : 'No successful imports yet'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Connection URL */}
+                  {feed.connection_url && (
+                    <div className="border-t border-slate-100 px-5 py-3">
+                      <div className="flex items-center gap-2 text-sm">
+                        <Link2 className="h-4 w-4 text-slate-400" />
+                        <span className="text-slate-500">Feed URL:</span>
+                        <span className="truncate font-mono text-xs text-slate-700">{feed.connection_url}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Error display */}
+                  {hasErrors && feed.last_import_message && (
+                    <div className="border-t border-red-100 bg-red-50 px-5 py-3">
+                      <div className="flex items-start gap-2">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                        <div>
+                          <p className="text-sm font-medium text-red-800">Feed Error</p>
+                          <p className="mt-0.5 text-sm text-red-700">{feed.last_import_message}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Agent notes */}
+                  {feed.connection_notes && (
+                    <div className="border-t border-slate-100 px-5 py-3">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Notes</p>
+                      <p className="mt-1 text-sm text-slate-600">{feed.connection_notes}</p>
+                    </div>
+                  )}
+
+                  {/* Import history */}
+                  <div className="border-t border-slate-200 px-5 py-4">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Import History
+                    </h3>
+                    {logs.length > 0 ? (
+                      <div className="space-y-2">
+                        {logs.slice(0, 10).map((log: {
+                          id: string;
+                          status: string;
+                          message: string | null;
+                          properties_processed: number;
+                          properties_created: number;
+                          properties_updated: number;
+                          properties_withdrawn: number;
+                          images_processed: number;
+                          created_at: string;
+                        }) => (
+                          <div key={log.id} className="rounded-lg border border-slate-100 px-3 py-2.5">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                                <span className="text-sm text-slate-600">
+                                  {new Date(log.created_at).toLocaleString('en-GB')}
+                                </span>
+                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                  log.status === 'success' ? 'bg-emerald-100 text-emerald-700' :
+                                  log.status === 'error' ? 'bg-red-100 text-red-700' :
+                                  'bg-amber-100 text-amber-700'
+                                }`}>
+                                  {log.status}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                              <span className="flex items-center gap-1">
+                                <Building2 className="h-3 w-3" />
+                                {log.properties_processed} processed
+                              </span>
+                              {log.properties_created > 0 && (
+                                <span className="flex items-center gap-1 text-emerald-600">
+                                  <ArrowRightCircle className="h-3 w-3" />
+                                  {log.properties_created} new
+                                </span>
+                              )}
+                              {log.properties_updated > 0 && (
+                                <span className="flex items-center gap-1 text-blue-600">
+                                  <ArrowLeftCircle className="h-3 w-3" />
+                                  {log.properties_updated} updated
+                                </span>
+                              )}
+                              {log.properties_withdrawn > 0 && (
+                                <span className="text-red-600">{log.properties_withdrawn} withdrawn</span>
+                              )}
+                              {log.images_processed > 0 && (
+                                <span className="flex items-center gap-1">
+                                  <ImageIcon className="h-3 w-3" />
+                                  {log.images_processed} images
+                                </span>
+                              )}
+                            </div>
+                            {log.message && log.status !== 'success' && (
+                              <p className="mt-1.5 text-xs text-slate-500">{log.message}</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 py-4 text-sm text-slate-500">
+                        <Clock className="h-4 w-4 text-slate-400" />
+                        No imports yet — your feed has not been received
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Help section */}
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+          <h3 className="text-sm font-semibold text-slate-900">About BLM Feeds</h3>
+          <p className="mt-1 text-sm text-slate-600">
+            BLM (Blm Software) is the standard property data feed format used by UK estate agents. Your feed sends us your property listings automatically, including photos, prices, and status changes. We match each property by its unique BLM property ID so updates never create duplicates.
+          </p>
+          <p className="mt-2 text-sm text-slate-600">
+            To connect your feed, contact our support team with your BLM feed URL and branch details. Once connected, properties will appear in your dashboard automatically.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
