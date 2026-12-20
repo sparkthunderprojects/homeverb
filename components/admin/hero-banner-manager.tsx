@@ -75,7 +75,7 @@ export function HeroBannerManager({
 
       // Upload to Supabase Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('hero-banners')
+        .from('homeverb-hero-banners')
         .upload(filePath, selectedFile, {
           cacheControl: '3600',
           upsert: false,
@@ -90,7 +90,7 @@ export function HeroBannerManager({
 
       // Get the public URL
       const { data: urlData } = supabase.storage
-        .from('hero-banners')
+        .from('homeverb-hero-banners')
         .getPublicUrl(uploadData.path);
 
       const publicUrl = urlData.publicUrl;
