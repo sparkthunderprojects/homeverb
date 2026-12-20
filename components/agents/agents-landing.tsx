@@ -17,14 +17,14 @@ export function AgentsLanding({ total, cities }: { total: number; cities: [strin
         className="relative flex min-h-[540px] items-center justify-center overflow-hidden bg-white bg-cover bg-center px-4 py-16 sm:min-h-[600px]"
         style={{ backgroundImage: "url('/estate-agent-logos.webp')" }}
       >
-        <div className="absolute inset-0 bg-white/55" aria-hidden />
+        <div className="absolute inset-0 bg-[#0d3a3c]/80" aria-hidden />
         <div className="relative z-10 w-full max-w-4xl text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#0d3a3c] drop-shadow-[0_1px_0_rgba(255,255,255,0.8)] sm:text-5xl md:text-6xl">Find an estate agent near you</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg font-medium text-slate-800 sm:text-xl">Search {total ? `${total.toLocaleString()} ` : ''}estate agents across the UK by name, town or postcode.</p>
+          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">Find an estate agent near you</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg font-medium text-teal-50 sm:text-xl">Search {total ? `${total.toLocaleString()} ` : ''}estate agents across the UK by name, town or postcode.</p>
           <div className="mt-8"><AgentHeroSearch /></div>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {chips.map(([l, h]) => (
-              <Link key={l} href={h} className="rounded-full bg-[#124E50] px-3.5 py-1.5 text-sm font-medium text-white shadow transition hover:bg-[#0d3a3c]">{l}</Link>
+              <Link key={l} href={h} className="rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/25">{l}</Link>
             ))}
           </div>
         </div>
