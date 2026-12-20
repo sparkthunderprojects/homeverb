@@ -12,6 +12,12 @@ export interface FilterState {
   max_price: string;
   min_bedrooms: string;
   max_bedrooms: string;
+  radius: string;
+  keywords: string;
+  tenure: string;
+  chain_free: boolean;
+  new_home: boolean;
+  reduced: boolean;
 }
 
 const defaultFilters: FilterState = {
@@ -22,6 +28,12 @@ const defaultFilters: FilterState = {
   max_price: '',
   min_bedrooms: '',
   max_bedrooms: '',
+  radius: '',
+  keywords: '',
+  tenure: '',
+  chain_free: false,
+  new_home: false,
+  reduced: false,
 };
 
 const propertyTypeOptions = [
@@ -68,6 +80,12 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
       max_price: searchParams.get('max_price') || '',
       min_bedrooms: searchParams.get('bedrooms') || '',
       max_bedrooms: searchParams.get('max_bedrooms') || '',
+      radius: searchParams.get('radius') || '',
+      keywords: searchParams.get('keywords') || '',
+      tenure: searchParams.get('tenure') || '',
+      chain_free: searchParams.get('chain_free') === '1',
+      new_home: searchParams.get('new_home') === '1',
+      reduced: searchParams.get('reduced') === '1',
     };
   }, [searchParams]);
 
@@ -106,9 +124,17 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
     if (filters.max_price) params.set('max_price', filters.max_price);
     if (filters.min_bedrooms) params.set('bedrooms', filters.min_bedrooms);
     if (filters.max_bedrooms) params.set('max_bedrooms', filters.max_bedrooms);
+    if (filters.radius) params.set('radius', filters.radius);
+    if (filters.keywords) params.set('keywords', filters.keywords);
+    if (filters.tenure) params.set('tenure', filters.tenure);
+    if (filters.chain_free) params.set('chain_free', '1');
+    if (filters.new_home) params.set('new_home', '1');
+    if (filters.reduced) params.set('reduced', '1');
+    const sort = searchParams.get('sort');
+    if (sort) params.set('sort', sort);
     const qs = params.toString();
     return `/properties${qs ? `?${qs}` : ''}`;
-  }, []);
+  }, [searchParams]);
 
   const applyFilters = () => {
     router.push(buildUrl(draft));
@@ -128,7 +154,13 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
     Boolean(current.min_price) ||
     Boolean(current.max_price) ||
     Boolean(current.min_bedrooms) ||
-    Boolean(current.max_bedrooms);
+    Boolean(current.max_bedrooms) ||
+    Boolean(current.radius) ||
+    Boolean(current.keywords) ||
+    Boolean(current.tenure) ||
+    current.chain_free ||
+    current.new_home ||
+    current.reduced;
 
   const activeCount = [
     current.listing_type,
@@ -138,6 +170,12 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
     current.max_price,
     current.min_bedrooms,
     current.max_bedrooms,
+    current.radius,
+    current.keywords,
+    current.tenure,
+    current.chain_free ? 'c' : '',
+    current.new_home ? 'n' : '',
+    current.reduced ? 'r' : '',
   ].filter(Boolean).length;
 
   const togglePropertyType = (value: string) => {
@@ -332,6 +370,70 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
                       ))}
                     </select>
                   </div>
+                </div>
+              </div>
+
+              {/* Radius */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-900">Search radius</label>
+                <select
+                  value={draft.radius}
+                  onChange={(e) => setDraft((prev) => ({ ...prev, radius: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                >
+                  <option value="">This area only</option>
+                  {['0.25', '0.5', '1', '3', '5', '10', '15', '20', '30', '40'].map((r) => (
+                    <option key={r} value={r}>Within {r} {r === '1' ? 'mile' : 'miles'}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-slate-500">Needs a town or postcode in Location.</p>
+              </div>
+
+              {/* Keywords */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-900">Keywords</label>
+                <input
+                  type="text"
+                  value={draft.keywords}
+                  onChange={(e) => setDraft((prev) => ({ ...prev, keywords: e.target.value }))}
+                  placeholder="e.g. garden, parking, balcony"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                />
+                <p className="mt-1 text-xs text-slate-500">Comma separated, up to 3. Homes must mention all of them.</p>
+              </div>
+
+              {/* Tenure */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-900">Tenure</label>
+                <div className="flex gap-2">
+                  {[['', 'Any'], ['freehold', 'Freehold'], ['leasehold', 'Leasehold']].map(([v, l]) => (
+                    <button
+                      type="button"
+                      key={v}
+                      onClick={() => setDraft((prev) => ({ ...prev, tenure: v }))}
+                      className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${draft.tenure === v ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-200 text-slate-700'}`}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Extras */}
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-900">Show only</label>
+                <div className="space-y-2">
+                  {([['chain_free', 'Chain free'], ['new_home', 'New homes'], ['reduced', 'Reduced price']] as const).map(([k, l]) => (
+                    <label key={k} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={draft[k]}
+                        onChange={(e) => setDraft((prev) => ({ ...prev, [k]: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 text-teal-600"
+                      />
+                      {l}
+                    </label>
+                  ))}
                 </div>
               </div>
             </div>

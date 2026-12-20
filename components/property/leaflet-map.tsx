@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Bed, Bath, Heart, Layers, PenLine, Ruler, X, Check } from 'lucide-react';
+import { SaveButton } from '@/components/property/saved-provider';
+import { Bed, Bath, Layers, PenLine, Ruler, X, Check } from 'lucide-react';
 import type { MapProperty } from '@/components/property/map-view';
 
 type Tool = 'none' | 'draw' | 'measure';
@@ -82,12 +83,14 @@ export default function LeafletMap({
   onHover,
   onAreaChange,
   overlayLeft,
+  minimal,
 }: {
   properties: MapProperty[];
   highlightedId?: string | null;
   onHover?: (id: string | null) => void;
   onAreaChange?: (ids: string[] | null) => void;
   overlayLeft?: React.ReactNode;
+  minimal?: boolean;
 }) {
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -104,7 +107,6 @@ export default function LeafletMap({
   const [tool, setTool] = useState<Tool>('none');
   const [points, setPoints] = useState<L.LatLng[]>([]);
   const [areaIds, setAreaIds] = useState<Set<string> | null>(null);
-  const [saved, setSaved] = useState<Set<string>>(new Set());
 
   const toolRef = useRef<Tool>('none');
   toolRef.current = tool;
@@ -279,7 +281,7 @@ export default function LeafletMap({
       {overlayLeft && <div className="absolute left-3 top-3 z-[500] flex items-center gap-2">{overlayLeft}</div>}
 
       {/* top-centre tools */}
-      <div className="absolute left-1/2 top-3 z-[500] flex -translate-x-1/2 items-center gap-2">
+      <div className={`absolute left-1/2 top-3 z-[500] -translate-x-1/2 items-center gap-2 ${minimal ? 'hidden' : 'flex'}`}>
         <button type="button" className={`${btn} ${tool === 'draw' ? 'ring-2 ring-violet-500' : ''}`} onClick={() => startTool('draw')}>
           <PenLine className="h-3.5 w-3.5" /> Draw your area
         </button>
@@ -371,20 +373,7 @@ export default function LeafletMap({
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
-                <button
-                  type="button"
-                  aria-label="Save"
-                  onClick={() =>
-                    setSaved((s) => {
-                      const n = new Set(s);
-                      n.has(selected.id) ? n.delete(selected.id) : n.add(selected.id);
-                      return n;
-                    })
-                  }
-                  className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100"
-                >
-                  <Heart className={`h-4 w-4 ${saved.has(selected.id) ? 'fill-red-500 text-red-500' : ''}`} />
-                </button>
+                <SaveButton id={selected.id} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" />
                 <button type="button" aria-label="Close" onClick={() => setSelectedId(null)} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100">
                   <X className="h-4 w-4" />
                 </button>

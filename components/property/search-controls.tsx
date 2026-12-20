@@ -36,6 +36,8 @@ export function SortSelect({ className = '' }: { className?: string }) {
         <option value="newest">Most recent</option>
         <option value="price_asc">Price: Low to High</option>
         <option value="price_desc">Price: High to Low</option>
+        <option value="oldest">Oldest listed</option>
+        <option value="reduced">Most reduced</option>
       </select>
     </div>
   );

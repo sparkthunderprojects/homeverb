@@ -42,6 +42,12 @@ export function PublicNav() {
           <Link href="/properties?property_type=flat" className="hidden rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white md:inline-block">
             Flats
           </Link>
+          <Link href="/saved" className="rounded-md px-2.5 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white sm:px-3">
+            Saved
+          </Link>
+          <Link href="/mortgage-calculator" className="hidden rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white lg:inline-block">
+            Mortgages
+          </Link>
           <Link href="/dashboard/login" className="rounded-md px-2.5 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white sm:px-3">
             For Agents
           </Link>

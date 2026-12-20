@@ -1,304 +1,191 @@
 export const runtime = 'edge';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { PublicNav } from '@/components/layout/public-nav';
 import { StatusBadge } from '@/components/property/status-badge';
-import { notFound } from 'next/navigation';
-import {
-  Bed,
-  Bath,
-  Maximize,
-  MapPin,
-  Building2,
-  Sofa,
-  Calendar,
-  Gauge,
-  Landmark,
-} from 'lucide-react';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
+import { PropertyGallery } from '@/components/property/property-gallery';
+import { EnquiryForm } from '@/components/property/enquiry-form';
+import { MortgageCalculator } from '@/components/property/mortgage-widget';
+import { ShareBar } from '@/components/property/share-bar';
+import { MapView } from '@/components/property/map-view';
+import { PropertyStrip } from '@/components/property/property-strip';
+import { RecentStrip } from '@/components/property/recent-strip';
+import { TrackView } from '@/components/property/saved-provider';
+import { formatMoney, formatPrice, shortDate } from '@/lib/property-utils';
+import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark, Video, FileText, Box, Check } from 'lucide-react';
 
-export default async function PropertyDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
+const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email)`;
+
+async function load(id: string) {
   const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from('properties').select(SELECT).eq('id', id).maybeSingle();
+  return { supabase, property: data as any };
+}
 
-  const { data: property, error } = await supabase
-    .from('properties')
-    .select(`
-      *,
-      property_images (id, url, caption, position),
-      branches (id, name),
-      agents:agency_id (id, name, phone, email)
-    `)
-    .eq('id', params.id)
-    .maybeSingle();
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const { property: p } = await load(params.id);
+  if (!p) return { title: 'Property not found' };
+  const where = [p.town, p.postcode].filter(Boolean).join(', ');
+  const title = `${p.title || 'Property'} ${where ? `in ${where}` : ''} | ${formatPrice(p)}`.trim();
+  const desc = (p.description || `${p.bedrooms ?? ''} bed ${p.property_type ?? 'property'} ${p.listing_type === 'rent' ? 'to rent' : 'for sale'} in ${where}`).slice(0, 160);
+  const img = p.property_images?.slice().sort((a: any, b: any) => a.position - b.position)[0]?.url;
+  return { title, description: desc, openGraph: { title, description: desc, images: img ? [img] : [] } };
+}
 
-  if (!property || error) notFound();
+const Row = ({ label, value, Icon }: { label: string; value: React.ReactNode; Icon?: typeof Landmark }) => (
+  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+    <dt className="flex items-center gap-2 text-sm text-slate-600">{Icon && <Icon className="h-4 w-4 text-slate-400" />}{label}</dt>
+    <dd className="text-sm font-medium capitalize text-slate-900">{value}</dd>
+  </div>
+);
 
-  const images = (property.property_images || []).sort(
-    (a: { position: number }, b: { position: number }) => a.position - b.position,
-  );
+export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
+  const { supabase, property } = await load(params.id);
+  if (!property) notFound();
 
-  const features: string[] = Array.isArray(property.features)
-    ? property.features
-    : [];
+  const images = (property.property_images || []).sort((a: any, b: any) => a.position - b.position);
+  const features: string[] = Array.isArray(property.features) ? property.features : [];
+  const agent = Array.isArray(property.agents) ? property.agents[0] : property.agents;
+  const branch = Array.isArray(property.branches) ? property.branches[0] : property.branches;
+  const fullAddress = [property.address_line_1, property.address_line_2, property.town, property.county, property.postcode].filter(Boolean).join(', ');
+  const sqft = property.floor_area_sqm ? Math.round(property.floor_area_sqm * 10.764) : null;
+  const ppsf = sqft && property.price && property.listing_type === 'sale' ? Math.round(property.price / sqft) : null;
+  const reduced = property.previous_price && property.price && property.previous_price > property.price;
+  const isSale = property.listing_type === 'sale';
 
-  const formatPrice = () => {
-    if (property.display_price) return property.display_price;
-    if (property.price) {
-      const suffix = property.listing_type === 'rent' ? ' pcm' : '';
-      return `£${property.price.toLocaleString()}${suffix}`;
-    }
-    return 'Price on application';
+  // similar homes: same listing type & town (fallback any), close in price
+  let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('listing_type', property.listing_type);
+  if (property.town) sim = sim.eq('town', property.town);
+  const { data: similar } = await sim.limit(8);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: property.title,
+    description: property.description,
+    url: `https://homeverb.pages.dev/properties/${property.id}`,
+    image: images.map((i: any) => i.url).slice(0, 5),
+    offers: property.price ? { '@type': 'Offer', price: property.price, priceCurrency: 'GBP' } : undefined,
+    address: { '@type': 'PostalAddress', streetAddress: property.address_line_1, addressLocality: property.town, postalCode: property.postcode, addressCountry: 'GB' },
   };
 
-  const fullAddress = [
-    property.address_line_1,
-    property.address_line_2,
-    property.town,
-    property.county,
-    property.postcode,
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const mapProps = [{
+    id: property.id, title: property.title, price: property.price, display_price: property.display_price,
+    listing_type: property.listing_type, status: property.status, property_type: property.property_type,
+    bedrooms: property.bedrooms, bathrooms: property.bathrooms, town: property.town, postcode: property.postcode,
+    address_line_1: property.address_line_1, latitude: property.latitude ?? null, longitude: property.longitude ?? null,
+    images,
+  }];
 
   return (
     <div className="min-h-screen bg-slate-50">
       <PublicNav />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <TrackView id={property.id} />
 
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
-        <div className="mb-4 flex items-center gap-2 text-sm text-slate-500">
-          <a href="/properties" className="hover:text-slate-900">Properties</a>
-          <span>/</span>
-          <span className="truncate text-slate-700">{property.title || 'Property'}</span>
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mb-4 flex items-center justify-between gap-3 text-sm text-slate-500 print:hidden">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href="/properties" className="hover:text-slate-900">← Back to results</Link>
+            <span>/</span>
+            <span className="truncate text-slate-700">{property.title || 'Property'}</span>
+          </div>
         </div>
 
-        {/* Image gallery */}
-      {images.length > 0 && (
-        <div className="mb-6 overflow-hidden rounded-xl">
-          <div className="aspect-[16/9] bg-slate-200">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={images[0].url}
-              alt={property.title || 'Property'}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          {images.length > 1 && (
-            <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-6">
-              {images.slice(1, 12).map((img: { id: string; url: string; caption: string | null }) => (
-                <div key={img.id} className="aspect-square overflow-hidden rounded-lg bg-slate-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.url}
-                    alt={img.caption || 'Property photo'}
-                    className="h-full w-full object-cover transition hover:opacity-80"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+        <PropertyGallery images={images} title={property.title || 'Property'} />
 
-        {/* Main content */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left: details */}
-        <div className="lg:col-span-2 space-y-6">
-          <div>
-            <div className="mb-2 flex items-center gap-3">
-              <StatusBadge status={property.status} />
-              <span className="text-sm font-medium text-slate-500">
-                {property.listing_type === 'rent' ? 'To Rent' : 'For Sale'}
-              </span>
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <StatusBadge status={property.status} />
+                <span className="text-sm font-medium text-slate-500">{isSale ? 'For sale' : 'To rent'}</span>
+                {reduced && <span className="rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Reduced{property.reduced_at ? ` on ${shortDate(property.reduced_at)}` : ''}</span>}
+                {property.new_home && <span className="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">New home</span>}
+                {property.chain_free && <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 ring-1 ring-slate-300">Chain free</span>}
+              </div>
+              {property.price_qualifier && <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{property.price_qualifier}</p>}
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+                {formatPrice(property)}
+                {reduced && <span className="ml-3 text-base font-medium text-red-600">was <span className="line-through">{formatMoney(property.previous_price)}</span></span>}
+              </h1>
+              <h2 className="mt-1 text-lg text-slate-700">{property.title || 'Untitled Property'}</h2>
+              <div className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /><span>{fullAddress}</span>
+              </div>
+              <div className="mt-4"><ShareBar id={property.id} title={property.title || 'Property on Homeverb'} /></div>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              {formatPrice()}
-            </h1>
-            <h2 className="mt-1 text-lg text-slate-700">
-              {property.title || 'Untitled Property'}
-            </h2>
-            <div className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-              <span>{fullAddress}</span>
+
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-5">
+              {property.bedrooms != null && <div className="flex flex-col items-center text-center"><Bed className="mb-1 h-5 w-5 text-slate-400" /><span className="text-lg font-semibold">{property.bedrooms}</span><span className="text-xs text-slate-500">Bedrooms</span></div>}
+              {property.bathrooms != null && <div className="flex flex-col items-center text-center"><Bath className="mb-1 h-5 w-5 text-slate-400" /><span className="text-lg font-semibold">{property.bathrooms}</span><span className="text-xs text-slate-500">Bathrooms</span></div>}
+              {property.reception_rooms != null && <div className="flex flex-col items-center text-center"><Sofa className="mb-1 h-5 w-5 text-slate-400" /><span className="text-lg font-semibold">{property.reception_rooms}</span><span className="text-xs text-slate-500">Receptions</span></div>}
+              {sqft != null && <div className="flex flex-col items-center text-center"><Maximize className="mb-1 h-5 w-5 text-slate-400" /><span className="text-lg font-semibold">{sqft.toLocaleString()}</span><span className="text-xs text-slate-500">sq ft ({property.floor_area_sqm} sqm)</span></div>}
+              {property.property_type && <div className="flex flex-col items-center text-center"><Building2 className="mb-1 h-5 w-5 text-slate-400" /><span className="text-sm font-semibold capitalize">{property.property_type}</span><span className="text-xs text-slate-500">Type</span></div>}
             </div>
-          </div>
 
-          {/* Key facts */}
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
-            {property.bedrooms != null && (
-              <div className="flex flex-col items-center text-center">
-                <Bed className="mb-1 h-5 w-5 text-slate-400" />
-                <span className="text-lg font-semibold text-slate-900">{property.bedrooms}</span>
-                <span className="text-xs text-slate-500">Bedrooms</span>
-              </div>
-            )}
-            {property.bathrooms != null && (
-              <div className="flex flex-col items-center text-center">
-                <Bath className="mb-1 h-5 w-5 text-slate-400" />
-                <span className="text-lg font-semibold text-slate-900">{property.bathrooms}</span>
-                <span className="text-xs text-slate-500">Bathrooms</span>
-              </div>
-            )}
-            {property.floor_area_sqm != null && (
-              <div className="flex flex-col items-center text-center">
-                <Maximize className="mb-1 h-5 w-5 text-slate-400" />
-                <span className="text-lg font-semibold text-slate-900">{property.floor_area_sqm}</span>
-                <span className="text-xs text-slate-500">sqm</span>
-              </div>
-            )}
-            {property.property_type && (
-              <div className="flex flex-col items-center text-center">
-                <Building2 className="mb-1 h-5 w-5 text-slate-400" />
-                <span className="text-sm font-semibold capitalize text-slate-900">{property.property_type}</span>
-                <span className="text-xs text-slate-500">Type</span>
-              </div>
-            )}
-          </div>
-
-          {/* Description */}
-          {property.description && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Description
-              </h3>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                {property.description}
-              </p>
-            </div>
-          )}
-
-          {/* Features */}
-          {features.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Features
-              </h3>
+            {(property.video_url || property.floorplan_url || property.virtual_tour_url) && (
               <div className="flex flex-wrap gap-2">
-                {features.map((feature, i) => (
-                  <span
-                    key={i}
-                    className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-700"
-                  >
-                    {feature}
-                  </span>
-                ))}
+                {property.video_url && <a href={property.video_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"><Video className="h-4 w-4" /> Watch video</a>}
+                {property.floorplan_url && <a href={property.floorplan_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"><FileText className="h-4 w-4" /> Floorplan</a>}
+                {property.virtual_tour_url && <a href={property.virtual_tour_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"><Box className="h-4 w-4" /> Virtual tour</a>}
+              </div>
+            )}
+
+            {features.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-6">
+                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Key features</h3>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {features.map((f, i) => <li key={i} className="flex items-start gap-2 text-sm text-slate-700"><Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />{f}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {property.description && (
+              <div className="rounded-xl border border-slate-200 bg-white p-6">
+                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Description</h3>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{property.description}</p>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Property details</h3>
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+                {property.tenure && <Row label="Tenure" value={property.tenure} Icon={Landmark} />}
+                {property.epc_rating && <Row label="EPC rating" value={property.epc_rating} Icon={Gauge} />}
+                {property.council_tax_band && <Row label="Council tax" value={`Band ${property.council_tax_band}`} Icon={Landmark} />}
+                {ppsf && <Row label="Price per sq ft" value={`£${ppsf.toLocaleString()}`} />}
+                {property.plot_size_sqm != null && <Row label="Plot size" value={`${property.plot_size_sqm} sqm`} />}
+                {!isSale && property.furnished && <Row label="Furnished" value={property.furnished} Icon={Sofa} />}
+                {!isSale && property.available_from && <Row label="Available from" value={shortDate(property.available_from)} Icon={Calendar} />}
+                {!isSale && property.let_fee && <Row label="Fees" value={property.let_fee} />}
+                {property.reference && <Row label="Reference" value={property.reference} />}
+                {property.created_at && <Row label="Listed on" value={shortDate(property.created_at)} />}
+              </dl>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <h3 className="px-6 pt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">Location</h3>
+              <p className="px-6 pb-3 text-sm text-slate-600">{fullAddress}</p>
+              <div className="relative h-80 border-t border-slate-200">
+                <MapView properties={mapProps} minimal />
               </div>
             </div>
-          )}
+          </div>
 
-          {/* Property details */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
-              Property Details
-            </h3>
-            <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-              {property.tenure && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="flex items-center gap-2 text-sm text-slate-600">
-                    <Landmark className="h-4 w-4 text-slate-400" /> Tenure
-                  </dt>
-                  <dd className="text-sm font-medium capitalize text-slate-900">{property.tenure}</dd>
-                </div>
-              )}
-              {property.epc_rating && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="flex items-center gap-2 text-sm text-slate-600">
-                    <Gauge className="h-4 w-4 text-slate-400" /> EPC Rating
-                  </dt>
-                  <dd className="text-sm font-medium text-slate-900">{property.epc_rating}</dd>
-                </div>
-              )}
-              {property.council_tax_band && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="flex items-center gap-2 text-sm text-slate-600">
-                    <Landmark className="h-4 w-4 text-slate-400" /> Council Tax
-                  </dt>
-                  <dd className="text-sm font-medium text-slate-900">Band {property.council_tax_band}</dd>
-                </div>
-              )}
-              {property.reception_rooms != null && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="text-sm text-slate-600">Reception rooms</dt>
-                  <dd className="text-sm font-medium text-slate-900">{property.reception_rooms}</dd>
-                </div>
-              )}
-              {property.plot_size_sqm != null && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="text-sm text-slate-600">Plot size</dt>
-                  <dd className="text-sm font-medium text-slate-900">{property.plot_size_sqm} sqm</dd>
-                </div>
-              )}
-              {property.listing_type === 'rent' && property.furnished && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="flex items-center gap-2 text-sm text-slate-600">
-                    <Sofa className="h-4 w-4 text-slate-400" /> Furnished
-                  </dt>
-                  <dd className="text-sm font-medium capitalize text-slate-900">{property.furnished}</dd>
-                </div>
-              )}
-              {property.listing_type === 'rent' && property.available_from && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="flex items-center gap-2 text-sm text-slate-600">
-                    <Calendar className="h-4 w-4 text-slate-400" /> Available from
-                  </dt>
-                  <dd className="text-sm font-medium text-slate-900">
-                    {new Date(property.available_from).toLocaleDateString('en-GB', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </dd>
-                </div>
-              )}
-              {property.reference && (
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <dt className="text-sm text-slate-600">Reference</dt>
-                  <dd className="text-sm font-medium text-slate-900">{property.reference}</dd>
-                </div>
-              )}
-            </dl>
+          <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+            <EnquiryForm propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} />
+            {branch?.name && <p className="px-1 text-xs text-slate-500">Marketed by {agent?.name}, {branch.name}</p>}
+            {isSale && property.price && <MortgageCalculator initialPrice={property.price} compact />}
           </div>
         </div>
 
-        {/* Right: agent contact */}
-        <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
-              Marketed by
-            </h3>
-            <div className="space-y-2">
-              <p className="text-lg font-semibold text-slate-900">{(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])?.[0]?.name || 'Agent'}</p>
-              {(property.branches as { id: string; name: string }[])?.[0]?.name && (
-                <p className="text-sm text-slate-600">{(property.branches as { id: string; name: string }[])[0].name}</p>
-              )}
-              {(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])?.[0]?.phone && (
-                <a
-                  href={`tel:${(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])[0].phone}`}
-                  className="block text-sm font-medium text-slate-900 hover:underline"
-                >
-                  {(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])[0].phone}
-                </a>
-              )}
-              {(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])?.[0]?.email && (
-                <a
-                  href={`mailto:${(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])[0].email}`}
-                  className="block text-sm font-medium text-slate-900 hover:underline"
-                >
-                  {(property.agents as { id: string; name: string; phone: string | null; email: string | null }[])[0].email}
-                </a>
-              )}
-            </div>
-            <button className="mt-4 w-full rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-teal-700">
-              Enquire about this property
-            </button>
-          </div>
-        </div>
+        <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
+        <RecentStrip exclude={property.id} />
       </div>
-      </div>
-
       <CompareBarWrapper />
     </div>
   );

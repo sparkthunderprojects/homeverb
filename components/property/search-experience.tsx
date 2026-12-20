@@ -9,6 +9,9 @@ import { SearchControls, SortSelect, type ViewMode } from '@/components/property
 import { MapView, type MapProperty } from '@/components/property/map-view';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { PropertyCardCompact } from '@/components/property/property-card-compact';
+import { SaveSearchButton } from '@/components/property/save-search';
+import { PropertyStrip } from '@/components/property/property-strip';
+import { useSaved } from '@/components/property/saved-provider';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 
 const PAGE_SIZE = 20;
@@ -16,10 +19,21 @@ const PAGE_SIZE = 20;
 export function SearchExperience({
   properties,
   totalCount,
+  heading,
+  nearbyAreas,
+  listingType,
+  radiusApplied,
+  radiusMissed,
 }: {
   properties: PropertyCardData[];
   totalCount: number;
+  heading: string;
+  nearbyAreas: string[];
+  listingType: string;
+  radiusApplied: boolean;
+  radiusMissed: boolean;
 }) {
+  const { recent } = useSaved();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [view, setView] = useState<ViewMode>('list');
@@ -145,63 +159,136 @@ export function SearchExperience({
     );
   }
 
-  return (
-    <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+  const toolbar = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <FilterPanel resultCount={totalCount} />
-        <SearchControls view={view} onViewChange={setView} />
-      </div>
-
-      <div className="mb-4 text-sm text-slate-600">
-        <span className="font-semibold text-slate-900">{visible.length}</span> of{' '}
-        <span className="font-semibold text-slate-900">{totalCount}</span> properties
-      </div>
-      {areaBanner}
-
-      {visible.length === 0 ? (
-        empty
-      ) : view === 'split' ? (
-        <div className="flex h-[calc(100vh-250px)] min-h-[560px] gap-4">
-          <div className="w-full overflow-y-auto lg:w-[40%] lg:shrink-0">
-            <div className="flex flex-col gap-3 pb-4 pr-1">
-              {visible.map((property) => (
-                <PropertyCardCompact key={property.id} property={property} highlighted={hoveredId === property.id} onHover={setHoveredId} />
-              ))}
-            </div>
-          </div>
-          <div className="hidden flex-1 overflow-hidden rounded-xl border border-slate-200 lg:block">
-            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
-          </div>
+        <SaveSearchButton label={heading} />
+        <div className="ml-1 text-sm text-slate-600">
+          <span className="font-semibold text-slate-900">{visible.length}</span> of{' '}
+          <span className="font-semibold text-slate-900">{totalCount}</span> properties
         </div>
-      ) : (
-        <>
-          <div className="flex flex-col gap-4">
-            {pageItems.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
+      </div>
+      <SearchControls view={view} onViewChange={setView} />
+    </div>
+  );
+
+  const notices = (
+    <>
+      {radiusApplied && <p className="mt-2 text-xs text-slate-500">Showing homes within {searchParams.get('radius')} miles of {searchParams.get('location')}. Only listings with a map location are included.</p>}
+      {radiusMissed && <p className="mt-2 text-xs text-amber-700">We couldn&apos;t find that location for a radius search, so we searched the text instead.</p>}
+    </>
+  );
+
+  /* ---------- MAP + LIST: edge-to-edge ---------- */
+  if (view === 'split') {
+    return (
+      <>
+        <div className="flex h-[calc(100vh-64px)] flex-col">
+          <div className="border-b border-slate-200 bg-white px-3 py-2.5 sm:px-4">
+            <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900">{heading}</h1>
+            </div>
+            {toolbar}
+            {areaBanner && <div className="mt-2">{areaBanner}</div>}
+            {notices}
           </div>
-          {totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-1">
-              <button disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">
-                Previous
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  onClick={() => setPage(n)}
-                  className={`h-9 w-9 rounded-lg text-sm font-medium ${n === page ? 'bg-[#124E50] text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
-                >
-                  {n}
-                </button>
-              ))}
-              <button disabled={page === totalPages} onClick={() => setPage(page + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">
-                Next
-              </button>
+          {visible.length === 0 ? (
+            <div className="flex-1 overflow-y-auto p-6">{empty}</div>
+          ) : (
+            <div className="flex min-h-0 flex-1">
+              <div className="w-full overflow-y-auto bg-slate-50 p-3 lg:w-[44%] lg:max-w-[720px] lg:shrink-0 xl:w-[40%]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+                  {visible.map((property) => (
+                    <PropertyCardCompact key={property.id} property={property} highlighted={hoveredId === property.id} onHover={setHoveredId} />
+                  ))}
+                </div>
+              </div>
+              <div className="relative hidden min-w-0 flex-1 lg:block">
+                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
+              </div>
             </div>
           )}
-        </>
-      )}
+        </div>
+        <CompareBarWrapper />
+      </>
+    );
+  }
 
+  /* ---------- LIST ---------- */
+  return (
+    <>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
+        <div className="mb-4">{toolbar}{notices}</div>
+        {areaBanner}
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+          <div>
+            {visible.length === 0 ? (
+              empty
+            ) : (
+              <>
+                <div className="flex flex-col gap-4">
+                  {pageItems.map((property) => (
+                    <PropertyCard key={property.id} property={property} />
+                  ))}
+                </div>
+                {totalPages > 1 && (
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-1">
+                    <button disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">Previous</button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                      <button key={n} onClick={() => setPage(n)} className={`h-9 w-9 rounded-lg text-sm font-medium ${n === page ? 'bg-[#124E50] text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>{n}</button>
+                    ))}
+                    <button disabled={page === totalPages} onClick={() => setPage(page + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">Next</button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          <aside className="space-y-4">
+            {listingType !== 'rent' && (
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <h3 className="font-semibold text-slate-900">What can you afford?</h3>
+                <p className="mt-1 text-sm text-slate-500">Work out monthly payments and stamp duty before you view.</p>
+                <Link href="/mortgage-calculator" className="mt-3 block rounded-lg bg-[#124E50] px-3 py-2 text-center text-sm font-semibold text-white hover:opacity-90">Mortgage calculator</Link>
+                <Link href="/stamp-duty-calculator" className="mt-2 block rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Stamp duty calculator</Link>
+              </div>
+            )}
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <h3 className="font-semibold text-slate-900">Quick searches</h3>
+              <ul className="mt-2 space-y-1.5 text-sm text-teal-800">
+                {[
+                  ['Chain free', 'chain_free=1'],
+                  ['New homes', 'new_home=1'],
+                  ['Reduced price', 'reduced=1'],
+                  ['1 bedroom', 'bedrooms=1&max_bedrooms=1'],
+                  ['2 bedrooms', 'bedrooms=2&max_bedrooms=2'],
+                  ['3 bedrooms', 'bedrooms=3&max_bedrooms=3'],
+                  ['4+ bedrooms', 'bedrooms=4'],
+                  ['With a garden', 'keywords=garden'],
+                  ['With parking', 'keywords=parking'],
+                ].map(([l, q]) => (
+                  <li key={l}><Link className="hover:underline" href={`/properties?${listingType ? `listing_type=${listingType}&` : ''}${q}`}>{l}</Link></li>
+                ))}
+              </ul>
+            </div>
+            {nearbyAreas.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <h3 className="font-semibold text-slate-900">Nearby areas</h3>
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {nearbyAreas.map((t) => (
+                    <li key={t}><Link href={`/properties?${listingType ? `listing_type=${listingType}&` : ''}location=${encodeURIComponent(t)}`} className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-700 hover:border-teal-400 hover:bg-teal-50">{t}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        </div>
+
+        <PropertyStrip ids={recent} title="Recently viewed" />
+      </main>
       <CompareBarWrapper />
     </>
   );
