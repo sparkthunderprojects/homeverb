@@ -1,0 +1,6 @@
+UK House Price Index (full file, October 2026 release)
+Produced by HM Land Registry in partnership with the Office for National Statistics, Registers of Scotland and Land and Property Services Northern Ireland.
+
+Contains HM Land Registry data (c) Crown copyright and database right 2026.
+This data is licensed under the Open Government Licence v3.0:
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
