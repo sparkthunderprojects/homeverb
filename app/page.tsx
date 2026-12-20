@@ -33,14 +33,19 @@ export default async function HomePage() {
     <div className="min-h-screen bg-slate-50">
       <PublicNav />
 
-      <section className="bg-gradient-to-b from-[#124E50] to-[#0f4244] px-4 pb-14 pt-14 text-center text-white sm:pt-20 lg:pb-20">
-        <div className="mx-auto max-w-7xl">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">Find the home that fits your life</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-teal-100">Search homes to buy and rent, check what you can afford, and find an estate agent near you.</p>
+      <section
+        aria-label="Search homes"
+        className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-[#124E50] bg-cover bg-center px-4 py-16 text-center text-white sm:min-h-[640px]"
+        style={{ backgroundImage: "url('/home-hero.webp')" }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/55 via-[#0d3a3c]/45 to-[#0d3a3c]/70" aria-hidden />
+        <div className="relative z-10 mx-auto w-full max-w-7xl">
+          <h1 className="text-4xl font-extrabold tracking-tight drop-shadow-lg sm:text-5xl md:text-6xl">Find the home that fits your life</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-white drop-shadow sm:text-xl">Search homes to buy and rent, check what you can afford, and find an estate agent near you.</p>
           <HeroSearch />
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {chips.map(([l, h]) => (
-              <Link key={l} href={h} className="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-white/20">{l}</Link>
+              <Link key={l} href={h} className="rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/25">{l}</Link>
             ))}
           </div>
         </div>
