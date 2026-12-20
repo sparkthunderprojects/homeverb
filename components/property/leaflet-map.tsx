@@ -15,7 +15,7 @@ const OSM = {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
 const TILES: Record<BaseLayer, { url: string; attribution: string; className?: string }> = {
-  street: OSM,
+  street: { ...OSM, className: 'hv-tiles-soft' },
   // "light" = OSM tiles desaturated via CSS for a calmer, Stayfect-style backdrop
   light: { ...OSM, className: 'hv-tiles-light' },
   satellite: {

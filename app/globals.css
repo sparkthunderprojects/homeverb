@@ -97,3 +97,4 @@
 .leaflet-container { font-family: inherit; }
 
 .hv-tiles-light { filter: grayscale(0.85) contrast(0.92) brightness(1.06); }
+.hv-tiles-soft { filter: saturate(0.5) contrast(0.88) brightness(1.07); }
