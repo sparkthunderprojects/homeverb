@@ -38,9 +38,9 @@ export default async function HomePage() {
         className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-[#124E50] bg-cover bg-center px-4 py-16 text-center text-white sm:min-h-[640px]"
         style={{ backgroundImage: "url('/home-hero.webp')" }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/55 via-[#0d3a3c]/45 to-[#0d3a3c]/70" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/75 via-[#0d3a3c]/70 to-[#0d3a3c]/85" aria-hidden />
         <div className="relative z-10 mx-auto w-full max-w-7xl">
-          <h1 className="text-4xl font-extrabold tracking-tight drop-shadow-lg sm:text-5xl md:text-6xl">Find the home that fits your life</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-5xl md:text-6xl">Find the home that fits your life</h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-white drop-shadow sm:text-xl">Search homes to buy and rent, check what you can afford, and find an estate agent near you.</p>
           <HeroSearch />
           <div className="mt-5 flex flex-wrap justify-center gap-2">
