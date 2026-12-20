@@ -95,3 +95,5 @@
 .hv-pin.hv-selected { background: #7c3aed; color: #fff; transform: translate(-50%, -50%) scale(1.15); }
 .hv-measure-dot { width: 10px; height: 10px; border-radius: 9999px; background: #fff; border: 3px solid #124E50; }
 .leaflet-container { font-family: inherit; }
+
+.hv-tiles-light { filter: grayscale(0.85) contrast(0.92) brightness(1.06); }

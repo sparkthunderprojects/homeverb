@@ -10,17 +10,14 @@ import type { MapProperty } from '@/components/property/map-view';
 type Tool = 'none' | 'draw' | 'measure';
 type BaseLayer = 'street' | 'light' | 'satellite';
 
-const TILES: Record<BaseLayer, { url: string; attribution: string; subdomains?: string }> = {
-  street: {
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    subdomains: 'abcd',
-  },
-  light: {
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    subdomains: 'abcd',
-  },
+const OSM = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+};
+const TILES: Record<BaseLayer, { url: string; attribution: string; className?: string }> = {
+  street: OSM,
+  // "light" = OSM tiles desaturated via CSS for a calmer, Stayfect-style backdrop
+  light: { ...OSM, className: 'hv-tiles-light' },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri',
@@ -172,7 +169,7 @@ export default function LeafletMap({
     const t = TILES[base];
     tileRef.current = L.tileLayer(t.url, {
       attribution: t.attribution,
-      subdomains: t.subdomains || 'abc',
+      className: t.className,
       maxZoom: 19,
     }).addTo(map);
     tileRef.current.bringToBack();
