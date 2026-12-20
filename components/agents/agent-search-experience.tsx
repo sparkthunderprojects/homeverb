@@ -20,6 +20,7 @@ export function AgentSearchExperience({
   topCities,
   hasCenter,
   radiusMissed,
+  initialView = 'list',
 }: {
   agencies: Agency[];
   total: number;
@@ -27,9 +28,10 @@ export function AgentSearchExperience({
   topCities: [string, number][];
   hasCenter: boolean;
   radiusMissed: boolean;
+  initialView?: View;
 }) {
   const sp = useSearchParams();
-  const [view, setView] = useState<View>('list');
+  const [view, setView] = useState<View>(initialView);
   const [mobilePane, setMobilePane] = useState<'list' | 'map'>('list');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [areaIds, setAreaIds] = useState<string[] | null>(null);

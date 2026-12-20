@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { AgentSearchExperience } from '@/components/agents/agent-search-experience';
+import { AgentsLanding } from '@/components/agents/agents-landing';
 import { AGENCY_COLS, agencySearchFilter, safeTerm, type Agency } from '@/lib/agency-utils';
 import { geocodeUK, haversineMiles } from '@/lib/property-utils';
 
@@ -24,6 +25,26 @@ export default async function EstateAgentsPage({ searchParams }: { searchParams:
   const withListings = one(searchParams.listings) === '1';
 
   const supabase = await createSupabaseServerClient();
+
+  const resultKeys = ['q', 'city', 'radius', 'claimed', 'listings', 'sort', 'all', 'view'];
+  const isLanding = !resultKeys.some((k) => one(searchParams[k]));
+  if (isLanding) {
+    const [{ count }, { data: cityRows }] = await Promise.all([
+      supabase.from('agency_directory_public').select('id', { count: 'exact', head: true }),
+      supabase.from('agency_directory_public').select('city').not('city', 'is', null).limit(2000),
+    ]);
+    const t = new Map<string, number>();
+    (cityRows || []).forEach((r: any) => t.set(r.city, (t.get(r.city) || 0) + 1));
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <PublicNav />
+        <AgentsLanding total={count ?? 0} cities={Array.from(t.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8)} />
+        <PublicFooter />
+      </div>
+    );
+  }
+  const initialView = one(searchParams.view);
+
   const center = radius && q ? await geocodeUK(q) : null;
 
   let query = supabase.from('agency_directory_public').select(AGENCY_COLS, { count: 'exact' });
@@ -76,6 +97,7 @@ export default async function EstateAgentsPage({ searchParams }: { searchParams:
         topCities={topCities}
         hasCenter={Boolean(center)}
         radiusMissed={Boolean(radius && q && !center)}
+        initialView={initialView === 'map' || initialView === 'grid' || initialView === 'split' ? initialView : 'list'}
       />
       <PublicFooter />
     </div>
