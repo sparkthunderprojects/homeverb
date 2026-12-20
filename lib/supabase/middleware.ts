@@ -40,7 +40,8 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // If trying to access a protected area without being logged in, redirect to login
-  if (!user && (path.startsWith('/dashboard') || path.startsWith('/admin'))) {
+  const isPublicAuthPage = ['/admin/login', '/dashboard/login', '/dashboard/signup'].includes(path);
+  if (!user && !isPublicAuthPage && (path.startsWith('/dashboard') || path.startsWith('/admin'))) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     url.searchParams.set('redirect', path);
