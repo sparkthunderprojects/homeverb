@@ -6,7 +6,7 @@ import { AgentSignupForm } from '@/components/auth/agent-signup-form';
 export default async function AgentSignupPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; agency?: string };
 }) {
   const supabase = await createSupabaseServerClient();
   const {
@@ -28,7 +28,7 @@ export default async function AgentSignupPage({
 
     if (agentUser) redirect('/dashboard/listings');
     if (adminUser) redirect('/admin');
-    redirect('/');
+    redirect('/dashboard/claim');
   }
 
   return (
@@ -39,10 +39,10 @@ export default async function AgentSignupPage({
             Agent Sign Up
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Create your agent account on Homeverb
+            Create an account, then find your agency and claim it, or add it if it isn't listed.
           </p>
         </div>
-        <AgentSignupForm error={searchParams.error} />
+        <AgentSignupForm error={searchParams.error} agency={searchParams.agency} />
         <p className="mt-6 text-center text-sm text-slate-600">
           Already an agent?{' '}
           <a

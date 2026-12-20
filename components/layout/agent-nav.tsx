@@ -23,6 +23,9 @@ export function AgentNav({ userEmail }: { userEmail: string }) {
             >
               Property Feed
             </Link>
+            <Link href="/estate-agents" className="font-medium text-slate-700 transition hover:text-slate-900">
+              Agent directory
+            </Link>
           </nav>
         </div>
         <div className="flex items-center gap-4">

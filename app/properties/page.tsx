@@ -19,11 +19,12 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
        price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms,
        virtual_tour_url, floorplan_url, video_url, features,
        property_images (url, position),
-       agents:agency_id (name, phone, email),
+       agents:agency_id!inner (name, phone, email, status),
        branches (name)`,
       { count: 'exact' },
     )
-    .neq('status', 'withdrawn');
+    .neq('status', 'withdrawn')
+    .eq('agents.status', 'approved');
 
   const listingType = one(searchParams.listing_type);
   const location = one(searchParams.location).replace(/[,()%*]/g, ' ').trim();

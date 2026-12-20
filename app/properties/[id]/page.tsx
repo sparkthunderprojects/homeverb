@@ -12,6 +12,7 @@ import { MortgageCalculator } from '@/components/property/mortgage-widget';
 import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
 import { PropertyStrip } from '@/components/property/property-strip';
+import { MobileContactBar } from '@/components/property/mobile-contact-bar';
 import { RecentStrip } from '@/components/property/recent-strip';
 import { TrackView } from '@/components/property/saved-provider';
 import { formatMoney, formatPrice, shortDate } from '@/lib/property-utils';
@@ -186,6 +187,8 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
         <RecentStrip exclude={property.id} />
       </div>
+      <div className="h-20 lg:hidden" />
+      <MobileContactBar phone={agent?.phone ?? null} />
       <CompareBarWrapper />
     </div>
   );

@@ -1,5 +1,6 @@
 export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { StatusBadge } from '@/components/property/status-badge';
@@ -19,12 +20,12 @@ export default async function DashboardListingsPage() {
     .eq('id', user.id)
     .maybeSingle();
 
-  if (!agentUser) redirect('/dashboard/login');
+  if (!agentUser) redirect('/dashboard/claim');
 
   // Get agent details
   const { data: agent } = await supabase
     .from('agents')
-    .select('id, name, slug')
+    .select('id, name, slug, status')
     .eq('id', agentUser.agent_id)
     .maybeSingle();
 
@@ -89,6 +90,17 @@ export default async function DashboardListingsPage() {
           <p className="mt-1 text-sm text-slate-600">
             Manage your property listings and BLM feeds
           </p>
+        </div>
+
+        {agent?.status === 'pending' && (
+          <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">Your agency is awaiting approval</p>
+            <p className="mt-0.5">You can add listings now. They go public as soon as we approve your agency. If your sign-in email is on your agency&apos;s own domain and confirmed, approval is automatic.</p>
+          </div>
+        )}
+        <div className="mb-6 flex flex-wrap gap-2">
+          <Link href="/dashboard/listings/new" className="rounded-lg bg-[#124E50] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Add listing</Link>
+          {agent?.slug && <Link href="/estate-agents" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Agent directory</Link>}
         </div>
 
         {/* Stats cards */}

@@ -1,4 +1,4 @@
-export function AgentSignupForm({ error }: { error?: string }) {
+export function AgentSignupForm({ error, agency }: { error?: string; agency?: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
       {error && (
@@ -63,7 +63,8 @@ export function AgentSignupForm({ error }: { error?: string }) {
             placeholder="At least 6 characters"
           />
         </div>
-        <div>
+        {agency && <input type="hidden" name="agency" value={agency} />}
+        <div className="hidden">
           <label
             htmlFor="branch_name"
             className="mb-1.5 block text-sm font-medium text-slate-700"
@@ -90,14 +91,14 @@ export function AgentSignupForm({ error }: { error?: string }) {
             name="phone"
             type="tel"
             className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            placeholder="+1 555 000 1234"
+            placeholder="01234 567890"
           />
         </div>
         <button
           type="submit"
           className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
         >
-          Create agent account
+          Create account and find my agency
         </button>
       </form>
     </div>

@@ -28,7 +28,7 @@ export default async function AgentLoginPage({
 
     if (agentUser) redirect('/dashboard/listings');
     if (adminUser) redirect('/admin');
-    redirect('/');
+    redirect('/dashboard/claim');
   }
 
   return (

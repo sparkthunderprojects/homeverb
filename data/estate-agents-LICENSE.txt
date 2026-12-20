@@ -1,0 +1,12 @@
+Estate agents in the UK, prepared by OneGTM (getaob.com).
+
+Source: Overture Maps places data, published by the Overture Maps Foundation.
+Where to get it: https://docs.overturemaps.org/guides/places/
+Downloaded: 2026-11-18
+
+Licensed under CDLA-Permissive-2.0, which allows reuse with attribution. Some places come from Meta and Foursquare through Overture.
+
+Places Overture Maps lists in the UK under the categories in this list, open or with no closing date, scored 0.8 or above for being a real, existing place, and with the business's own website. One row per location. Emails are kept only when they are a shared inbox at the business's own domain.
+
+OneGTM is not affiliated with or endorsed by the Overture Maps Foundation. The data is provided as is, without warranty.
+Records change often; check the source before relying on any single row.

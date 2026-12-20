@@ -1,6 +1,7 @@
 export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { AgencyApprovals } from '@/components/agents/agency-approvals';
 import { AdminNav } from '@/components/layout/admin-nav';
 import { Building2, Phone, Mail } from 'lucide-react';
 
@@ -23,7 +24,7 @@ export default async function AdminAgenciesPage() {
   // Get all agencies with their branches and property counts
   const { data: agencies } = await supabase
     .from('agents')
-    .select('id, name, slug, email, phone, branch_name, created_at')
+    .select('id, name, slug, email, phone, branch_name, created_at, status')
     .order('created_at', { ascending: false });
 
   const { data: branches } = await supabase
@@ -52,6 +53,8 @@ export default async function AdminAgenciesPage() {
             All estate agencies registered on the platform
           </p>
         </div>
+
+        <AgencyApprovals pending={(agencies || []).filter((a: any) => a.status === 'pending')} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {(agencies || []).map((a) => {

@@ -37,6 +37,7 @@ export function SearchExperience({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [view, setView] = useState<ViewMode>('list');
+  const [mobilePane, setMobilePane] = useState<'list' | 'map'>('list');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [areaIds, setAreaIds] = useState<string[] | null>(null);
   const [page, setPage] = useState(1);
@@ -184,7 +185,7 @@ export function SearchExperience({
   if (view === 'split') {
     return (
       <>
-        <div className="flex h-[calc(100vh-64px)] flex-col">
+        <div className="flex h-[calc(100dvh-116px)] flex-col sm:h-[calc(100dvh-64px)]">
           <div className="border-b border-slate-200 bg-white px-3 py-2.5 sm:px-4">
             <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
               <h1 className="text-lg font-bold tracking-tight text-slate-900">{heading}</h1>
@@ -197,16 +198,23 @@ export function SearchExperience({
             <div className="flex-1 overflow-y-auto p-6">{empty}</div>
           ) : (
             <div className="flex min-h-0 flex-1">
-              <div className="w-full overflow-y-auto bg-slate-50 p-3 lg:w-[44%] lg:max-w-[720px] lg:shrink-0 xl:w-[40%]">
+              <div className={`${mobilePane === 'map' ? 'hidden' : 'block'} w-full overflow-y-auto bg-slate-50 p-3 lg:block lg:w-[44%] lg:max-w-[720px] lg:shrink-0 xl:w-[40%]`}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                   {visible.map((property) => (
                     <PropertyCardCompact key={property.id} property={property} highlighted={hoveredId === property.id} onHover={setHoveredId} />
                   ))}
                 </div>
               </div>
-              <div className="relative hidden min-w-0 flex-1 lg:block">
+              <div className={`${mobilePane === 'map' ? 'block' : 'hidden'} relative min-w-0 flex-1 lg:block`}>
                 <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
               </div>
+              <button
+                type="button"
+                onClick={() => setMobilePane((m) => (m === 'list' ? 'map' : 'list'))}
+                className="fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#124E50] px-5 py-3 text-sm font-semibold text-white shadow-xl lg:hidden"
+              >
+                {mobilePane === 'list' ? 'Show map' : 'Show list'}
+              </button>
             </div>
           )}
         </div>

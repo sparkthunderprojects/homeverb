@@ -65,7 +65,7 @@ export default async function DashboardFeedsPage() {
     .eq('id', user.id)
     .maybeSingle();
 
-  if (!agentUser) redirect('/dashboard/login');
+  if (!agentUser) redirect('/dashboard/claim');
 
   // Get agent details
   const { data: agent } = await supabase
