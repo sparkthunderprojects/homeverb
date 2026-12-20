@@ -2,9 +2,9 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
-import { ArrowDownWideNarrow, Map as MapIcon, List, Columns2 } from 'lucide-react';
+import { ArrowDownWideNarrow, Map as MapIcon, List, Columns2, LayoutGrid } from 'lucide-react';
 
-export type ViewMode = 'list' | 'map' | 'split';
+export type ViewMode = 'list' | 'grid' | 'map' | 'split';
 
 export function useSortControl() {
   const router = useRouter();
@@ -67,6 +67,7 @@ export function SearchControls({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
         {item('list', 'List', List)}
+        {item('grid', 'Grid', LayoutGrid)}
         {item('split', 'Map + list', Columns2)}
         {item('map', 'Full map', MapIcon)}
       </div>

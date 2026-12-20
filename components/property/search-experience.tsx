@@ -220,6 +220,40 @@ export function SearchExperience({
     );
   }
 
+  /* ---------- GRID ---------- */
+  if (view === 'grid') {
+    return (
+      <>
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
+          <div className="mb-4">{toolbar}{notices}</div>
+          {areaBanner}
+          {visible.length === 0 ? (
+            empty
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {pageItems.map((property) => (
+                  <PropertyCardCompact key={property.id} property={property} />
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-1">
+                  <button disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">Previous</button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                    <button key={n} onClick={() => setPage(n)} className={`h-9 w-9 rounded-lg text-sm font-medium ${n === page ? 'bg-[#124E50] text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>{n}</button>
+                  ))}
+                  <button disabled={page === totalPages} onClick={() => setPage(page + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">Next</button>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+        <CompareBarWrapper />
+      </>
+    );
+  }
+
   /* ---------- LIST ---------- */
   return (
     <>

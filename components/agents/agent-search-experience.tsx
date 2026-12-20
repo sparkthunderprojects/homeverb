@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Columns2, List, Map as MapIcon, Store, X } from 'lucide-react';
+import { Columns2, LayoutGrid, List, Map as MapIcon, Store, X } from 'lucide-react';
 import { AgentSearchBar } from '@/components/agents/agent-search-bar';
 import { AgencyCard } from '@/components/agents/agency-card';
 import { AgencyMapView } from '@/components/agents/agency-map-view';
 import type { Agency } from '@/lib/agency-utils';
 
-type View = 'list' | 'split' | 'map';
+type View = 'list' | 'grid' | 'split' | 'map';
 const PAGE_SIZE = 20;
 const SPLIT_STEP = 40;
 
@@ -64,6 +64,7 @@ export function AgentSearchExperience({
     <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
       {([
         ['list', 'List', List],
+        ['grid', 'Grid', LayoutGrid],
         ['split', 'Map + list', Columns2],
         ['map', 'Full map', MapIcon],
       ] as const).map(([v, label, Icon]) => (
@@ -161,6 +162,45 @@ export function AgentSearchExperience({
           </div>
         )}
       </div>
+    );
+  }
+
+  /* ---------- GRID ---------- */
+  if (view === 'grid') {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <AgentSearchBar hasCenter={hasCenter} />
+          {viewToggle}
+        </div>
+        <div className="mb-4">{count}{notices}{areaBanner}</div>
+        {visible.length === 0 ? (
+          empty
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {pageItems.map((a) => (
+                <AgencyCard key={a.id} a={a} variant="compact" />
+              ))}
+            </div>
+            {totalPages > 1 && (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-1">
+                <button disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">Previous</button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter((n) => n === 1 || n === totalPages || Math.abs(n - page) <= 2)
+                  .map((n, i, arr) => (
+                    <span key={n} className="flex items-center gap-1">
+                      {i > 0 && n - arr[i - 1] > 1 && <span className="px-1 text-slate-400">…</span>}
+                      <button onClick={() => setPage(n)} className={`h-9 w-9 rounded-lg text-sm font-medium ${n === page ? 'bg-[#124E50] text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>{n}</button>
+                    </span>
+                  ))}
+                <button disabled={page === totalPages} onClick={() => setPage(page + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40">Next</button>
+              </div>
+            )}
+          </>
+        )}
+      </main>
     );
   }
 
