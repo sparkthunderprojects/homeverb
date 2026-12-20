@@ -8,6 +8,7 @@ const LINKS: [string, string][] = [
   ['Homes for sale', '/properties?listing_type=sale'],
   ['Homes to rent', '/properties?listing_type=rent'],
   ['Match quiz', '/match'],
+  ['House prices by area', '/house-prices'],
   ['Sold house prices', '/sold-prices'],
   ['Find an estate agent', '/estate-agents'],
   ['Mortgage calculator', '/mortgage-calculator'],

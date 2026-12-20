@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/property/status-badge';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { EnquiryForm } from '@/components/property/enquiry-form';
+import { AreaPriceBox } from '@/components/hpi/area-price-box';
 import { SoldNearby } from '@/components/sold/sold-nearby';
 import { MortgageCalculator } from '@/components/property/mortgage-widget';
 import { ShareBar } from '@/components/property/share-bar';
@@ -184,6 +185,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
           </div>
         </div>
 
+        <AreaPriceBox town={property.town} />
         <SoldNearby postcode={property.postcode} />
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />

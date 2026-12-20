@@ -27,7 +27,7 @@ export default async function HomePage() {
 
   const { count: agencyCount } = await supabase.from('agency_directory_public').select('id', { count: 'exact', head: true });
 
-  const chips: [string, string][] = [['Chain free', '/properties?chain_free=1'], ['New homes', '/properties?new_home=1'], ['Reduced', '/properties?reduced=1'], ['With a garden', '/properties?keywords=garden'], ['To rent', '/properties?listing_type=rent'], ['Sold prices', '/sold-prices']];
+  const chips: [string, string][] = [['Chain free', '/properties?chain_free=1'], ['New homes', '/properties?new_home=1'], ['Reduced', '/properties?reduced=1'], ['With a garden', '/properties?keywords=garden'], ['To rent', '/properties?listing_type=rent'], ['House prices', '/house-prices']];
 
   return (
     <div className="min-h-screen bg-slate-50">
