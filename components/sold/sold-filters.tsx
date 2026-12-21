@@ -25,7 +25,7 @@ export function SoldFilters({ big = false }: { big?: boolean }) {
     setOrDel(p, 'types', next.join(','));
   });
   const sel = 'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-teal-600';
-  const years = Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - i);
+  const years = Array.from({ length: new Date().getFullYear() - 1994 }, (_, i) => new Date().getFullYear() - i);
 
   return (
     <div className="space-y-3">
@@ -37,7 +37,7 @@ export function SoldFilters({ big = false }: { big?: boolean }) {
         className={`flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white focus-within:border-teal-600 ${big ? 'max-w-2xl' : 'max-w-xl'}`}
       >
         <Search className="ml-3 h-5 w-5 shrink-0 text-slate-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Postcode, street or town" aria-label="Search sold prices" className="min-w-0 flex-1 px-3 py-3 text-sm outline-none placeholder:text-slate-400" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Postcode, town, or street + postcode (e.g. High Street LS25)" aria-label="Search sold prices" className="min-w-0 flex-1 px-3 py-3 text-sm outline-none placeholder:text-slate-400" />
         <button className="bg-teal-600 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700">Search</button>
       </form>
 

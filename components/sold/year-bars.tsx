@@ -3,7 +3,8 @@ import { gbpShort } from '@/lib/sold-utils';
 /** Simple server-rendered bar chart of median price by year. */
 export function YearBars({ data }: { data: { year: number; count: number; median: number }[] }) {
   if (data.length < 2) return null;
-  const rows = data.slice(-12);
+  const step = Math.ceil(data.length / 14);
+  const rows = data.filter((_, i) => (data.length - 1 - i) % step === 0);
   const max = Math.max(...rows.map((r) => r.median));
   return (
     <div>
