@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -84,7 +85,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
         await sb.from('property_images').insert({ property_id: p.id, url, position: pos++, is_primary: images.length === 0 && i === 0 });
       }
       router.push('/dashboard/listings');
-      router.refresh();
+      bumpPublicData(); router.refresh();
     } catch (err: any) {
       setMsg({ ok: false, text: err.message || 'Something went wrong' });
       setBusy(false);
@@ -97,7 +98,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
     const { error } = await sb.from('properties').delete().eq('id', p.id).eq('agency_id', agencyId);
     if (error) { setBusy(false); return setMsg({ ok: false, text: 'Could not delete it, probably because it has enquiries attached. Set the status to Withdrawn instead.' }); }
     router.push('/dashboard/listings');
-    router.refresh();
+    bumpPublicData(); router.refresh();
   };
 
   const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10';

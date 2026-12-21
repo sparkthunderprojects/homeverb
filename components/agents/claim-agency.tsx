@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BadgeCheck, MapPin, Search } from 'lucide-react';
@@ -45,7 +46,7 @@ export function ClaimAgency({ initialId, email, confirmed }: { initialId?: strin
     setBusy(null);
     if (error) return setError(error.message);
     router.push('/dashboard/listings');
-    router.refresh();
+    bumpPublicData(); router.refresh();
   };
 
   const create = async (e: React.FormEvent) => {
@@ -58,7 +59,7 @@ export function ClaimAgency({ initialId, email, confirmed }: { initialId?: strin
     setBusy(null);
     if (error) return setError(error.message);
     router.push('/dashboard/listings');
-    router.refresh();
+    bumpPublicData(); router.refresh();
   };
 
   const domain = email.split('@')[1]?.toLowerCase();

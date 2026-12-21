@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { uploadImage } from '@/lib/upload';
@@ -41,7 +42,7 @@ export function FirmForm({ firm }: { firm: any }) {
       }).eq('id', firm.id);
       if (error) throw new Error(error.message);
       setMsg(f.frn.trim() !== firm.frn ? 'Saved. Because the FRN changed, your firm goes back to pending approval.' : 'Saved.');
-      router.refresh();
+      bumpPublicData(); router.refresh();
     } catch (e: any) { setErr(e.message || 'Something went wrong'); }
     setBusy(false);
   };

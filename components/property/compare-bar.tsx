@@ -1,7 +1,6 @@
 'use client';
 
 import { useCompare } from '@/components/property/compare-provider';
-import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { useEffect, useState } from 'react';
 import { X, Scale, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -22,7 +21,6 @@ export function CompareBar() {
   const [thumbnails, setThumbnails] = useState<Record<string, ThumbData>>({});
   const [isHidden, setIsHidden] = useState(false);
 
-  const supabase = createSupabaseBrowserClient();
 
   useEffect(() => {
     if (selectedIds.length === 0) {
@@ -34,10 +32,7 @@ export function CompareBar() {
     let cancelled = false;
 
     (async () => {
-      const { data } = await supabase
-        .from('properties')
-        .select('id, title, property_images!left (url, position)')
-        .in('id', selectedIds);
+      const data: any[] | null = await fetch(`/api/properties-by-ids?ids=${selectedIds.join(',')}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
       if (cancelled) return;
 
@@ -74,7 +69,7 @@ export function CompareBar() {
     return () => {
       cancelled = true;
     };
-  }, [selectedIds, supabase]);
+  }, [selectedIds]);
 
   if (selectedIds.length === 0) {
     return null;

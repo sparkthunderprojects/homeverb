@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { formatPrice } from '@/lib/property-utils';
 import { SaveButton } from '@/components/property/saved-provider';
 
@@ -29,11 +28,9 @@ export function PropertyStrip({ ids, title, exclude }: { ids: string[]; title: s
       return;
     }
     let cancelled = false;
-    createSupabaseBrowserClient()
-      .from('properties')
-      .select('id,title,town,postcode,price,display_price,listing_type,bedrooms,property_images(url,position)')
-      .in('id', list)
-      .then(({ data }) => {
+    fetch(`/api/properties-by-ids?ids=${list.join(',')}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
         if (cancelled || !data) return;
         const order = new Map(list.map((id, i) => [id, i]));
         setRows((data as unknown as Row[]).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)));

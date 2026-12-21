@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -80,7 +81,7 @@ export function NewListingForm({ agencyId, profiles = [] }: { agencyId: string; 
         await sb.from('property_images').insert({ property_id: prop.id, url, position: i, is_primary: i === 0 });
       }
       router.push('/dashboard/listings');
-      router.refresh();
+      bumpPublicData(); router.refresh();
     } catch (err: any) {
       setError(err.message || 'Something went wrong');
       setBusy(false);

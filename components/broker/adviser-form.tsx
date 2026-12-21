@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { uploadImage } from '@/lib/upload';
@@ -52,7 +53,7 @@ export function AdviserForm({ brokerId, adviser }: { brokerId: string; adviser?:
         if (!done) throw new Error('Could not create a unique web address for this profile.');
       }
       router.push('/broker/advisers');
-      router.refresh();
+      bumpPublicData(); router.refresh();
     } catch (e: any) {
       setErr(e.message || 'Something went wrong');
       setBusy(false);
@@ -64,7 +65,7 @@ export function AdviserForm({ brokerId, adviser }: { brokerId: string; adviser?:
     setBusy(true);
     const { error } = await sb.from('broker_advisers').delete().eq('id', adviser.id);
     if (error) { setErr('Could not delete that profile.'); setBusy(false); return; }
-    router.push('/broker/advisers'); router.refresh();
+    router.push('/broker/advisers'); bumpPublicData(); router.refresh();
   };
 
   const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10';

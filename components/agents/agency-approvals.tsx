@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
@@ -17,7 +18,7 @@ export function AgencyApprovals({ pending }: { pending: P[] }) {
     const { error } = await createSupabaseBrowserClient().rpc('review_agency', { p_agent_id: id, p_approve: approve });
     setBusy(null);
     if (error) return setErr(error.message);
-    router.refresh();
+    bumpPublicData(); router.refresh();
   };
   return (
     <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-5">

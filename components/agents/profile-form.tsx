@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -58,7 +59,7 @@ export function ProfileForm({ agencyId, userId, branches, profile }: { agencyId:
         if (!done) throw new Error('Could not create a unique web address for this profile.');
       }
       router.push('/dashboard/team');
-      router.refresh();
+      bumpPublicData(); router.refresh();
     } catch (e: any) {
       setErr(e.message || 'Something went wrong');
       setBusy(false);
@@ -70,7 +71,7 @@ export function ProfileForm({ agencyId, userId, branches, profile }: { agencyId:
     setBusy(true);
     const { error } = await sb.from('agent_profiles').delete().eq('id', profile.id);
     if (error) { setErr('Could not delete that profile.'); setBusy(false); return; }
-    router.push('/dashboard/team'); router.refresh();
+    router.push('/dashboard/team'); bumpPublicData(); router.refresh();
   };
 
   const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10';

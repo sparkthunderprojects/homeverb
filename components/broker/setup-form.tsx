@@ -1,5 +1,6 @@
 'use client';
 
+import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
@@ -24,7 +25,7 @@ export function BrokerSetupForm({ email }: { email: string }) {
     });
     if (error) { setErr(error.message); setBusy(false); return; }
     router.push('/broker/dashboard');
-    router.refresh();
+    bumpPublicData(); router.refresh();
   };
 
   return (
