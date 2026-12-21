@@ -18,7 +18,7 @@ export type TownFile = { name: string; outcodes: [string, number][] };
 
 async function getJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${SOLD_DATA_URL}/${path}`, { next: { revalidate: 86400 } } as RequestInit);
+    const res = await fetch(`${SOLD_DATA_URL}/${path}`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000) } as RequestInit);
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {

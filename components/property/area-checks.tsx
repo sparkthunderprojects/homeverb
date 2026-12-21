@@ -4,7 +4,7 @@ const cap = (s: string) => s.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCa
 
 async function j<T>(url: string, revalidate: number): Promise<T | null> {
   try {
-    const r = await fetch(url, { next: { revalidate } } as RequestInit);
+    const r = await fetch(url, { next: { revalidate }, signal: AbortSignal.timeout(3000) } as RequestInit);
     return r.ok ? ((await r.json()) as T) : null;
   } catch {
     return null;

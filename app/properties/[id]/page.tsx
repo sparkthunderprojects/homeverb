@@ -1,5 +1,6 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createPublicClient } from '@/lib/supabase/public';
@@ -233,9 +234,9 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         <PriceInsights p={property} ins={insights} />
         {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
         {isSale && property.price && <CostToBuy price={property.price} />}
-        <AreaPriceBox town={property.town} />
-        <SoldNearby postcode={property.postcode} />
-        <AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
+        <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
+        <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
+        <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
       </div>
