@@ -19,6 +19,7 @@ const mem = new Map<string, Entry>();
 const inflight = new Map<string, Promise<Entry | null>>();
 const KEEP = ['content-type', 'content-range', 'content-profile'];
 
+let down = 0; // set when the database failed recently
 let versionMemo: { v: string; at: number } | null = null;
 async function dataVersion(): Promise<string> {
   const now = Date.now();
@@ -48,7 +49,7 @@ async function fetchOrigin(req: Request): Promise<Entry | null> {
   const t = setTimeout(() => ctl.abort(), ORIGIN_TIMEOUT_MS);
   try {
     const res = await fetch(req, { signal: ctl.signal });
-    if (!res.ok) return null;
+    if (res.status >= 500) return null;
     const body = req.method === 'HEAD' ? null : await res.text();
     return { at: Date.now(), status: res.status, headers: KEEP.flatMap((k) => (res.headers.get(k) ? [[k, res.headers.get(k)!] as [string, string]] : [])), body };
   } catch { return null; } finally { clearTimeout(t); }
@@ -96,6 +97,10 @@ async function cachedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
   }
 
   // 4. the database (one request shared by everyone waiting on the same query)
+  if (Date.now() < down) {
+    if (stale && now - stale.at < STALE_MS) return toResponse(stale);
+    return new Response(JSON.stringify({ message: 'temporarily unavailable' }), { status: 503, headers: { 'content-type': 'application/json' } });
+  }
   let p = inflight.get(key);
   if (!p) { p = fetchOrigin(req).finally(() => inflight.delete(key)); inflight.set(key, p); }
   const fresh = await p;
@@ -108,7 +113,8 @@ async function cachedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
     return toResponse(fresh);
   }
   if (stale && now - stale.at < STALE_MS) return toResponse(stale); // database slow or down: last stored copy
-  return fetch(req);
+  down = Date.now() + 30_000; // don't pile more requests onto a struggling database
+  return new Response(JSON.stringify({ message: 'temporarily unavailable' }), { status: 503, headers: { 'content-type': 'application/json' } });
 }
 
 let client: SupabaseClient<any, 'homeverb', any> | null = null;
