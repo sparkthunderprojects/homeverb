@@ -17,6 +17,7 @@ import { AreaChecks } from '@/components/property/area-checks';
 import { ResponseBadge } from '@/components/property/response-badge';
 import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
 import { PriceHistory, LeaseBox, OpenHouse, RentVsArea } from '@/components/property/listing-extras';
+import { SITE_URL } from '@/lib/site';
 import { loadInsights } from '@/lib/insights';
 import { FileText as ReportIcon } from 'lucide-react';
 import { MortgageCalculator } from '@/components/property/mortgage-widget';
@@ -88,7 +89,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
     '@type': 'RealEstateListing',
     name: property.title,
     description: property.description,
-    url: `https://homeverb.pages.dev/properties/${property.id}`,
+    url: `${SITE_URL}/properties/${property.id}`,
     image: images.map((i: any) => i.url).slice(0, 5),
     offers: property.price ? { '@type': 'Offer', price: property.price, priceCurrency: 'GBP' } : undefined,
     address: { '@type': 'PostalAddress', streetAddress: property.address_line_1, addressLocality: property.town, postalCode: property.postcode, addressCountry: 'GB' },

@@ -2,8 +2,9 @@ import type { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { getOutcodeSummary } from '@/lib/sold-store';
 
+import { SITE_URL } from '@/lib/site';
 export const runtime = 'edge';
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://homeverb.pages.dev';
+const BASE = SITE_URL;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

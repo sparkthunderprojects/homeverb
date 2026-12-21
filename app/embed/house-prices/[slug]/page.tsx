@@ -20,7 +20,7 @@ export default async function Embed({ params }: { params: { slug: string } }) {
         {rows.filter(([, v]) => v != null).map(([l, v]) => (<div key={l} className="flex justify-between border-b border-slate-100 pb-1"><dt className="text-slate-600">{l}</dt><dd className="font-semibold">{gbp(v)}</dd></div>))}
       </dl>
       <p className="mt-3 text-[11px] leading-snug text-slate-500">
-        <a href={`https://homeverb.pages.dev/house-prices/${a.slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700">More on Homeverb</a>. Contains HM Land Registry data © Crown copyright and database right, licensed under the OGL v3.0.
+        <a href={`https://homeverb.co.uk/house-prices/${a.slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700">More on Homeverb</a>. Contains HM Land Registry data © Crown copyright and database right, licensed under the OGL v3.0.
       </p>
     </div>
   );

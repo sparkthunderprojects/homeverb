@@ -5,7 +5,7 @@ import { Code2, Check } from 'lucide-react';
 export function EmbedBox({ slug, name }: { slug: string; name: string }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const code = `<iframe src="https://homeverb.pages.dev/embed/house-prices/${slug}" title="House prices in ${name}" width="100%" height="230" style="border:1px solid #e2e8f0;border-radius:12px" loading="lazy"></iframe>`;
+  const code = `<iframe src="https://homeverb.co.uk/embed/house-prices/${slug}" title="House prices in ${name}" width="100%" height="230" style="border:1px solid #e2e8f0;border-radius:12px" loading="lazy"></iframe>`;
   return (
     <div className="mt-6 print:hidden">
       <button onClick={() => setOpen(!open)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline"><Code2 className="h-4 w-4" /> Embed this on your website</button>
