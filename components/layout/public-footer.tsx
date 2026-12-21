@@ -13,7 +13,7 @@ const COLUMNS: Col[] = [
       ['Home match quiz', '/match'],
       ['Saved homes', '/saved'],
       ['What can I afford?', '/affordability'],
-      ['Shared shortlist', '/shortlist'],
+      ['My shortlist', '/shortlist'],
       ['Viewing day planner', '/viewing-planner'],
       ['Compare homes', '/compare'],
       ['Mortgage calculator', '/mortgage-calculator'],

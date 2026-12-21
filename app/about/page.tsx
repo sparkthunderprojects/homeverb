@@ -20,7 +20,7 @@ export default function About() {
         <P t="Where the numbers come from"><p>Sold prices and the House Price Index come from HM Land Registry under the Open Government Licence. Crime figures come from data.police.uk and flood warnings from the Environment Agency. Each page names its source and its limits.</p></P>
         <P t="What our estimates can and can't do"><p>The &ldquo;price check&rdquo; compares an asking price with recent sales in the same postcode sector. The home value tool moves a past sale price in line with local price growth. Neither can see condition, size or improvements, so treat them as a starting point and not a valuation.</p></P>
         <P t="Sample data"><p>While Homeverb is in development, some listings are sample data. The footer says so, and we will remove it as real agents join.</p></P>
-        <P t="Your data"><p>Saved homes stay on your device. Shared shortlists are open to anyone with the link, so only share the link with people you trust. Enquiries go to the agent you contact and nobody else.</p></P>
+        <P t="Your data"><p>Saved homes and your shortlist stay on your device. If you give someone your shortlist link, they can see it. Enquiries go to the agent you contact and nobody else.</p></P>
         <p className="mt-8 text-sm"><Link href="/properties" className="font-semibold text-teal-700 hover:underline">Start searching</Link></p>
       </main>
       <PublicFooter />
