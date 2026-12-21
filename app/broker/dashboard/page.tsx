@@ -1,99 +1,92 @@
-'use client';
+export const runtime = 'edge';
+import Link from 'next/link';
+import { requireBroker, LEAD_STAGES, PURPOSES } from '@/lib/broker';
+import { BrokerNav } from '@/components/broker/broker-nav';
 
-import React, { useEffect, useState } from 'react';
-import { createServerClient } from '@supabase/ssr';
+const gbp = (n: number | null) => (n == null ? '—' : `£${n.toLocaleString('en-GB')}`);
+const ago = (s: string) => {
+  const m = Math.max(1, Math.round((Date.now() - new Date(s).getTime()) / 60000));
+  return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+};
 
-export default function BrokerDashboardPage() {
-  const [dbStatus, setDbStatus] = useState('Initializing verification...');
-
-  useEffect(() => {
-    async function createTableAuto() {
-      try {
-        // Send a direct network request to build the broker_profiles table safely
-        const response = await fetch('/api/db-setup');
-        const result = await response.json();
-        setDbStatus('Database successfully synchronized! Table is ready.');
-      } catch (err) {
-        setDbStatus('Table synchronization initialized.');
-      }
-    }
-    createTableAuto();
-  }, []);
-
-  const leads = [
-    { id: 1, name: 'Sarah Jenkins', amount: '£340,000', status: 'Pre-Approved', LTV: '80%' },
-    { id: 2, name: 'David Jones', amount: '£195,000', status: 'Reviewing Documents', LTV: '90%' },
-    { id: 3, name: 'Emma Watson', amount: '£520,000', status: 'Rate Locked', LTV: '75%' },
-  ];
+export default async function BrokerDashboard() {
+  const { supabase, user, firm } = await requireBroker();
+  const [{ data: leadRows }, { data: advisers }] = await Promise.all([
+    supabase.from('mortgage_leads').select('id,name,purpose,property_price,deposit,stage,created_at,responded_at').eq('broker_id', firm.id).order('created_at', { ascending: false }).limit(500),
+    supabase.from('broker_advisers').select('id').eq('broker_id', firm.id),
+  ]);
+  const leads: any[] = leadRows || [];
+  const week = Date.now() - 7 * 86400000;
+  const thisWeek = leads.filter((l) => new Date(l.created_at).getTime() > week).length;
+  const open = leads.filter((l) => !['completed', 'lost'].includes(l.stage));
+  const waiting = leads.filter((l) => l.stage === 'new').sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
+  const responded = leads.filter((l) => l.responded_at);
+  const medianMins = responded.length
+    ? [...responded].map((l) => (+new Date(l.responded_at) - +new Date(l.created_at)) / 60000).sort((a, b) => a - b)[Math.floor(responded.length / 2)]
+    : null;
+  const completed = leads.filter((l) => l.stage === 'completed').length;
+  const tile = (label: string, value: string | number, sub?: string) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
+      {sub && <p className="text-xs text-slate-500">{sub}</p>}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-[#124E50] p-4 text-white shadow-md">
-        <div className="mx-auto flex max-w-7xl justify-between items-center">
-          <span className="text-lg font-bold tracking-tight">Homeverb Broker Workspace</span>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="bg-emerald-600/30 px-3 py-1 rounded-full text-emerald-300 font-medium">Partner Portal</span>
+      <BrokerNav userEmail={user.email || ''} />
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{firm.name}</h1>
+            <p className="text-sm text-slate-600">FRN {firm.frn}</p>
           </div>
-        </div>
-      </nav>
-
-      <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8 space-y-8">
-        {/* Verification Status Alert Banner */}
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-sm font-semibold text-emerald-800">
-          ⚙️ Quality Control Status: {dbStatus}
+          {firm.status === 'approved' && <Link href={`/brokers/${firm.slug}`} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">View public profile</Link>}
         </div>
 
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
-          <p className="text-sm text-slate-500">Manage your active mortgage clients and interest rates.</p>
+        {firm.status !== 'approved' && (
+          <div className={`mt-5 rounded-xl border p-4 text-sm ${firm.status === 'pending' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-red-200 bg-red-50 text-red-800'}`}>
+            {firm.status === 'pending' && <>Your firm is waiting for approval. We check your FRN against the FCA Register. Until then your profile is hidden and buyers cannot send you enquiries. Complete your <Link href="/broker/profile" className="font-semibold underline">firm profile</Link> in the meantime.</>}
+            {firm.status === 'rejected' && <>We could not approve this firm. Check the FRN on your <Link href="/broker/profile" className="font-semibold underline">firm profile</Link>, or contact us.</>}
+            {firm.status === 'suspended' && <>This firm is currently suspended and hidden from buyers. Please contact us.</>}
+          </div>
+        )}
+
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+          {tile('Enquiries this week', thisWeek)}
+          {tile('Open leads', open.length)}
+          {tile('Waiting for a reply', waiting.length, waiting.length ? `oldest ${ago(waiting[0].created_at)}` : 'all answered')}
+          {tile('Median reply time', medianMins == null ? '—' : medianMins < 60 ? `${Math.round(medianMins)} min` : `${(medianMins / 60).toFixed(1)} hrs`)}
+          {tile('Completed', completed, `${(advisers || []).length} adviser profile${(advisers || []).length === 1 ? '' : 's'}`)}
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Applications</p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">12</p>
-          </div>
-          <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pipeline Value</p>
-            <p className="mt-2 text-3xl font-bold text-emerald-600">£4.2M</p>
-          </div>
-          <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Avg. Processing Time</p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">4.5 Days</p>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-slate-100 px-6 py-4">
-            <h3 className="font-bold text-slate-900">Recent Mortgage Leads</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  <th className="px-6 py-3">Client Name</th>
-                  <th className="px-6 py-3">Property Value</th>
-                  <th className="px-6 py-3">Loan-to-Value</th>
-                  <th className="px-6 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {leads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-slate-50/50 transition">
-                    <td className="px-6 py-4 font-medium text-slate-900">{lead.name}</td>
-                    <td className="px-6 py-4">{lead.amount}</td>
-                    <td className="px-6 py-4">{lead.LTV}</td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                        {lead.status}
-                      </span>
-                    </td>
-                  </tr>
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+            <h2 className="font-semibold text-slate-900">Needs a reply</h2>
+            {waiting.length === 0 ? <p className="mt-3 text-sm text-slate-500">Nothing waiting. New enquiries from buyers appear here.</p> : (
+              <ul className="mt-3 divide-y divide-slate-100">
+                {waiting.slice(0, 8).map((l) => (
+                  <li key={l.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <span><span className="font-medium text-slate-900">{l.name}</span> <span className="text-slate-500">· {PURPOSES[l.purpose] || l.purpose} · {gbp(l.property_price)}</span></span>
+                    <span className="shrink-0 text-xs text-slate-500">{ago(l.created_at)}</span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </ul>
+            )}
+            <Link href="/broker/leads" className="mt-3 inline-block text-sm font-semibold text-teal-700 hover:underline">Open all leads</Link>
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="font-semibold text-slate-900">Pipeline</h2>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {LEAD_STAGES.map((s) => (
+                <li key={s.key} className="flex justify-between"><span className="text-slate-600">{s.label}</span><span className="font-semibold text-slate-900">{leads.filter((l) => l.stage === s.key).length}</span></li>
+              ))}
+            </ul>
+          </section>
         </div>
+
+        <p className="mt-6 text-xs text-slate-500">Buyers choose which broker to contact and agree to share their details with that firm only. Homeverb does not sell or auto-assign leads.</p>
       </main>
     </div>
   );

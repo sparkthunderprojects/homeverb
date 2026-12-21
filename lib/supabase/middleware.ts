@@ -8,8 +8,8 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
-  // Global Bypass: Allow public access to all frontend broker routes
-  if (path === '/broker/login' || path === '/broker/signup' || path === '/broker/dashboard') {
+  // Broker sign-in and sign-up pages are public; the rest of /broker needs a login (checked below)
+  if (path === '/broker/login' || path === '/broker/signup') {
     return supabaseResponse;
   }
 
@@ -41,6 +41,11 @@ export async function updateSession(request: NextRequest) {
 
   // If trying to access a protected area without being logged in, redirect to login
   const isPublicAuthPage = ['/admin/login', '/dashboard/login', '/dashboard/signup'].includes(path);
+  if (!user && path.startsWith('/broker')) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/broker/login';
+    return NextResponse.redirect(url);
+  }
   if (!user && !isPublicAuthPage && (path.startsWith('/dashboard') || path.startsWith('/admin'))) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';

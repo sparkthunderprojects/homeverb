@@ -52,6 +52,7 @@ export function AffordabilityTool() {
         ))}
       </div>
       <p className="mt-5 text-xs leading-relaxed text-slate-500">Lenders also look at your debts, outgoings, credit history and employment, so what you can actually borrow may be lower. Repayment mortgage assumed. This is a guide, not a mortgage offer or advice. <Link href="/mortgage-calculator" className="font-medium text-teal-700 hover:underline">Try the full mortgage calculator</Link>.</p>
+      <p className="mt-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">Want to know what a lender would really offer? <Link href="/mortgage-brokers" className="font-semibold text-teal-700 hover:underline">Find an FCA-authorised mortgage broker</Link>. You choose who to contact.</p>
     </div>
   );
 }

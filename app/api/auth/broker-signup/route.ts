@@ -1,68 +1,18 @@
 export const runtime = 'edge';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
   try {
-    const requestUrl = new URL(request.url);
-    const formData = await request.json();
-    const { email, password, companyName, licenseNumber } = formData;
-
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        db: { schema: 'homeverb' },
-      cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          },
-        },
-      }
-    );
-
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${requestUrl.origin}/auth/callback`,
-        data: {
-          role: 'broker',
-          company_name: companyName,
-        },
-      },
-    });
-
-    if (authError) {
-      return NextResponse.json({ error: authError.message }, { status: 400 });
-    }
-
-    if (authData.user) {
-      const { error: profileError } = await supabase
-        .from('broker_profiles')
-        .insert([
-          {
-            id: authData.user.id,
-            company_name: companyName,
-            license_number: licenseNumber,
-            status: 'pending_review',
-          },
-        ]);
-
-      if (profileError) {
-        return NextResponse.json({ error: profileError.message }, { status: 400 });
-      }
-    }
-
-    return NextResponse.json({ message: 'Registration successful' }, { status: 200 });
-  } catch (error) {
+    const { email, password } = (await request.json()) as { email?: string; password?: string };
+    if (!email || !password || password.length < 8) return NextResponse.json({ error: 'Enter an email and a password of at least 8 characters.' }, { status: 400 });
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { role: 'broker' } } });
+    if (error || !data.user) return NextResponse.json({ error: error?.message || 'Sign up failed' }, { status: 400 });
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInError) return NextResponse.json({ confirm: true });
+    return NextResponse.json({ ok: true });
+  } catch {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

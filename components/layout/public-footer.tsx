@@ -17,6 +17,7 @@ const COLUMNS: Col[] = [
       ['Viewing day planner', '/viewing-planner'],
       ['Compare homes', '/compare'],
       ['Buying checklist', '/buying-checklist'],
+      ['Find a mortgage broker', '/mortgage-brokers'],
       ['Mortgage calculator', '/mortgage-calculator'],
       ['Stamp duty calculator', '/stamp-duty-calculator'],
     ],
