@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BadgeCheck, MapPin, Phone, Globe, Facebook, Linkedin, Navigation } from 'lucide-react';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { AGENCY_COLS, agencyAddress, hostOf, type Agency } from '@/lib/agency-utils';
 
 async function load(slug: string) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.from('agency_directory_public').select(AGENCY_COLS).eq('slug', slug).maybeSingle();
   return { supabase, a: data as unknown as Agency | null };
 }

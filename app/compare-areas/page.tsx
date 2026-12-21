@@ -1,6 +1,6 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { LineChart } from '@/components/hpi/line-chart';
@@ -10,7 +10,7 @@ import { HPI_ATTRIBUTION, monthLabel, pct, pctClass } from '@/lib/hpi-utils';
 export const metadata: Metadata = { title: 'Compare house prices between two areas | Homeverb', description: 'Put two areas side by side: average price, yearly and five-year change, sales and prices by property type.' };
 
 export default async function ComparePage({ searchParams }: { searchParams: { a?: string; b?: string } }) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data: areas } = await supabase.from('hpi_areas').select('slug,name,level').order('name').limit(1000);
   const list = (areas || []) as { slug: string; name: string; level: string }[];
   const slugs = [searchParams.a, searchParams.b].filter(Boolean) as string[];

@@ -1,9 +1,9 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 
 /** "Typically replies in about X hours", measured from the agent's real enquiry replies. Needs at least 3. */
 export async function ResponseBadge({ agentId }: { agentId: string | null | undefined }) {
   if (!agentId) return null;
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc('agent_response_stats', { p_agent: agentId });
   const r = Array.isArray(data) ? data[0] : data;
   if (!r || r.replied < 3 || r.median_hours == null) return null;

@@ -1,13 +1,13 @@
 export const runtime = 'edge';
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { gbp } from '@/lib/sold-utils';
 import { monthLabel, pct, pctClass } from '@/lib/hpi-utils';
 
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function Embed({ params }: { params: { slug: string } }) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data: a } = await supabase.from('hpi_latest').select('name,slug,average_price,change_12m,month,detached_price,semi_detached_price,terraced_price,flat_price').eq('slug', params.slug).maybeSingle();
   if (!a) notFound();
   const rows: [string, number | null][] = [['Detached', a.detached_price], ['Semi-detached', a.semi_detached_price], ['Terraced', a.terraced_price], ['Flat', a.flat_price]];

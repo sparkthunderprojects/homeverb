@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { gbp } from '@/lib/sold-utils';
 import { monthLabel, pct, pctClass } from '@/lib/hpi-utils';
 
 /** "House prices in <town>" on a listing, when the town matches an HPI area. */
 export async function AreaPriceBox({ town }: { town: string | null | undefined }) {
   if (!town) return null;
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.from('hpi_latest').select('name,slug,average_price,change_12m,month').ilike('name', town.replace(/[%,()*\\]/g, ' ').trim()).in('level', ['local_authority', 'region', 'county']).limit(1);
   const a = data?.[0];
   if (!a) return null;

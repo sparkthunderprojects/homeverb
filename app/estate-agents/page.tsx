@@ -1,6 +1,6 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { AgentSearchExperience } from '@/components/agents/agent-search-experience';
@@ -24,7 +24,7 @@ export default async function EstateAgentsPage({ searchParams }: { searchParams:
   const claimedOnly = one(searchParams.claimed) === '1';
   const withListings = one(searchParams.listings) === '1';
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
 
   const resultKeys = ['q', 'city', 'radius', 'claimed', 'listings', 'sort', 'all', 'view'];
   const isLanding = !resultKeys.some((k) => one(searchParams[k]));

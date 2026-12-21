@@ -2,7 +2,7 @@ export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { StatusBadge } from '@/components/property/status-badge';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
@@ -33,7 +33,7 @@ import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark
 const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public)`;
 
 async function load(id: string) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.from('properties').select(SELECT).eq('id', id).maybeSingle();
   return { supabase, property: data as any };
 }

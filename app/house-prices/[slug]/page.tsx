@@ -2,7 +2,7 @@ export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { LineChart } from '@/components/hpi/line-chart';
@@ -14,7 +14,7 @@ const COLS = ['month', 'average_price', 'change_1m', 'change_12m', 'sales_volume
   ...[...TYPE_ROWS.map((t) => t.key), ...BUYER_ROWS.map((t) => t.key)].flatMap((k) => [`${k}_price`, `${k}_change_12m`])].join(',');
 
 async function loadArea(slug: string) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data: area } = await supabase.from('hpi_areas').select('code,name,slug,level,parent_code').eq('slug', slug).maybeSingle();
   return { supabase, area: area as { code: string; name: string; slug: string; level: string; parent_code: string | null } | null };
 }

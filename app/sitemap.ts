@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { createClient } from '@supabase/supabase-js';
+import { createPublicClient } from '@/lib/supabase/public';
 import { getOutcodeSummary } from '@/lib/sold-store';
 
 import { SITE_URL } from '@/lib/site';
@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/affordability', 0.6], ['/mortgage-calculator', 0.6], ['/stamp-duty-calculator', 0.6], ['/match', 0.5], ['/shortlist', 0.4], ['/viewing-planner', 0.4], ['/about', 0.4], ['/rent-vs-buy', 0.5], ['/buy-to-let', 0.5], ['/buying-checklist', 0.5], ['/compare-areas', 0.5], ['/privacy', 0.2], ['/terms', 0.2], ['/cookies', 0.2],
   ].map(([p, pri]) => ({ p: p as string, pri: pri as number }));
 
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { db: { schema: 'homeverb' }, auth: { persistSession: false } });
+  const sb = createPublicClient();
   const [areas, props, agents, out, people, brokerFirms, brokerPeople] = await Promise.all([
     sb.from('hpi_areas').select('slug').limit(2000),
     sb.from('properties').select('id,updated_at').neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(5000),

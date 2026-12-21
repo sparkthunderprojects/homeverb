@@ -1,5 +1,5 @@
 export const runtime = 'edge';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { SearchExperience } from '@/components/property/search-experience';
 import type { PropertyCardData } from '@/components/property/property-card';
@@ -19,7 +19,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
       redirect(`/properties?${u.toString()}`);
     }
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
 
   let q = supabase
     .from('properties')

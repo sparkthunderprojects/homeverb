@@ -2,7 +2,7 @@ export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
@@ -10,7 +10,7 @@ import { SITE_URL } from '@/lib/site';
 import { Phone, Mail, MapPin, Languages, Award } from 'lucide-react';
 
 async function load(slug: string) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from('agent_profiles')
     .select('*, agents:agency_id (id, name, slug, phone, city, status), branches:branch_id (name)')

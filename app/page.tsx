@@ -3,14 +3,14 @@ export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
 import { ArrowRight, Calculator, Building2, Sparkles, Landmark, MapPin, Heart } from 'lucide-react';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { HeroSearch } from '@/components/home/hero-search';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 
 export default async function HomePage() {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const latestQ = supabase
     .from('properties')
     .select(`id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)

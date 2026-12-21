@@ -2,7 +2,7 @@ export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { BrokerLeadForm } from '@/components/broker/lead-form';
@@ -10,7 +10,7 @@ import { SITE_URL } from '@/lib/site';
 import { RISK_WARNING, fcaRegisterUrl } from '@/lib/broker-constants';
 
 async function load(slug: string) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { data: b } = await supabase.from('brokers').select('*').eq('slug', slug).eq('status', 'approved').maybeSingle();
   if (!b) return { b: null as any, advisers: [] as any[] };
   const { data: advisers } = await supabase.from('broker_advisers').select('*').eq('broker_id', b.id).eq('is_public', true).order('full_name');

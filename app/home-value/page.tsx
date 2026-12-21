@@ -1,7 +1,7 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { LineChart } from '@/components/hpi/line-chart';
@@ -44,7 +44,7 @@ export default async function HomeValuePage({ searchParams }: { searchParams: { 
   let est: null | { value: number; low: number; high: number; areaName: string; slug: string | null; factor: number; since: string; series: { t: number; y: number }[] } = null;
   if (pcOk && chosen) {
     const last = chosen[0];
-    const supabase = await createSupabaseServerClient();
+    const supabase = createPublicClient();
     const area = await areaFor(pcOk.pc);
     let code = area.code, slug: string | null = null, areaName = area.name || '';
     if (code) {

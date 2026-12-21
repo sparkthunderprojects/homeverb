@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowDownRight, ArrowUpRight, Search } from 'lucide-react';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { gbp } from '@/lib/sold-utils';
@@ -33,7 +33,7 @@ async function areaFromPostcode(q: string): Promise<{ code?: string; name?: stri
 
 export default async function HousePricesPage({ searchParams }: { searchParams: { [k: string]: string | string[] | undefined } }) {
   const q = one(searchParams.q).replace(/[%,()*\\]/g, ' ').trim().slice(0, 60);
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
 
   if (q) {
     let matches: any[] = [];

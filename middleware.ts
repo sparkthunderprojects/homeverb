@@ -19,6 +19,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // Only the signed-in areas need a session check (it costs a call to the auth service).
+  // Public pages skip it entirely, which is most of the traffic.
+  const needsSession = ['/dashboard', '/admin', '/broker', '/account'].some((p) => path === p || path.startsWith(`${p}/`));
+  if (!needsSession) return NextResponse.next();
+
   return await updateSession(request);
 }
 

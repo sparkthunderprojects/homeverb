@@ -1,5 +1,5 @@
 export const runtime = 'edge';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { StatusBadge } from '@/components/property/status-badge';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
@@ -76,7 +76,7 @@ export default async function ComparePage({
 }: {
   searchParams: Promise<{ ids?: string }>;
 }) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicClient();
   const { ids } = await searchParams;
   const rawIds = ids || '';
   const requestedIds = rawIds
