@@ -12,6 +12,7 @@ import { AreaPriceBox } from '@/components/hpi/area-price-box';
 import { SoldNearby } from '@/components/sold/sold-nearby';
 import { PriceInsights } from '@/components/property/price-insights';
 import { CostToBuy } from '@/components/property/cost-to-buy';
+import { OfferPlanner } from '@/components/property/offer-planner';
 import { AreaChecks } from '@/components/property/area-checks';
 import { ResponseBadge } from '@/components/property/response-badge';
 import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
@@ -199,6 +200,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         </div>
 
         <PriceInsights p={property} ins={insights} />
+        {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
         {isSale && property.price && <CostToBuy price={property.price} />}
         <AreaPriceBox town={property.town} />
         <SoldNearby postcode={property.postcode} />
@@ -206,6 +208,26 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
       </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'RealEstateListing',
+            name: property.title || fullAddress,
+            description: property.description || undefined,
+            datePosted: property.created_at || undefined,
+            image: images[0]?.url || undefined,
+            offers: property.price ? { '@type': 'Offer', price: property.price, priceCurrency: 'GBP', availability: property.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut' } : undefined,
+            about: {
+              '@type': 'Residence',
+              address: { '@type': 'PostalAddress', streetAddress: property.address_line_1 || undefined, addressLocality: property.town || undefined, postalCode: property.postcode || undefined, addressCountry: 'GB' },
+              numberOfBedrooms: property.bedrooms ?? undefined,
+              numberOfBathroomsTotal: property.bathrooms ?? undefined,
+            },
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       <div className="h-20 lg:hidden" />
       <MobileContactBar phone={agent?.phone ?? null} />
       <CompareBarWrapper />

@@ -6,6 +6,7 @@ import { Phone, Mail } from 'lucide-react';
 import { SaveButton } from '@/components/property/saved-provider';
 import { CardGallery, ListingBadges, ReducedFrom } from '@/components/property/listing-bits';
 import { estimateMonthly, formatPrice, shortDate } from '@/lib/property-utils';
+import { usePriceMode } from '@/components/property/price-mode';
 import { ContactAgentButton } from '@/components/property/contact-agent-sheet';
 import { CompareButton } from '@/components/property/compare-button';
 import type { PropertyCardData } from '@/components/property/property-card';
@@ -22,6 +23,7 @@ export function PropertyCardCompact({
   const router = useRouter();
   const fullLocation = [property.address_line_1, property.town, property.postcode].filter(Boolean).join(', ');
   const go = () => router.push(`/properties/${property.id}`);
+  const mode = usePriceMode();
   const monthly = property.listing_type === 'sale' ? estimateMonthly(property.price) : null;
 
   return (
@@ -37,7 +39,7 @@ export function PropertyCardCompact({
         <div className="flex items-start justify-between gap-2">
           <div>
             {property.price_qualifier && <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{property.price_qualifier}</p>}
-            <span className="text-lg font-bold text-slate-900">{formatPrice(property)}</span>
+            <span className="text-lg font-bold text-slate-900">{mode === 'monthly' && monthly != null ? <>£{monthly.toLocaleString()}<span className="text-xs font-semibold text-slate-500"> /month</span></> : formatPrice(property)}</span>
             <ReducedFrom p={property} />
           </div>
           <SaveButton id={property.id} className="shrink-0 text-slate-400 transition hover:text-red-500" />
