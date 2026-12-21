@@ -1,8 +1,16 @@
-import { type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+
+  // agents.<domain>: the front door of the site is the agent dashboard
+  const host = (request.headers.get('host') || '').toLowerCase();
+  if (host.startsWith('agents.') && path === '/') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/dashboard';
+    return NextResponse.rewrite(url);
+  }
 
   // Allow public access to BOTH the broker login page and the broker dashboard view framework
   if (path === '/broker/login' || path === '/broker/dashboard') {

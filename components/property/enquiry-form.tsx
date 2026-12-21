@@ -11,6 +11,7 @@ export function EnquiryForm({
   agentPhone,
   title,
   bare = false,
+  profileId = null,
   listingType = 'sale',
   tenure = null,
 }: {
@@ -20,6 +21,7 @@ export function EnquiryForm({
   agentPhone: string | null;
   title: string;
   bare?: boolean;
+  profileId?: string | null;
   listingType?: string;
   tenure?: string | null;
 }) {
@@ -38,6 +40,7 @@ export function EnquiryForm({
     const { error } = await createSupabaseBrowserClient().from('enquiries').insert({
       property_id: propertyId,
       agency_id: agencyId,
+      profile_id: profileId,
       name: f.name.trim(),
       email: f.email.trim(),
       phone: f.phone.trim() || null,

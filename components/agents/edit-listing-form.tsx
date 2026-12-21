@@ -11,7 +11,7 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 
 const toLocal = (iso: string) => { const d = new Date(iso); const pad = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
-export function EditListingForm({ property: p, images: initialImages, agencyId }: { property: any; images: Img[]; agencyId: string }) {
+export function EditListingForm({ property: p, images: initialImages, agencyId, profiles = [] }: { property: any; images: Img[]; agencyId: string; profiles?: { id: string; full_name: string }[] }) {
   const router = useRouter();
   const sb = createSupabaseBrowserClient();
   const [f, setF] = useState({
@@ -19,7 +19,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
     property_type: s(p.property_type) || 'detached', bedrooms: s(p.bedrooms), bathrooms: s(p.bathrooms), reception_rooms: s(p.reception_rooms), floor_area_sqm: s(p.floor_area_sqm),
     address_line_1: s(p.address_line_1), town: s(p.town), county: s(p.county), postcode: s(p.postcode), tenure: s(p.tenure), epc_rating: s(p.epc_rating),
     council_tax_band: s(p.council_tax_band), features: Array.isArray(p.features) ? p.features.join('\n') : '', chain_free: !!p.chain_free, new_home: !!p.new_home,
-    lease_years: s(p.lease_years), ground_rent_pa: s(p.ground_rent_pa), service_charge_pa: s(p.service_charge_pa),
+    negotiator_id: s(p.negotiator_id), lease_years: s(p.lease_years), ground_rent_pa: s(p.ground_rent_pa), service_charge_pa: s(p.service_charge_pa),
     open_house_start: p.open_house_start ? toLocal(p.open_house_start) : '', open_house_end: p.open_house_end ? toLocal(p.open_house_end) : '',
   });
   const [images, setImages] = useState(initialImages);
@@ -67,6 +67,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
         property_type: f.property_type, bedrooms: num(f.bedrooms), bathrooms: num(f.bathrooms), reception_rooms: num(f.reception_rooms), floor_area_sqm: num(f.floor_area_sqm),
         address_line_1: f.address_line_1.trim(), town: f.town.trim() || null, county: f.county.trim() || null, postcode: pc || null, latitude: lat, longitude: lng,
         tenure: f.tenure || null, chain_free: f.chain_free, new_home: f.new_home, epc_rating: f.epc_rating || null, council_tax_band: f.council_tax_band || null,
+        negotiator_id: f.negotiator_id || null,
         lease_years: f.tenure === 'leasehold' ? num(f.lease_years) : null, ground_rent_pa: f.tenure === 'leasehold' ? num(f.ground_rent_pa) : null, service_charge_pa: f.tenure === 'leasehold' ? num(f.service_charge_pa) : null,
         open_house_start: f.open_house_start ? new Date(f.open_house_start).toISOString() : null, open_house_end: f.open_house_end ? new Date(f.open_house_end).toISOString() : null,
         features: String(f.features).split('\n').map((x: string) => x.trim()).filter(Boolean), updated_at: new Date().toISOString(),
@@ -160,6 +161,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
         <label className={label}>Tenure<select className={input} value={f.tenure} onChange={(e) => set('tenure', e.target.value)}><option value="">Not stated</option><option value="freehold">Freehold</option><option value="leasehold">Leasehold</option></select></label>
         <label className={label}>EPC rating<select className={input} value={f.epc_rating} onChange={(e) => set('epc_rating', e.target.value)}><option value="">Not stated</option>{['A','B','C','D','E','F','G'].map((x) => <option key={x}>{x}</option>)}</select></label>
         <label className={label}>Council tax band<select className={input} value={f.council_tax_band} onChange={(e) => set('council_tax_band', e.target.value)}><option value="">Not stated</option>{['A','B','C','D','E','F','G','H'].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label className={label}>Named agent<select className={input} value={f.negotiator_id} onChange={(e) => set('negotiator_id', e.target.value)}><option value="">Not set</option>{profiles.map((x) => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select></label>
         {f.tenure === 'leasehold' && (<>
           <label className={label}>Years left on lease<input type="number" min={0} className={input} value={f.lease_years} onChange={(e) => set('lease_years', e.target.value)} /></label>
           <label className={label}>Ground rent (£ a year)<input type="number" min={0} className={input} value={f.ground_rent_pa} onChange={(e) => set('ground_rent_pa', e.target.value)} /></label>

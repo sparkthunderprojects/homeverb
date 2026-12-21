@@ -29,7 +29,7 @@ import { TrackView } from '@/components/property/saved-provider';
 import { formatMoney, formatPrice, shortDate } from '@/lib/property-utils';
 import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark, Video, FileText, Box, Check } from 'lucide-react';
 
-const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email)`;
+const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public)`;
 
 async function load(id: string) {
   const supabase = await createSupabaseServerClient();
@@ -206,7 +206,18 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            <EnquiryForm propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure} />
+            {property.negotiator?.is_public && (
+              <Link href={`/agents/${property.negotiator.slug}`} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 hover:border-teal-400">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {property.negotiator.photo_url ? <img src={property.negotiator.photo_url} alt="" className="h-14 w-14 rounded-full object-cover" /> : <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-lg font-bold text-slate-400">{property.negotiator.full_name.slice(0, 1)}</div>}
+                <span className="min-w-0 text-sm">
+                  <span className="block text-xs text-slate-500">Your contact</span>
+                  <span className="block truncate font-semibold text-slate-900">{property.negotiator.full_name}</span>
+                  <span className="block truncate text-xs text-slate-500">{property.negotiator.job_title || agent?.name}</span>
+                </span>
+              </Link>
+            )}
+            <EnquiryForm profileId={property.negotiator?.id ?? null} propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure} />
             <ResponseBadge agentId={agent?.id} />
             {branch?.name && <p className="px-1 text-xs text-slate-500">Marketed by {agent?.name}, {branch.name}</p>}
             <div className="flex flex-wrap gap-2">

@@ -14,11 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map(([p, pri]) => ({ p: p as string, pri: pri as number }));
 
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { db: { schema: 'homeverb' }, auth: { persistSession: false } });
-  const [areas, props, agents, out] = await Promise.all([
+  const [areas, props, agents, out, people] = await Promise.all([
     sb.from('hpi_areas').select('slug').limit(2000),
     sb.from('properties').select('id,updated_at').neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(5000),
     sb.from('agency_directory_public').select('slug').limit(5000),
     getOutcodeSummary(),
+    sb.from('agent_profiles').select('slug,updated_at').eq('is_public', true).limit(5000),
   ]);
 
   return [
@@ -26,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(areas.data || []).map((a: any) => ({ url: `${BASE}/house-prices/${a.slug}`, lastModified: now, priority: 0.6 })),
     ...(props.data || []).map((p: any) => ({ url: `${BASE}/properties/${p.id}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, priority: 0.7 })),
     ...(agents.data || []).map((a: any) => ({ url: `${BASE}/estate-agents/${a.slug}`, lastModified: now, priority: 0.5 })),
+    ...(people.data || []).map((a: any) => ({ url: `${BASE}/agents/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.6 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/sold-prices/area/${o}`, lastModified: now, priority: 0.5 })),
   ];
 }

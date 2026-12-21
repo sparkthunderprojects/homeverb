@@ -41,6 +41,11 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
     listings = (data || []).map((p: any) => ({ ...p, images: p.property_images || [], agency_name: p.agents?.name, agency_phone: p.agents?.phone, agency_email: p.agents?.email }));
   }
 
+  let team: any[] = [];
+  if (a.agent_id) {
+    const { data: tp } = await supabase.from('agent_profiles').select('slug, full_name, job_title, photo_url').eq('agency_id', a.agent_id).eq('is_public', true).order('full_name').limit(24);
+    team = tp || [];
+  }
   const addr = agencyAddress(a);
   const mapsHref = `https://www.openstreetmap.org/?mlat=${a.latitude}&mlon=${a.longitude}#map=16/${a.latitude}/${a.longitude}`;
   const jsonLd = {
@@ -79,6 +84,23 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
             {a.latitude && <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:border-teal-400"><Navigation className="h-4 w-4" />View on map</a>}
           </div>
         </div>
+
+        {team.length > 0 && (
+          <section>
+            <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">Meet the team</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {team.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/agents/${t.slug}`} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 hover:border-teal-400">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {t.photo_url ? <img src={t.photo_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-400">{t.full_name.slice(0, 1)}</div>}
+                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-slate-900">{t.full_name}</span><span className="block truncate text-xs text-slate-500">{t.job_title || 'Estate agent'}</span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">Properties from {a.name}</h2>
         {listings.length ? (
