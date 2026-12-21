@@ -1,46 +1,107 @@
 import Link from 'next/link';
+import { ArrowUp } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
+import { AppBadges } from '@/components/layout/app-badges';
+
+type Col = { title: string; links: [string, string][] };
+
+const COLUMNS: Col[] = [
+  {
+    title: 'Buy',
+    links: [
+      ['Homes for sale', '/properties?listing_type=sale'],
+      ['Home match quiz', '/match'],
+      ['Saved homes', '/saved'],
+      ['Compare homes', '/compare'],
+      ['Mortgage calculator', '/mortgage-calculator'],
+      ['Stamp duty calculator', '/stamp-duty-calculator'],
+    ],
+  },
+  {
+    title: 'Rent',
+    links: [
+      ['Homes to rent', '/properties?listing_type=rent'],
+      ['Find an estate agent', '/estate-agents'],
+    ],
+  },
+  {
+    title: 'House prices',
+    links: [
+      ['House prices by area', '/house-prices'],
+      ['Sold house prices', '/sold-prices'],
+      ['UK average house price', '/house-prices/united-kingdom'],
+      ['England', '/house-prices/england'],
+      ['Scotland', '/house-prices/scotland'],
+      ['Wales', '/house-prices/wales'],
+    ],
+  },
+  {
+    title: 'Popular locations',
+    links: [
+      ['London', '/properties?location=London'],
+      ['Manchester', '/properties?location=Manchester'],
+      ['Birmingham', '/properties?location=Birmingham'],
+      ['Leeds', '/properties?location=Leeds'],
+      ['Bristol', '/properties?location=Bristol'],
+      ['Liverpool', '/properties?location=Liverpool'],
+      ['Glasgow', '/properties?location=Glasgow'],
+      ['Cardiff', '/properties?location=Cardiff'],
+    ],
+  },
+  {
+    title: 'For professionals',
+    links: [
+      ['Claim your agency', '/dashboard/signup'],
+      ['Agent sign in', '/dashboard/login'],
+      ['Broker sign in', '/broker/login'],
+    ],
+  },
+];
 
 export function PublicFooter() {
-  const col = 'space-y-2 text-sm text-slate-300';
-  const h = 'mb-3 text-sm font-semibold text-white';
+  const link = 'text-slate-300 transition hover:text-white hover:underline underline-offset-2';
   return (
     <footer className="mt-16 bg-[#0d3a3c] text-slate-300 print:hidden">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-        <div>
-          <HomeverbLogo tone="light" height={32} />
-          <p className="mt-2 text-sm text-slate-300">Property search, estate agents and mortgage brokers in one place.</p>
-        </div>
-        <div>
-          <p className={h}>Search</p>
-          <ul className={col}>
-            <li><Link href="/properties" className="hover:text-white">Homes for sale</Link></li>
-            <li><Link href="/properties?listing_type=rent" className="hover:text-white">Homes to rent</Link></li>
-            <li><Link href="/match" className="hover:text-white">Home match quiz</Link></li>
-            <li><Link href="/saved" className="hover:text-white">Saved homes</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className={h}>Tools</p>
-          <ul className={col}>
-            <li><Link href="/mortgage-calculator" className="hover:text-white">Mortgage calculator</Link></li>
-            <li><Link href="/stamp-duty-calculator" className="hover:text-white">Stamp duty calculator</Link></li>
-            <li><Link href="/house-prices" className="hover:text-white">House prices by area</Link></li>
-            <li><Link href="/sold-prices" className="hover:text-white">Sold house prices</Link></li>
-            <li><Link href="/estate-agents" className="hover:text-white">Find an estate agent</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className={h}>For professionals</p>
-          <ul className={col}>
-            <li><Link href="/dashboard/signup" className="hover:text-white">Claim your agency</Link></li>
-            <li><Link href="/dashboard/login" className="hover:text-white">Agent sign in</Link></li>
-            <li><Link href="/broker/login" className="hover:text-white">Broker sign in</Link></li>
-          </ul>
+      {/* top band: brand + app badges */}
+      <div className="border-b border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div className="max-w-md">
+            <Link href="/" aria-label="Homeverb home"><HomeverbLogo tone="light" height={34} /></Link>
+            <p className="mt-3 text-sm text-slate-300">Property search, estate agents, sold prices and area price trends in one place.</p>
+          </div>
+          <div>
+            <p className="mb-2.5 text-sm font-semibold text-white">Get the Homeverb app</p>
+            <AppBadges />
+          </div>
         </div>
       </div>
-      <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-slate-400">
-        Listings include sample data while Homeverb is in development. Part of the Sparkthunder family.
+
+      {/* link columns */}
+      <nav aria-label="Footer" className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-8">
+        {COLUMNS.map((c) => (
+          <div key={c.title}>
+            <p className="mb-3 text-sm font-semibold text-white">{c.title}</p>
+            <ul className="space-y-2 text-sm">
+              {c.links.map(([label, href]) => (
+                <li key={label}><Link href={href} className={link}>{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      {/* legal */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto max-w-7xl space-y-3 px-4 py-6 text-xs leading-relaxed text-slate-400 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p>© {new Date().getFullYear()} Homeverb. Part of the Sparkthunder family. All rights reserved.</p>
+            <a href="#top" className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 font-medium text-slate-200 transition hover:bg-white/10 hover:text-white">
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden /> Back to top
+            </a>
+          </div>
+          <p>Sold house prices and the House Price Index contain HM Land Registry data © Crown copyright and database right, licensed under the Open Government Licence v3.0.</p>
+          <p>Listings include sample data while Homeverb is in development. Mortgage and stamp duty calculators are for illustration only and are not financial advice.</p>
+        </div>
       </div>
     </footer>
   );
