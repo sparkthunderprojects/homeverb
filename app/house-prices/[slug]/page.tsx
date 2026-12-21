@@ -7,6 +7,7 @@ import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { LineChart } from '@/components/hpi/line-chart';
 import { gbp } from '@/lib/sold-utils';
+import { EmbedBox } from '@/components/hpi/embed-box';
 import { BUYER_ROWS, HPI_ATTRIBUTION, LEVEL_LABEL, TYPE_ROWS, lastValue, monthLabel, pct, pctClass, type HpiRow } from '@/lib/hpi-utils';
 
 const COLS = ['month', 'average_price', 'change_1m', 'change_12m', 'sales_volume',
@@ -147,6 +148,7 @@ export default async function AreaPage({ params, searchParams }: { params: { slu
           <Link href={`/sold-prices?q=${encodeURIComponent(area.name)}`} className="rounded-xl border border-slate-200 bg-white p-4 text-center text-sm font-semibold text-slate-800 hover:border-teal-400">Sold prices in {area.name}</Link>
           <Link href={`/estate-agents?q=${encodeURIComponent(area.name)}`} className="rounded-xl border border-slate-200 bg-white p-4 text-center text-sm font-semibold text-slate-800 hover:border-teal-400">Estate agents in {area.name}</Link>
         </section>
+        <EmbedBox slug={area.slug} name={area.name} />
         <p className="mt-8 text-xs text-slate-400">{HPI_ATTRIBUTION}</p>
       </main>
       <PublicFooter />

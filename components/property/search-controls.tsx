@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { PriceModeToggle } from '@/components/property/price-mode';
 import { useCallback } from 'react';
 import { ArrowDownWideNarrow, Map as MapIcon, List, Columns2, LayoutGrid } from 'lucide-react';
 
@@ -71,7 +72,10 @@ export function SearchControls({
         {item('split', 'Map + list', Columns2)}
         {item('map', 'Full map', MapIcon)}
       </div>
-      <SortSelect />
+      <div className="flex items-center gap-2">
+        <PriceModeToggle />
+        <SortSelect />
+      </div>
     </div>
   );
 }

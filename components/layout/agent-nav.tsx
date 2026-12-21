@@ -17,6 +17,9 @@ export function AgentNav({ userEmail }: { userEmail: string }) {
             >
               Listings
             </Link>
+            <Link href="/dashboard/enquiries" className="font-medium text-slate-700 transition hover:text-slate-900">
+              Enquiries
+            </Link>
             <Link
               href="/dashboard/feeds"
               className="font-medium text-slate-700 transition hover:text-slate-900"

@@ -8,6 +8,7 @@ import { SaveButton } from '@/components/property/saved-provider';
 import { CardGallery, ListingBadges, MediaIcons, ReducedFrom } from '@/components/property/listing-bits';
 import { estimateMonthly, formatPrice, shortDate } from '@/lib/property-utils';
 import { ContactAgentButton } from '@/components/property/contact-agent-sheet';
+import { usePriceMode } from '@/components/property/price-mode';
 import { CompareButton } from '@/components/property/compare-button';
 
 export type PropertyCardData = {
@@ -48,6 +49,7 @@ export type PropertyCardData = {
 
 export function PropertyCard({ property }: { property: PropertyCardData }) {
   const router = useRouter();
+  const mode = usePriceMode();
   const isInactive = ['sold', 'let', 'withdrawn'].includes(property.status);
   const fullLocation = [property.address_line_1, property.town, property.postcode].filter(Boolean).join(', ');
   const go = () => router.push(`/properties/${property.id}`);
@@ -69,10 +71,17 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
             {property.price_qualifier && (
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{property.price_qualifier}</p>
             )}
-            <p className="text-2xl font-bold text-slate-900">
-              {formatPrice(property)}
-              <ReducedFrom p={property} />
-            </p>
+            {mode === 'monthly' && monthly != null ? (
+              <p className="text-2xl font-bold text-slate-900">
+                £{monthly.toLocaleString()}<span className="text-base font-semibold text-slate-500"> /month</span>
+                <span className="block text-xs font-medium text-slate-500">Asking {formatPrice(property)} · est. 10% deposit, 5%, 25 yrs</span>
+              </p>
+            ) : (
+              <p className="text-2xl font-bold text-slate-900">
+                {formatPrice(property)}
+                <ReducedFrom p={property} />
+              </p>
+            )}
             {monthly != null && (
               <Link href={`/mortgage-calculator?price=${property.price}`} className="text-xs font-medium text-teal-700 hover:underline" title="Illustrative: 10% deposit, 5% interest, 25 years">
                 See monthly cost · est. £{monthly.toLocaleString()}/mo

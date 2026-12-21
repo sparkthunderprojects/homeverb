@@ -10,6 +10,13 @@ import { PropertyGallery } from '@/components/property/property-gallery';
 import { EnquiryForm } from '@/components/property/enquiry-form';
 import { AreaPriceBox } from '@/components/hpi/area-price-box';
 import { SoldNearby } from '@/components/sold/sold-nearby';
+import { PriceInsights } from '@/components/property/price-insights';
+import { CostToBuy } from '@/components/property/cost-to-buy';
+import { AreaChecks } from '@/components/property/area-checks';
+import { ResponseBadge } from '@/components/property/response-badge';
+import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
+import { loadInsights } from '@/lib/insights';
+import { FileText as ReportIcon } from 'lucide-react';
 import { MortgageCalculator } from '@/components/property/mortgage-widget';
 import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
@@ -57,6 +64,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
   const ppsf = sqft && property.price && property.listing_type === 'sale' ? Math.round(property.price / sqft) : null;
   const reduced = property.previous_price && property.price && property.previous_price > property.price;
   const isSale = property.listing_type === 'sale';
+  const insights = await loadInsights(property);
 
   // similar homes: same listing type & town (fallback any), close in price
   let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('listing_type', property.listing_type);
@@ -180,13 +188,21 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
           <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
             <EnquiryForm propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} />
+            <ResponseBadge agentId={agent?.id} />
             {branch?.name && <p className="px-1 text-xs text-slate-500">Marketed by {agent?.name}, {branch.name}</p>}
+            <div className="flex flex-wrap gap-2">
+              <AddToShortlist propertyId={property.id} />
+              <Link href={`/report/${property.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"><ReportIcon className="h-4 w-4" /> Buyer report</Link>
+            </div>
             {isSale && property.price && <MortgageCalculator initialPrice={property.price} compact />}
           </div>
         </div>
 
+        <PriceInsights p={property} ins={insights} />
+        {isSale && property.price && <CostToBuy price={property.price} />}
         <AreaPriceBox town={property.town} />
         <SoldNearby postcode={property.postcode} />
+        <AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
       </div>

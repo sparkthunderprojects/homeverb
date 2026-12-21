@@ -1,0 +1,30 @@
+import type { MetadataRoute } from 'next';
+import { createClient } from '@supabase/supabase-js';
+import { getOutcodeSummary } from '@/lib/sold-store';
+
+export const runtime = 'edge';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://homeverb.pages.dev';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const paths: { p: string; pri: number }[] = [
+    ['/', 1], ['/properties', 0.9], ['/estate-agents', 0.8], ['/house-prices', 0.8], ['/sold-prices', 0.8], ['/home-value', 0.7],
+    ['/affordability', 0.6], ['/mortgage-calculator', 0.6], ['/stamp-duty-calculator', 0.6], ['/match', 0.5], ['/shortlist', 0.4], ['/viewing-planner', 0.4], ['/about', 0.4],
+  ].map(([p, pri]) => ({ p: p as string, pri: pri as number }));
+
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { db: { schema: 'homeverb' }, auth: { persistSession: false } });
+  const [areas, props, agents, out] = await Promise.all([
+    sb.from('hpi_areas').select('slug').limit(2000),
+    sb.from('properties').select('id,updated_at').neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(5000),
+    sb.from('agency_directory_public').select('slug').limit(5000),
+    getOutcodeSummary(),
+  ]);
+
+  return [
+    ...paths.map(({ p, pri }) => ({ url: `${BASE}${p}`, lastModified: now, priority: pri })),
+    ...(areas.data || []).map((a: any) => ({ url: `${BASE}/house-prices/${a.slug}`, lastModified: now, priority: 0.6 })),
+    ...(props.data || []).map((p: any) => ({ url: `${BASE}/properties/${p.id}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, priority: 0.7 })),
+    ...(agents.data || []).map((a: any) => ({ url: `${BASE}/estate-agents/${a.slug}`, lastModified: now, priority: 0.5 })),
+    ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/sold-prices/area/${o}`, lastModified: now, priority: 0.5 })),
+  ];
+}

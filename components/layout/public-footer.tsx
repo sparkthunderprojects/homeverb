@@ -12,6 +12,9 @@ const COLUMNS: Col[] = [
       ['Homes for sale', '/properties?listing_type=sale'],
       ['Home match quiz', '/match'],
       ['Saved homes', '/saved'],
+      ['What can I afford?', '/affordability'],
+      ['Shared shortlist', '/shortlist'],
+      ['Viewing day planner', '/viewing-planner'],
       ['Compare homes', '/compare'],
       ['Mortgage calculator', '/mortgage-calculator'],
       ['Stamp duty calculator', '/stamp-duty-calculator'],
@@ -27,6 +30,7 @@ const COLUMNS: Col[] = [
   {
     title: 'House prices',
     links: [
+      ["What's my home worth?", '/home-value'],
       ['House prices by area', '/house-prices'],
       ['Sold house prices', '/sold-prices'],
       ['UK average house price', '/house-prices/united-kingdom'],
@@ -46,6 +50,13 @@ const COLUMNS: Col[] = [
       ['Liverpool', '/properties?location=Liverpool'],
       ['Glasgow', '/properties?location=Glasgow'],
       ['Cardiff', '/properties?location=Cardiff'],
+    ],
+  },
+  {
+    title: 'Homeverb',
+    links: [
+      ['How Homeverb works', '/about'],
+      ['Estate agent directory', '/estate-agents'],
     ],
   },
   {
@@ -77,7 +88,7 @@ export function PublicFooter() {
       </div>
 
       {/* link columns */}
-      <nav aria-label="Footer" className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-8">
+      <nav aria-label="Footer" className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-8">
         {COLUMNS.map((c) => (
           <div key={c.title}>
             <p className="mb-3 text-sm font-semibold text-white">{c.title}</p>
