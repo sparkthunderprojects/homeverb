@@ -16,13 +16,14 @@ export default async function DashboardOverview() {
   const { data: au } = await supabase.from('agent_users').select('agent_id').eq('id', user.id).maybeSingle();
   if (!au) redirect('/dashboard/claim');
 
-  const [{ data: agent }, { data: props }, { data: statRows }, { data: enq }, { data: profiles }, { data: st }] = await Promise.all([
+  const [{ data: agent }, { data: props }, { data: statRows }, { data: enq }, { data: profiles }, { data: st }, { data: qs }] = await Promise.all([
     supabase.from('agents').select('id, name, slug, status').eq('id', au.agent_id).maybeSingle(),
     supabase.from('properties').select('id, status, listing_type, price, address_line_1, town, postcode, floor_area_sqm, epc_rating, tenure, council_tax_band, description, lease_years, ground_rent_pa, service_charge_pa, negotiator_id, created_at, property_images(id)').eq('agency_id', au.agent_id).neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(300),
     supabase.rpc('agent_listing_stats'),
     supabase.from('enquiries').select('id, name, kind, status, created_at, responded_at, property_id').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(300),
     supabase.from('agent_profiles').select('id').eq('agency_id', au.agent_id),
     supabase.rpc('agent_response_stats', { p_agent: au.agent_id }),
+    supabase.from('property_questions').select('id, property_id, question, answered, created_at').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(8),
   ]);
 
   const listings = (props || []) as any[];
@@ -137,6 +138,21 @@ export default async function DashboardOverview() {
             )}
           </section>
         </div>
+
+        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+          <h2 className="text-sm font-semibold text-slate-900">Questions buyers asked about your listings</h2>
+          <p className="mb-3 text-xs text-slate-500">Ones we couldn&apos;t answer from the listing are marked. Adding that detail to the listing saves you the enquiry.</p>
+          {(qs || []).length === 0 ? <p className="text-sm text-slate-500">None yet.</p> : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {(qs as any[]).map((x) => (
+                <li key={x.id} className="flex items-start justify-between gap-3 py-2">
+                  <span className="text-slate-700">&ldquo;{x.question}&rdquo; <span className="text-xs text-slate-400">on {labelById.get(x.property_id) || 'a listing'}</span></span>
+                  {!x.answered && <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">Not in listing</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
@@ -27,6 +27,11 @@ export function EnquiryForm({
 }) {
   const [kind, setKind] = useState<'enquiry' | 'viewing'>('enquiry');
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '' });
+  useEffect(() => {
+    const h = (e: Event) => { const m = (e as CustomEvent).detail?.message; if (m) setF((x) => ({ ...x, message: x.message ? `${x.message}\n${m}` : m })); };
+    window.addEventListener('hv-prefill-enquiry', h);
+    return () => window.removeEventListener('hv-prefill-enquiry', h);
+  }, []);
   const [picked, setPicked] = useState<string[]>([]);
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
 

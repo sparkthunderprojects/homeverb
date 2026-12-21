@@ -16,6 +16,7 @@ import { OfferPlanner } from '@/components/property/offer-planner';
 import { AreaChecks } from '@/components/property/area-checks';
 import { ResponseBadge } from '@/components/property/response-badge';
 import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
+import { AskProperty } from '@/components/property/ask-property';
 import { PriceHistory, LeaseBox, OpenHouse, RentVsArea } from '@/components/property/listing-extras';
 import { SITE_URL } from '@/lib/site';
 import { loadInsights } from '@/lib/insights';
@@ -193,6 +194,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </dl>
             </div>
 
+            <AskProperty propertyId={property.id} listingType={property.listing_type} tenure={property.tenure ?? null} />
             <PriceHistory history={history || []} listingType={property.listing_type} price={property.price} achieved={property.achieved_price ?? null} achievedOn={property.achieved_on ?? null} ratio={ratio} />
             {property.listing_type === 'rent' && property.price && property.town && <RentVsArea rent={Number(property.price)} beds={property.bedrooms} town={property.town} comps={comps} />}
 
