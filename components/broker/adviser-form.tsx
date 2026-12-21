@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { uploadImage } from '@/lib/upload';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { slugify } from '@/lib/slug';
 
@@ -28,11 +29,7 @@ export function AdviserForm({ brokerId, adviser }: { brokerId: string; adviser?:
       let photoUrl = photo || null;
       if (file) {
         if (!file.type.startsWith('image/') || file.size > 5_000_000) throw new Error('Choose an image under 5 MB.');
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${brokerId}/advisers/${Date.now()}.${ext}`;
-        const { error: ue } = await sb.storage.from('homeverb-listings').upload(path, file, { contentType: file.type });
-        if (ue) throw new Error(`Photo upload failed: ${ue.message}`);
-        photoUrl = sb.storage.from('homeverb-listings').getPublicUrl(path).data.publicUrl;
+        photoUrl = await uploadImage(file, `${brokerId}/advisers`);
       }
       const row = {
         broker_id: brokerId, full_name: f.full_name.trim(), job_title: f.job_title.trim() || null, bio: f.bio.trim() || null,

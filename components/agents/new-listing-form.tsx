@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { uploadImage } from '@/lib/upload';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 const TYPES = ['detached', 'semi-detached', 'terraced', 'flat', 'bungalow', 'maisonette', 'land', 'commercial'];
@@ -75,12 +76,8 @@ export function NewListingForm({ agencyId, profiles = [] }: { agencyId: string; 
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${agencyId}/${prop.id}/${Date.now()}-${i}.${ext}`;
-        const { error: ue } = await sb.storage.from('homeverb-listings').upload(path, file, { contentType: file.type });
-        if (ue) throw new Error(`Photo upload failed: ${ue.message}`);
-        const { data: pub } = sb.storage.from('homeverb-listings').getPublicUrl(path);
-        await sb.from('property_images').insert({ property_id: prop.id, url: pub.publicUrl, position: i, is_primary: i === 0 });
+        const url = await uploadImage(file, `${agencyId}/${prop.id}`);
+        await sb.from('property_images').insert({ property_id: prop.id, url, position: i, is_primary: i === 0 });
       }
       router.push('/dashboard/listings');
       router.refresh();

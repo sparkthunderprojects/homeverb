@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { uploadImage } from '@/lib/upload';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 export function FirmForm({ firm }: { firm: any }) {
@@ -29,11 +30,7 @@ export function FirmForm({ firm }: { firm: any }) {
       let logo = firm.logo_url || null;
       if (file) {
         if (!file.type.startsWith('image/') || file.size > 3_000_000) throw new Error('Choose a logo image under 3 MB.');
-        const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${firm.id}/logo/${Date.now()}.${ext}`;
-        const { error: ue } = await sb.storage.from('homeverb-listings').upload(path, file, { contentType: file.type });
-        if (ue) throw new Error(`Logo upload failed: ${ue.message}`);
-        logo = sb.storage.from('homeverb-listings').getPublicUrl(path).data.publicUrl;
+        logo = await uploadImage(file, `${firm.id}/logo`);
       }
       const web = f.website.trim();
       const { error } = await sb.from('brokers').update({

@@ -5,3 +5,7 @@ pages_build_output_dir = ".vercel/output/static"
 
 [ai]
 binding = "AI"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "homeverb-images"

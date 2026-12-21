@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { uploadImage } from '@/lib/upload';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { slugify } from '@/lib/slug';
 
@@ -33,11 +34,7 @@ export function ProfileForm({ agencyId, userId, branches, profile }: { agencyId:
       let photoUrl = photo || null;
       if (file) {
         if (!file.type.startsWith('image/') || file.size > 5_000_000) throw new Error('Choose an image under 5 MB.');
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${agencyId}/profiles/${Date.now()}.${ext}`;
-        const { error: ue } = await sb.storage.from('homeverb-listings').upload(path, file, { contentType: file.type });
-        if (ue) throw new Error(`Photo upload failed: ${ue.message}`);
-        photoUrl = sb.storage.from('homeverb-listings').getPublicUrl(path).data.publicUrl;
+        photoUrl = await uploadImage(file, `${agencyId}/profiles`);
       }
       const row = {
         agency_id: agencyId, branch_id: f.branch_id || null, full_name: f.full_name.trim(), job_title: f.job_title.trim() || null, bio: f.bio.trim() || null,

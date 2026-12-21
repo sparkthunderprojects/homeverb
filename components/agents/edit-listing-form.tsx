@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { deleteImage, uploadImage } from '@/lib/upload';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 const TYPES = ['detached', 'semi-detached', 'terraced', 'flat', 'bungalow', 'maisonette', 'land', 'commercial'];
@@ -30,7 +31,6 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
   const set = (k: string, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const num = (v: string) => (v === '' ? null : Number(v));
   const isRent = p.listing_type === 'rent';
-  const storagePath = (url: string) => url.split('/object/public/homeverb-listings/')[1];
 
   const makeMain = async (id: string) => {
     const lowest = Math.min(...images.map((i) => i.position));
@@ -43,8 +43,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
     if (!window.confirm('Remove this photo?')) return;
     const { error } = await sb.from('property_images').delete().eq('id', img.id);
     if (error) return setMsg({ ok: false, text: 'Could not remove that photo.' });
-    const path = storagePath(img.url);
-    if (path) await sb.storage.from('homeverb-listings').remove([path]);
+    await deleteImage(img.url);
     setImages((list) => list.filter((i) => i.id !== img.id));
   };
 
@@ -81,12 +80,8 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
       let pos = images.length ? Math.max(...images.map((i) => i.position)) + 1 : 0;
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${agencyId}/${p.id}/${Date.now()}-${i}.${ext}`;
-        const { error: ue } = await sb.storage.from('homeverb-listings').upload(path, file, { contentType: file.type });
-        if (ue) throw new Error(`Photo upload failed: ${ue.message}`);
-        const { data: pub } = sb.storage.from('homeverb-listings').getPublicUrl(path);
-        await sb.from('property_images').insert({ property_id: p.id, url: pub.publicUrl, position: pos++, is_primary: images.length === 0 && i === 0 });
+        const url = await uploadImage(file, `${agencyId}/${p.id}`);
+        await sb.from('property_images').insert({ property_id: p.id, url, position: pos++, is_primary: images.length === 0 && i === 0 });
       }
       router.push('/dashboard/listings');
       router.refresh();
