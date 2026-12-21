@@ -1,0 +1,4 @@
+export const SITE_NAME = 'Homeverb';
+/** Set NEXT_PUBLIC_CONTACT_EMAIL in Cloudflare Pages to show a contact address on the legal pages. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || '';
+export const LEGAL_UPDATED = '21 December 2026';

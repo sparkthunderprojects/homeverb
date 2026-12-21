@@ -10,6 +10,7 @@ const navLinks = [
   { href: '/admin/agencies', label: 'Agencies' },
   { href: '/admin/properties', label: 'Properties' },
   { href: '/admin/feeds', label: 'Feeds' },
+  { href: '/admin/users', label: 'Users' },
 ];
 
 export function AdminNav({ userEmail }: { userEmail: string }) {

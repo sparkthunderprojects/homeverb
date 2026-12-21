@@ -1,0 +1,18 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { User } from 'lucide-react';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+
+/** "Sign in" or "Account", decided from the local session so it costs no extra request. */
+export function AccountLink({ className = '' }: { className?: string }) {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    createSupabaseBrowserClient().auth.getSession().then(({ data }) => setSignedIn(!!data.session), () => setSignedIn(false));
+  }, []);
+  if (signedIn === null) return <span className={`${className} invisible`} aria-hidden>Sign in</span>;
+  return signedIn
+    ? <Link href="/account" className={`${className} inline-flex items-center gap-1`}><User className="h-4 w-4" /> Account</Link>
+    : <Link href="/login?redirect=/account" className={className}>Sign in</Link>;
+}

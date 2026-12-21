@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { Heart } from 'lucide-react';
 
 const SAVED_KEY = 'hv_saved';
@@ -40,6 +41,7 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [drawer, setDrawer] = useState<DrawerTab | null>(null);
+  const uid = useRef<string | null>(null);
   const openDrawer = useCallback((t: DrawerTab) => setDrawer(t), []);
   const closeDrawer = useCallback(() => setDrawer(null), []);
   const clearRecent = useCallback(() => {
@@ -55,13 +57,44 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
       setRecent(read(RECENT_KEY));
     };
     window.addEventListener('storage', onStorage);
+    // If signed in, merge this device's saved homes with the account's, in both directions.
+    (async () => {
+      try {
+        const sb = createSupabaseBrowserClient();
+        const { data } = await sb.auth.getSession();
+        const id = data.session?.user?.id;
+        if (!id) return;
+        uid.current = id;
+        const { data: rows } = await sb.from('user_saved').select('property_id').eq('user_id', id);
+        const server = (rows || []).map((r: any) => r.property_id as string);
+        const local = read(SAVED_KEY);
+        const merged = Array.from(new Set([...local, ...server]));
+        write(SAVED_KEY, merged);
+        setSaved(merged);
+        const missing = local.filter((x) => !server.includes(x));
+        if (missing.length) await sb.from('user_saved').upsert(missing.map((property_id) => ({ user_id: id, property_id })));
+      } catch {}
+    })();
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const toggle = useCallback((id: string) => {
     setSaved((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev];
+      const adding = !prev.includes(id);
+      const next = adding ? [id, ...prev] : prev.filter((x) => x !== id);
       write(SAVED_KEY, next);
+      queueMicrotask(() => {
+        try {
+          const sb = createSupabaseBrowserClient();
+          if (adding) sb.rpc('track_property_event', { p_property: id, p_kind: 'save' }).then(() => {}, () => {});
+          if (uid.current) {
+            const q = adding
+              ? sb.from('user_saved').upsert({ user_id: uid.current, property_id: id })
+              : sb.from('user_saved').delete().eq('user_id', uid.current).eq('property_id', id);
+            q.then(() => {}, () => {});
+          }
+        } catch {}
+      });
       return next;
     });
   }, []);
@@ -120,6 +153,13 @@ export function TrackView({ id }: { id: string }) {
   const { addRecent } = useSaved();
   useEffect(() => {
     addRecent(id);
+    try {
+      const k = `hv_viewed_${id}`;
+      if (!sessionStorage.getItem(k)) {
+        sessionStorage.setItem(k, '1');
+        createSupabaseBrowserClient().rpc('track_property_event', { p_property: id, p_kind: 'view' }).then(() => {}, () => {});
+      }
+    } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   return null;

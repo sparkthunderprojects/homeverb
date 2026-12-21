@@ -6,7 +6,8 @@ export async function POST(request: Request) {
   const formData = await request.formData();
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
-  const redirectPath = (formData.get('redirect') as string) || '/';
+  const wanted = (formData.get('redirect') as string) || '';
+  const redirectPath = wanted.startsWith('/') && !wanted.startsWith('//') ? wanted : '/account';
 
   const supabase = await createSupabaseServerClient();
 

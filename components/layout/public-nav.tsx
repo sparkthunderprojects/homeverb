@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { NavDrawerButtons } from '@/components/layout/nav-drawer-buttons';
 import { HomeverbLogo } from '@/components/brand/logo';
 import { MobileMenu } from '@/components/layout/mobile-menu';
+import { AccountLink } from '@/components/layout/account-link';
 
 const link = 'rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white';
 
@@ -30,6 +31,7 @@ export function PublicNav() {
           <Link href="/estate-agents" className={link}>Agents</Link>
           <Link href="/mortgage-calculator" className={`${link} hidden lg:inline-block`}>Mortgages</Link>
           <NavDrawerButtons className="ml-1" />
+          <AccountLink className={link} />
           <Link href="/dashboard/login" className={`${link} ml-1 border border-white/25`}>For agents</Link>
         </nav>
         <div className="ml-auto flex items-center sm:ml-0 md:hidden"><NavDrawerButtons /><MobileMenu /></div>

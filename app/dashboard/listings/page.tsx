@@ -54,6 +54,9 @@ export default async function DashboardListingsPage() {
     .eq('agency_id', agentUser.agent_id)
     .order('created_at', { ascending: false });
 
+  const { data: statRows } = await supabase.rpc('agent_listing_stats');
+  const stats = new Map<string, { views_30d: number; saves_30d: number; enquiries_30d: number }>(((statRows as any[]) || []).map((r) => [r.property_id, r]));
+
   // Get branches
   const { data: branches } = await supabase
     .from('branches')
@@ -163,8 +166,11 @@ export default async function DashboardListingsPage() {
                     <th className="px-5 py-3 text-left font-medium">Status</th>
                     <th className="px-5 py-3 text-left font-medium">Price</th>
                     <th className="px-5 py-3 text-left font-medium">Branch</th>
-                    <th className="px-5 py-3 text-left font-medium">BLM ID</th>
+                    <th className="px-5 py-3 text-left font-medium" title="Last 30 days">Views</th>
+                    <th className="px-5 py-3 text-left font-medium" title="Last 30 days">Saves</th>
+                    <th className="px-5 py-3 text-left font-medium" title="Last 30 days">Enquiries</th>
                     <th className="px-5 py-3 text-left font-medium">Updated</th>
+                    <th className="px-5 py-3"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -208,14 +214,15 @@ export default async function DashboardListingsPage() {
                         <td className="px-5 py-3 text-slate-600">
                           {(p.branches as { id: string; name: string }[])?.[0]?.name || '—'}
                         </td>
-                        <td className="px-5 py-3 text-xs text-slate-500">
-                          {p.blm_property_id || '—'}
-                        </td>
+                        <td className="px-5 py-3 text-slate-700">{stats.get(p.id)?.views_30d ?? 0}</td>
+                        <td className="px-5 py-3 text-slate-700">{stats.get(p.id)?.saves_30d ?? 0}</td>
+                        <td className="px-5 py-3 text-slate-700">{stats.get(p.id)?.enquiries_30d ?? 0}</td>
                         <td className="px-5 py-3 text-xs text-slate-500">
                           {p.last_feed_import_at
                             ? new Date(p.last_feed_import_at).toLocaleDateString('en-GB')
                             : new Date(p.updated_at).toLocaleDateString('en-GB')}
                         </td>
+                        <td className="px-5 py-3 text-right"><Link href={`/dashboard/listings/${p.id}/edit`} className="font-semibold text-teal-700 hover:underline">Edit</Link></td>
                       </tr>
                     );
                   })}

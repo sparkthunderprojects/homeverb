@@ -28,7 +28,8 @@ export default async function LoginPage({
 
     if (agentUser) redirect('/dashboard/listings');
     if (adminUser) redirect('/admin');
-    redirect('/');
+    const want = searchParams.redirect || '';
+    redirect(want.startsWith('/') && !want.startsWith('//') ? want : '/account');
   }
 
   return (
