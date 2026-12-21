@@ -18,7 +18,7 @@ export function PublicNav() {
         <form action="/properties" className="hidden flex-1 sm:block">
           <div className="relative max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input type="text" name="location" aria-label="Search location" placeholder="Location, postcode or keyword" className="w-full rounded-lg border border-white/20 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-white focus:ring-2 focus:ring-white/30" />
+            <input type="text" name="location" aria-label="Search location" placeholder="Try '3 bed house in Leeds under £350k'" className="w-full rounded-lg border border-white/20 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-white focus:ring-2 focus:ring-white/30" />
           </div>
         </form>
 
@@ -41,7 +41,7 @@ export function PublicNav() {
         <form action="/properties">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input type="text" name="location" aria-label="Search location" placeholder="Location, postcode or keyword" className="w-full rounded-lg border border-white/20 bg-white py-2.5 pl-9 pr-3 text-base text-slate-900 outline-none placeholder:text-slate-400" />
+            <input type="text" name="location" aria-label="Search location" placeholder="Try '3 bed house in Leeds under £350k'" className="w-full rounded-lg border border-white/20 bg-white py-2.5 pl-9 pr-3 text-base text-slate-900 outline-none placeholder:text-slate-400" />
           </div>
         </form>
       </div>

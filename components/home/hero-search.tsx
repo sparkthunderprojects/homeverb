@@ -30,7 +30,7 @@ export function HeroSearch() {
       <form onSubmit={go} className="flex flex-col gap-3 rounded-b-2xl rounded-tr-2xl bg-white p-3 shadow-xl shadow-slate-900/20 sm:flex-row sm:flex-wrap">
         <div className="relative min-w-[12rem] flex-1">
           <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town, postcode or area" aria-label="Location" className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10" />
+          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town, postcode, or '3 bed house in Leeds under £350k'" aria-label="Location" className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10" />
         </div>
         <select value={beds} onChange={(e) => setBeds(e.target.value)} aria-label="Minimum bedrooms" className={sel}>
           <option value="">Any beds</option>

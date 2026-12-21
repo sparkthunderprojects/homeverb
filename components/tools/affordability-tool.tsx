@@ -1,4 +1,5 @@
 'use client';
+import { setBudget } from '@/components/property/budget';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -45,6 +46,7 @@ export function AffordabilityTool() {
             <p className="mt-1 text-3xl font-bold text-slate-900">{formatMoney(t.price)}</p>
             <p className="text-sm text-slate-600">Borrow {formatMoney(Math.round(t.loan))}, about {formatMoney(t.monthly)} a month</p>
             <p className="mt-2 text-xs text-slate-500">{t.note}</p>
+            <button type="button" onClick={() => setBudget(t.search)} className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50">Use as my budget on search results</button>
             <Link href={`/properties?listing_type=sale&max_price=${t.search}`} className="mt-4 block rounded-lg bg-[#124E50] px-3 py-2 text-center text-sm font-semibold text-white hover:opacity-90">Search homes to {formatMoney(t.search)}</Link>
           </div>
         ))}

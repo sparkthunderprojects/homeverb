@@ -45,6 +45,11 @@ export type PropertyCardData = {
   virtual_tour_url?: string | null;
   floorplan_url?: string | null;
   video_url?: string | null;
+  lease_years?: number | null;
+  ground_rent_pa?: number | null;
+  service_charge_pa?: number | null;
+  open_house_start?: string | null;
+  open_house_end?: string | null;
 };
 
 export function PropertyCard({ property }: { property: PropertyCardData }) {

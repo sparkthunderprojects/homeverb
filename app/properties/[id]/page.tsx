@@ -16,6 +16,7 @@ import { OfferPlanner } from '@/components/property/offer-planner';
 import { AreaChecks } from '@/components/property/area-checks';
 import { ResponseBadge } from '@/components/property/response-badge';
 import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
+import { PriceHistory, LeaseBox, OpenHouse, RentVsArea } from '@/components/property/listing-extras';
 import { loadInsights } from '@/lib/insights';
 import { FileText as ReportIcon } from 'lucide-react';
 import { MortgageCalculator } from '@/components/property/mortgage-widget';
@@ -55,6 +56,16 @@ const Row = ({ label, value, Icon }: { label: string; value: React.ReactNode; Ic
 export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
   const { supabase, property } = await load(params.id);
   if (!property) notFound();
+
+  const [{ data: history }, ratioRes, compRes] = await Promise.all([
+    supabase.from('property_price_history').select('kind, price, status, recorded_at').eq('property_id', property.id).order('recorded_at', { ascending: true }),
+    property.postcode && property.listing_type === 'sale' ? supabase.rpc('sector_asking_ratio', { p_postcode: property.postcode }) : Promise.resolve({ data: null }),
+    property.listing_type === 'rent' && property.town && property.price
+      ? supabase.from('properties').select('price').eq('listing_type', 'rent').eq('status', 'available').eq('town', property.town).eq('bedrooms', property.bedrooms ?? -1).neq('id', property.id).not('price', 'is', null).limit(60)
+      : Promise.resolve({ data: null }),
+  ]);
+  const ratio = Array.isArray((ratioRes as any).data) && (ratioRes as any).data[0] ? (ratioRes as any).data[0] : null;
+  const comps: number[] = ((compRes as any).data || []).map((r: any) => Number(r.price)).filter(Boolean);
 
   const images = (property.property_images || []).sort((a: any, b: any) => a.position - b.position);
   const features: string[] = Array.isArray(property.features) ? property.features : [];
@@ -162,10 +173,13 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </div>
             )}
 
+            <OpenHouse p={property} />
+            <LeaseBox p={property} />
             <div className="rounded-xl border border-slate-200 bg-white p-6">
               <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Property details</h3>
               <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
                 {property.tenure && <Row label="Tenure" value={property.tenure} Icon={Landmark} />}
+                {property.tenure === 'leasehold' && property.lease_years != null && <Row label="Lease remaining" value={`${property.lease_years} years`} />}
                 {property.epc_rating && <Row label="EPC rating" value={property.epc_rating} Icon={Gauge} />}
                 {property.council_tax_band && <Row label="Council tax" value={`Band ${property.council_tax_band}`} Icon={Landmark} />}
                 {ppsf && <Row label="Price per sq ft" value={`£${ppsf.toLocaleString()}`} />}
@@ -178,6 +192,9 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </dl>
             </div>
 
+            <PriceHistory history={history || []} listingType={property.listing_type} price={property.price} achieved={property.achieved_price ?? null} achievedOn={property.achieved_on ?? null} ratio={ratio} />
+            {property.listing_type === 'rent' && property.price && property.town && <RentVsArea rent={Number(property.price)} beds={property.bedrooms} town={property.town} comps={comps} />}
+
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <h3 className="px-6 pt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">Location</h3>
               <p className="px-6 pb-3 text-sm text-slate-600">{fullAddress}</p>
@@ -188,7 +205,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            <EnquiryForm propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} />
+            <EnquiryForm propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure} />
             <ResponseBadge agentId={agent?.id} />
             {branch?.name && <p className="px-1 text-xs text-slate-500">Marketed by {agent?.name}, {branch.name}</p>}
             <div className="flex flex-wrap gap-2">

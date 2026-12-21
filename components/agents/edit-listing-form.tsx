@@ -9,6 +9,8 @@ const TYPES = ['detached', 'semi-detached', 'terraced', 'flat', 'bungalow', 'mai
 type Img = { id: string; url: string; position: number };
 const s = (v: unknown) => (v == null ? '' : String(v));
 
+const toLocal = (iso: string) => { const d = new Date(iso); const pad = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
 export function EditListingForm({ property: p, images: initialImages, agencyId }: { property: any; images: Img[]; agencyId: string }) {
   const router = useRouter();
   const sb = createSupabaseBrowserClient();
@@ -17,6 +19,8 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
     property_type: s(p.property_type) || 'detached', bedrooms: s(p.bedrooms), bathrooms: s(p.bathrooms), reception_rooms: s(p.reception_rooms), floor_area_sqm: s(p.floor_area_sqm),
     address_line_1: s(p.address_line_1), town: s(p.town), county: s(p.county), postcode: s(p.postcode), tenure: s(p.tenure), epc_rating: s(p.epc_rating),
     council_tax_band: s(p.council_tax_band), features: Array.isArray(p.features) ? p.features.join('\n') : '', chain_free: !!p.chain_free, new_home: !!p.new_home,
+    lease_years: s(p.lease_years), ground_rent_pa: s(p.ground_rent_pa), service_charge_pa: s(p.service_charge_pa),
+    open_house_start: p.open_house_start ? toLocal(p.open_house_start) : '', open_house_end: p.open_house_end ? toLocal(p.open_house_end) : '',
   });
   const [images, setImages] = useState(initialImages);
   const [files, setFiles] = useState<File[]>([]);
@@ -63,6 +67,8 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
         property_type: f.property_type, bedrooms: num(f.bedrooms), bathrooms: num(f.bathrooms), reception_rooms: num(f.reception_rooms), floor_area_sqm: num(f.floor_area_sqm),
         address_line_1: f.address_line_1.trim(), town: f.town.trim() || null, county: f.county.trim() || null, postcode: pc || null, latitude: lat, longitude: lng,
         tenure: f.tenure || null, chain_free: f.chain_free, new_home: f.new_home, epc_rating: f.epc_rating || null, council_tax_band: f.council_tax_band || null,
+        lease_years: f.tenure === 'leasehold' ? num(f.lease_years) : null, ground_rent_pa: f.tenure === 'leasehold' ? num(f.ground_rent_pa) : null, service_charge_pa: f.tenure === 'leasehold' ? num(f.service_charge_pa) : null,
+        open_house_start: f.open_house_start ? new Date(f.open_house_start).toISOString() : null, open_house_end: f.open_house_end ? new Date(f.open_house_end).toISOString() : null,
         features: String(f.features).split('\n').map((x: string) => x.trim()).filter(Boolean), updated_at: new Date().toISOString(),
       };
       // Keep an honest price history: a drop records the old price, a rise clears it.
@@ -104,6 +110,25 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
     <form onSubmit={save} className="space-y-6">
       {msg && <p className={`rounded-lg px-4 py-3 text-sm ${msg.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
 
+
+      {(() => {
+        const checks: [string, boolean][] = [
+          ['Floor area', !!f.floor_area_sqm], ['EPC rating', !!f.epc_rating], ['Tenure', !!f.tenure], ['Council tax band', !!f.council_tax_band],
+          ['5 or more photos', images.length >= 5], ['A full description', String(f.description).length >= 200],
+          ...(f.tenure === 'leasehold' ? ([['Lease length', !!f.lease_years], ['Ground rent', f.ground_rent_pa !== ''], ['Service charge', f.service_charge_pa !== '']] as [string, boolean][]) : []),
+        ];
+        const done = checks.filter((c) => c[1]).length;
+        return (
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-sm font-semibold text-slate-900">Listing completeness: {done} of {checks.length}</p>
+            <p className="mt-0.5 text-xs text-slate-500">Buyers can filter to complete listings, so gaps cost you views.</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {checks.map(([l, ok]) => <span key={l} className={`rounded-md px-2 py-1 text-xs font-medium ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>{ok ? '✓' : '+'} {l}</span>)}
+            </div>
+          </div>
+        );
+      })()}
+
       <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
         <h2 className="text-sm font-semibold text-slate-900 sm:col-span-2">Status and price</h2>
         <label className={label}>Status<select className={input} value={f.status} onChange={(e) => set('status', e.target.value)}><option value="available">Available</option><option value="under_offer">Under offer</option><option value={isRent ? 'let' : 'sold'}>{isRent ? 'Let' : 'Sold'}</option><option value="withdrawn">Withdrawn (hidden)</option></select></label>
@@ -135,6 +160,13 @@ export function EditListingForm({ property: p, images: initialImages, agencyId }
         <label className={label}>Tenure<select className={input} value={f.tenure} onChange={(e) => set('tenure', e.target.value)}><option value="">Not stated</option><option value="freehold">Freehold</option><option value="leasehold">Leasehold</option></select></label>
         <label className={label}>EPC rating<select className={input} value={f.epc_rating} onChange={(e) => set('epc_rating', e.target.value)}><option value="">Not stated</option>{['A','B','C','D','E','F','G'].map((x) => <option key={x}>{x}</option>)}</select></label>
         <label className={label}>Council tax band<select className={input} value={f.council_tax_band} onChange={(e) => set('council_tax_band', e.target.value)}><option value="">Not stated</option>{['A','B','C','D','E','F','G','H'].map((x) => <option key={x}>{x}</option>)}</select></label>
+        {f.tenure === 'leasehold' && (<>
+          <label className={label}>Years left on lease<input type="number" min={0} className={input} value={f.lease_years} onChange={(e) => set('lease_years', e.target.value)} /></label>
+          <label className={label}>Ground rent (£ a year)<input type="number" min={0} className={input} value={f.ground_rent_pa} onChange={(e) => set('ground_rent_pa', e.target.value)} /></label>
+          <label className={label}>Service charge (£ a year)<input type="number" min={0} className={input} value={f.service_charge_pa} onChange={(e) => set('service_charge_pa', e.target.value)} /></label>
+        </>)}
+        <label className={label}>Open house starts<input type="datetime-local" className={input} value={f.open_house_start} onChange={(e) => set('open_house_start', e.target.value)} /></label>
+        <label className={label}>Open house ends<input type="datetime-local" className={input} value={f.open_house_end} onChange={(e) => set('open_house_end', e.target.value)} /></label>
         <div className="flex items-end gap-5 text-sm text-slate-700">
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-teal-700" checked={f.chain_free} onChange={(e) => set('chain_free', e.target.checked)} /> Chain free</label>
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-teal-700" checked={f.new_home} onChange={(e) => set('new_home', e.target.checked)} /> New home</label>

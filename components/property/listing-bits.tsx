@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Camera, Video, FileText, Box } from 'lucide-react';
 import type { PropertyCardData } from '@/components/property/property-card';
+import { BudgetFit } from '@/components/property/budget';
 import { daysSince, formatMoney, shortDate } from '@/lib/property-utils';
 
 export function ListingBadges({ p, className = '' }: { p: PropertyCardData; className?: string }) {
@@ -13,7 +14,9 @@ export function ListingBadges({ p, className = '' }: { p: PropertyCardData; clas
   if (p.new_home) tags.push({ label: 'New home', cls: 'bg-indigo-600 text-white' });
   else if (age != null && age <= 7) tags.push({ label: 'Just added', cls: 'bg-teal-700 text-white' });
   if (p.chain_free) tags.push({ label: 'Chain free', cls: 'bg-white text-slate-800 ring-1 ring-slate-300' });
-  if (!tags.length) return null;
+  const openNow = p.open_house_end && new Date(p.open_house_end).getTime() > Date.now();
+  if (openNow) tags.push({ label: `Open house ${shortDate(p.open_house_start || p.open_house_end!)}`, cls: 'bg-amber-500 text-white' });
+  if (!tags.length && !(p.price && p.listing_type === 'sale')) return null;
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
       {tags.map((t) => (
@@ -21,6 +24,7 @@ export function ListingBadges({ p, className = '' }: { p: PropertyCardData; clas
           {t.label}
         </span>
       ))}
+      <BudgetFit price={p.price} listingType={p.listing_type} />
     </div>
   );
 }

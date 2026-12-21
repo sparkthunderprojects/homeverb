@@ -14,6 +14,7 @@ export function NewListingForm({ agencyId }: { agencyId: string }) {
     listing_type: 'sale', title: '', price: '', price_qualifier: '', property_type: 'detached', bedrooms: '', bathrooms: '',
     reception_rooms: '', floor_area_sqm: '', address_line_1: '', town: '', county: '', postcode: '', tenure: '', description: '',
     features: '', chain_free: false, new_home: false, epc_rating: '', council_tax_band: '',
+    lease_years: '', ground_rent_pa: '', service_charge_pa: '', open_house_start: '', open_house_end: '',
   });
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -65,6 +66,8 @@ export function NewListingForm({ agencyId }: { agencyId: string }) {
         latitude: lat, longitude: lng,
         tenure: f.tenure || null, chain_free: f.chain_free, new_home: f.new_home,
         epc_rating: f.epc_rating || null, council_tax_band: f.council_tax_band || null,
+        lease_years: f.tenure === 'leasehold' ? num(f.lease_years) : null, ground_rent_pa: f.tenure === 'leasehold' ? num(f.ground_rent_pa) : null, service_charge_pa: f.tenure === 'leasehold' ? num(f.service_charge_pa) : null,
+        open_house_start: f.open_house_start ? new Date(f.open_house_start).toISOString() : null, open_house_end: f.open_house_end ? new Date(f.open_house_end).toISOString() : null,
         features: f.features.split('\n').map((s) => s.trim()).filter(Boolean),
       }).select('id').single();
       if (pe || !prop) throw new Error(pe?.message || 'Could not create the listing');
@@ -123,6 +126,13 @@ export function NewListingForm({ agencyId }: { agencyId: string }) {
         <label className={label}>Tenure<select className={input} value={f.tenure} onChange={(e) => set('tenure', e.target.value)}><option value="">Not stated</option><option value="freehold">Freehold</option><option value="leasehold">Leasehold</option></select></label>
         <label className={label}>EPC rating<select className={input} value={f.epc_rating} onChange={(e) => set('epc_rating', e.target.value)}><option value="">Not stated</option>{['A','B','C','D','E','F','G'].map((x) => <option key={x}>{x}</option>)}</select></label>
         <label className={label}>Council tax band<select className={input} value={f.council_tax_band} onChange={(e) => set('council_tax_band', e.target.value)}><option value="">Not stated</option>{['A','B','C','D','E','F','G','H'].map((x) => <option key={x}>{x}</option>)}</select></label>
+        {f.tenure === 'leasehold' && (<>
+          <label className={label}>Years left on lease<input type="number" min={0} className={input} value={f.lease_years} onChange={(e) => set('lease_years', e.target.value)} /></label>
+          <label className={label}>Ground rent (£ a year)<input type="number" min={0} className={input} value={f.ground_rent_pa} onChange={(e) => set('ground_rent_pa', e.target.value)} /></label>
+          <label className={label}>Service charge (£ a year)<input type="number" min={0} className={input} value={f.service_charge_pa} onChange={(e) => set('service_charge_pa', e.target.value)} /></label>
+        </>)}
+        <label className={label}>Open house starts<input type="datetime-local" className={input} value={f.open_house_start} onChange={(e) => set('open_house_start', e.target.value)} /></label>
+        <label className={label}>Open house ends<input type="datetime-local" className={input} value={f.open_house_end} onChange={(e) => set('open_house_end', e.target.value)} /></label>
         <div className="flex items-end gap-5 text-sm text-slate-700">
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-teal-700" checked={f.chain_free} onChange={(e) => set('chain_free', e.target.checked)} /> Chain free</label>
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-teal-700" checked={f.new_home} onChange={(e) => set('new_home', e.target.checked)} /> New home</label>

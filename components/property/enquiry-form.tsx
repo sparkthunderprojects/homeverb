@@ -11,6 +11,8 @@ export function EnquiryForm({
   agentPhone,
   title,
   bare = false,
+  listingType = 'sale',
+  tenure = null,
 }: {
   propertyId: string;
   agencyId: string | null;
@@ -18,17 +20,21 @@ export function EnquiryForm({
   agentPhone: string | null;
   title: string;
   bare?: boolean;
+  listingType?: string;
+  tenure?: string | null;
 }) {
   const [kind, setKind] = useState<'enquiry' | 'viewing'>('enquiry');
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '' });
+  const [picked, setPicked] = useState<string[]>([]);
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setState('sending');
-    const message =
+    const base =
       f.message.trim() ||
       (kind === 'viewing' ? `I'd like to arrange a viewing of ${title}.` : `I'm interested in ${title}. Please send me more details.`);
+    const message = picked.length ? `${base}\n\nQuestions:\n${picked.map((q) => `- ${q}`).join('\n')}` : base;
     const { error } = await createSupabaseBrowserClient().from('enquiries').insert({
       property_id: propertyId,
       agency_id: agencyId,
@@ -40,6 +46,11 @@ export function EnquiryForm({
     });
     setState(error ? 'error' : 'done');
   };
+
+  const CHIPS = listingType === 'rent'
+    ? ['Are pets allowed?', 'What is the deposit and are there fees?', 'When is it available from?', 'Are bills included?', 'What is the minimum tenancy?', 'Is it furnished?']
+    : ['Is the price negotiable?', 'Is there a chain?', 'Have any offers been made?', 'Why are the owners selling?', "What's included in the sale?", 'How old is the boiler?', 'What broadband is available?', ...(tenure === 'leasehold' ? ['What are the ground rent and service charge?', 'How many years are left on the lease?'] : [])];
+  const toggle = (q: string) => setPicked((p) => (p.includes(q) ? p.filter((x) => x !== q) : [...p, q]));
 
   const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10';
 
@@ -71,6 +82,14 @@ export function EnquiryForm({
             value={f.message}
             onChange={(e) => setF({ ...f, message: e.target.value })}
           />
+          <div>
+            <p className="mb-1.5 text-[11px] font-medium text-slate-500">Tap to ask a question</p>
+            <div className="flex flex-wrap gap-1.5">
+              {CHIPS.map((q) => (
+                <button key={q} type="button" onClick={() => toggle(q)} aria-pressed={picked.includes(q)} className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${picked.includes(q) ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50'}`}>{q}</button>
+              ))}
+            </div>
+          </div>
           {state === 'error' && <p className="text-sm text-red-600">Couldn&apos;t send that. Please try again.</p>}
           <button disabled={state === 'sending'} className="w-full rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60">
             {state === 'sending' ? 'Sending…' : kind === 'viewing' ? 'Request viewing' : 'Send enquiry'}

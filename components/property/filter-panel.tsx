@@ -18,6 +18,10 @@ export interface FilterState {
   chain_free: boolean;
   new_home: boolean;
   reduced: boolean;
+  open_house: boolean;
+  complete: boolean;
+  no_ground_rent: boolean;
+  min_lease: string;
 }
 
 const defaultFilters: FilterState = {
@@ -34,6 +38,10 @@ const defaultFilters: FilterState = {
   chain_free: false,
   new_home: false,
   reduced: false,
+  open_house: false,
+  complete: false,
+  no_ground_rent: false,
+  min_lease: '',
 };
 
 const propertyTypeOptions = [
@@ -86,6 +94,10 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
       chain_free: searchParams.get('chain_free') === '1',
       new_home: searchParams.get('new_home') === '1',
       reduced: searchParams.get('reduced') === '1',
+      open_house: searchParams.get('open_house') === '1',
+      complete: searchParams.get('complete') === '1',
+      no_ground_rent: searchParams.get('no_ground_rent') === '1',
+      min_lease: searchParams.get('min_lease') || '',
     };
   }, [searchParams]);
 
@@ -130,6 +142,10 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
     if (filters.chain_free) params.set('chain_free', '1');
     if (filters.new_home) params.set('new_home', '1');
     if (filters.reduced) params.set('reduced', '1');
+    if (filters.open_house) params.set('open_house', '1');
+    if (filters.complete) params.set('complete', '1');
+    if (filters.no_ground_rent) params.set('no_ground_rent', '1');
+    if (filters.min_lease) params.set('min_lease', filters.min_lease);
     const sort = searchParams.get('sort');
     if (sort) params.set('sort', sort);
     const qs = params.toString();
@@ -160,7 +176,11 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
     Boolean(current.tenure) ||
     current.chain_free ||
     current.new_home ||
-    current.reduced;
+    current.reduced ||
+    current.open_house ||
+    current.complete ||
+    current.no_ground_rent ||
+    Boolean(current.min_lease);
 
   const activeCount = [
     current.listing_type,
@@ -176,6 +196,10 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
     current.chain_free ? 'c' : '',
     current.new_home ? 'n' : '',
     current.reduced ? 'r' : '',
+    current.open_house ? 'o' : '',
+    current.complete ? 'p' : '',
+    current.no_ground_rent ? 'g' : '',
+    current.min_lease,
   ].filter(Boolean).length;
 
   const togglePropertyType = (value: string) => {
@@ -423,7 +447,7 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-900">Show only</label>
                 <div className="space-y-2">
-                  {([['chain_free', 'Chain free'], ['new_home', 'New homes'], ['reduced', 'Reduced price']] as const).map(([k, l]) => (
+                  {([['chain_free', 'Chain free'], ['new_home', 'New homes'], ['reduced', 'Reduced price'], ['open_house', 'Open house coming up'], ['complete', 'Complete listings only (size, EPC, tenure, council tax)'], ['no_ground_rent', 'No ground rent']] as const).map(([k, l]) => (
                     <label key={k} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
                       <input
                         type="checkbox"
@@ -435,6 +459,11 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
                     </label>
                   ))}
                 </div>
+                <label className="mt-3 block text-xs font-medium text-slate-600">Minimum lease remaining
+                  <select value={draft.min_lease} onChange={(e) => setDraft((prev) => ({ ...prev, min_lease: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option value="">Any</option><option value="80">80+ years</option><option value="99">99+ years</option><option value="125">125+ years</option>
+                  </select>
+                </label>
               </div>
             </div>
 

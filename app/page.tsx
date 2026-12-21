@@ -13,7 +13,7 @@ export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from('properties')
-    .select(`id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)
+    .select(`id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)
     .eq('agents.status', 'approved')
     .neq('status', 'withdrawn')
     .order('created_at', { ascending: false })

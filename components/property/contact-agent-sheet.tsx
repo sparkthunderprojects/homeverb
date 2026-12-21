@@ -52,6 +52,8 @@ export function ContactAgentButton({
               agentName={agent}
               agentPhone={null}
               title={title}
+              listingType={property.listing_type}
+              tenure={property.tenure}
             />
           </div>
           <Link href={`/properties/${property.id}`} className="mt-5 block text-sm font-medium text-teal-700 hover:underline">View full property details</Link>

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PriceModeToggle } from '@/components/property/price-mode';
+import { BudgetControl } from '@/components/property/budget';
 import { useCallback } from 'react';
 import { ArrowDownWideNarrow, Map as MapIcon, List, Columns2, LayoutGrid } from 'lucide-react';
 
@@ -74,6 +75,7 @@ export function SearchControls({
       </div>
       <div className="flex items-center gap-2">
         <PriceModeToggle />
+        <BudgetControl />
         <SortSelect />
       </div>
     </div>
