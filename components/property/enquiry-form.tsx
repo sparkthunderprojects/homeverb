@@ -10,12 +10,14 @@ export function EnquiryForm({
   agentName,
   agentPhone,
   title,
+  bare = false,
 }: {
   propertyId: string;
   agencyId: string | null;
   agentName: string;
   agentPhone: string | null;
   title: string;
+  bare?: boolean;
 }) {
   const [kind, setKind] = useState<'enquiry' | 'viewing'>('enquiry');
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '' });
@@ -42,8 +44,8 @@ export function EnquiryForm({
   const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10';
 
   return (
-    <div id="enquire" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5">
-      <h3 className="text-base font-semibold text-slate-900">Contact {agentName}</h3>
+    <div id={bare ? undefined : 'enquire'} className={bare ? '' : 'scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5'}>
+      {!bare && <h3 className="text-base font-semibold text-slate-900">Contact {agentName}</h3>}
       {agentPhone && (
         <a href={`tel:${agentPhone}`} className="mt-1 block text-sm font-semibold text-teal-700 hover:underline">{agentPhone}</a>
       )}

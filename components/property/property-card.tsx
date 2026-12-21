@@ -7,6 +7,7 @@ import { Bed, Bath, Maximize, MapPin, Sofa, Phone, Mail } from 'lucide-react';
 import { SaveButton } from '@/components/property/saved-provider';
 import { CardGallery, ListingBadges, MediaIcons, ReducedFrom } from '@/components/property/listing-bits';
 import { estimateMonthly, formatPrice, shortDate } from '@/lib/property-utils';
+import { ContactAgentButton } from '@/components/property/contact-agent-sheet';
 import { CompareButton } from '@/components/property/compare-button';
 
 export type PropertyCardData = {
@@ -27,6 +28,7 @@ export type PropertyCardData = {
   latitude?: number | null;
   longitude?: number | null;
   images: { url: string; position: number }[];
+  agency_id?: string | null;
   agency_name?: string | null;
   agency_phone?: string | null;
   agency_email?: string | null;
@@ -113,9 +115,9 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
                 <Phone className="h-3.5 w-3.5" /> Call
               </a>
             )}
-            <Link href={`/properties/${property.id}#enquire`} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#124E50] px-2.5 text-xs font-semibold text-white hover:opacity-90">
+            <ContactAgentButton property={property} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#124E50] px-2.5 text-xs font-semibold text-white hover:opacity-90">
               <Mail className="h-3.5 w-3.5" /> Email agent
-            </Link>
+            </ContactAgentButton>
           </div>
         </div>
       </div>

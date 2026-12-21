@@ -6,6 +6,7 @@ import { Phone, Mail } from 'lucide-react';
 import { SaveButton } from '@/components/property/saved-provider';
 import { CardGallery, ListingBadges, ReducedFrom } from '@/components/property/listing-bits';
 import { estimateMonthly, formatPrice, shortDate } from '@/lib/property-utils';
+import { ContactAgentButton } from '@/components/property/contact-agent-sheet';
 import { CompareButton } from '@/components/property/compare-button';
 import type { PropertyCardData } from '@/components/property/property-card';
 
@@ -62,9 +63,9 @@ export function PropertyCardCompact({
                 <Phone className="h-3 w-3" /> Call
               </a>
             )}
-            <Link href={`/properties/${property.id}#enquire`} className="flex h-7 items-center gap-1 rounded border border-slate-200 px-2 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
+            <ContactAgentButton property={property} className="flex h-7 items-center gap-1 rounded border border-slate-200 px-2 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
               <Mail className="h-3 w-3" /> Email
-            </Link>
+            </ContactAgentButton>
           </div>
         </div>
       </div>
