@@ -11,21 +11,22 @@ import { PropertyCard, type PropertyCardData } from '@/components/property/prope
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const latestQ = supabase
     .from('properties')
     .select(`id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)
     .eq('agents.status', 'approved')
     .neq('status', 'withdrawn')
     .order('created_at', { ascending: false })
     .limit(6);
+  const townsQ = supabase.from('properties').select('town, agents:agency_id!inner(status)').eq('agents.status', 'approved').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
+  const countQ = supabase.from('agency_directory_public').select('id', { count: 'exact', head: true });
+  const [{ data }, { data: towns }, { count: agencyCount }] = await Promise.all([latestQ, townsQ, countQ]);
   const latest: PropertyCardData[] = (data || []).map((p: any) => ({ ...p, images: p.property_images || [], agency_name: p.agents?.name, agency_phone: p.agents?.phone, agency_email: p.agents?.email }));
 
-  const { data: towns } = await supabase.from('properties').select('town, agents:agency_id!inner(status)').eq('agents.status', 'approved').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
   const tally = new Map<string, number>();
   (towns || []).forEach((r: any) => tally.set(r.town, (tally.get(r.town) || 0) + 1));
   const areas = Array.from(tally.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
 
-  const { count: agencyCount } = await supabase.from('agency_directory_public').select('id', { count: 'exact', head: true });
 
   const chips: [string, string][] = [['Chain free', '/properties?chain_free=1'], ['New homes', '/properties?new_home=1'], ['Reduced', '/properties?reduced=1'], ['With a garden', '/properties?keywords=garden'], ['To rent', '/properties?listing_type=rent'], ['House prices', '/house-prices']];
 
