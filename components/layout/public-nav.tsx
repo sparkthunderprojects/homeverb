@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { NavDrawerButtons } from '@/components/layout/nav-drawer-buttons';
+import { HomeverbLogo } from '@/components/brand/logo';
 import { MobileMenu } from '@/components/layout/mobile-menu';
 
 const link = 'rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white';
@@ -9,13 +10,8 @@ export function PublicNav() {
   return (
     <header className="sticky top-0 z-40 bg-[#124E50] text-white shadow-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M3 12L12 4L21 12V20C21 20.5523 20.5523 21 20 21H15V14H9V21H4C3.44772 21 3 20.5523 3 20V12Z" fill="white" />
-            </svg>
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">Homeverb</span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Homeverb home">
+          <HomeverbLogo tone="light" height={30} />
         </Link>
 
         <form action="/properties" className="hidden flex-1 sm:block">

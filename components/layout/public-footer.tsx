@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HomeverbLogo } from '@/components/brand/logo';
 
 export function PublicFooter() {
   const col = 'space-y-2 text-sm text-slate-300';
@@ -7,7 +8,7 @@ export function PublicFooter() {
     <footer className="mt-16 bg-[#0d3a3c] text-slate-300 print:hidden">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
-          <p className="text-xl font-bold text-white">Homeverb</p>
+          <HomeverbLogo tone="light" height={32} />
           <p className="mt-2 text-sm text-slate-300">Property search, estate agents and mortgage brokers in one place.</p>
         </div>
         <div>

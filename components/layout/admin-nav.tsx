@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { HomeverbLogo } from '@/components/brand/logo';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { useEffect } from 'react';
 
@@ -21,12 +22,7 @@ export function AdminNav({ userEmail }: { userEmail: string }) {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 flex-1 items-center gap-6">
           <Link href="/admin" className="flex shrink-0 items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 12L12 4L21 12V20C21 20.5523 20.5523 21 20 21H15V14H9V21H4C3.44772 21 3 20.5523 3 20V12Z" fill="#0f172a" />
-              </svg>
-            </div>
-            <span className="text-xl font-bold tracking-tight text-white">Homeverb</span>
+            <HomeverbLogo tone="light" height={28} />
             <span className="ml-1 rounded bg-slate-700 px-2 py-0.5 text-xs font-medium text-slate-300">Admin</span>
           </Link>
           <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 overflow-visible text-sm">
