@@ -7,6 +7,8 @@ import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { SITE_URL } from '@/lib/site';
+import { AskAgentForm } from '@/components/agents/ask-agent-form';
+import { ReviewsSection, type PublicReview } from '@/components/agents/reviews-section';
 import { Phone, Mail, MapPin, Languages, Award } from 'lucide-react';
 
 async function load(slug: string) {
@@ -36,6 +38,13 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
     .select(`id, agency_id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, lease_years, ground_rent_pa, service_charge_pa, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)
     .eq('negotiator_id', p.id).eq('agents.status', 'approved').neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(40);
   const listings: PropertyCardData[] = (data || []).map((x: any) => ({ ...x, images: x.property_images || [], agency_name: x.agents?.name, agency_phone: x.agents?.phone, agency_email: x.agents?.email }));
+  const [{ data: rv }, { data: st }] = await Promise.all([
+    supabase.from('agency_reviews_public').select('id, rating, body, reviewer, kind, reply, created_at').eq('profile_id', p.id).order('created_at', { ascending: false }).limit(10),
+    supabase.from('agency_public_stats').select('median_hours').eq('agent_id', p.agents.id).maybeSingle(),
+  ]);
+  const reviews = (rv || []) as PublicReview[];
+  const rsum = reviews.length ? { n: reviews.length, avg_rating: reviews.reduce((n, r) => n + r.rating, 0) / reviews.length } : null;
+  const first = p.full_name.split(' ')[0];
   const sale = listings.filter((l) => l.listing_type === 'sale');
   const rent = listings.filter((l) => l.listing_type === 'rent');
 
@@ -50,6 +59,7 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
     url: `${SITE_URL}/agents/${p.slug}`,
     knowsAbout: (p.areas || []).length ? p.areas : undefined,
     knowsLanguage: (p.languages || []).length ? p.languages : undefined,
+    aggregateRating: rsum && rsum.n >= 3 ? { '@type': 'AggregateRating', ratingValue: Math.round(rsum.avg_rating * 10) / 10, reviewCount: rsum.n } : undefined,
     worksFor: { '@type': 'RealEstateAgent', name: p.agents.name, url: `${SITE_URL}/estate-agents/${p.agents.slug}`, telephone: p.agents.phone || undefined },
   };
 
@@ -80,6 +90,8 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
           {p.bio && <p className="mt-5 whitespace-pre-line border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-700">{p.bio}</p>}
         </div>
 
+        <div className="mt-2 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
         {([['Homes for sale', sale], ['Homes to rent', rent]] as const).map(([h, list]) => list.length > 0 && (
           <section key={h}>
             <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">{h} from {p.full_name.split(' ')[0]}</h2>
@@ -87,6 +99,10 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
           </section>
         ))}
         {listings.length === 0 && <p className="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">{p.full_name.split(' ')[0]} has no properties listed right now.</p>}
+            <div className="mt-10"><ReviewsSection reviews={reviews} summary={rsum} title={`What customers say about ${first}`} /></div>
+          </div>
+          <aside className="mt-8 lg:sticky lg:top-24 lg:self-start"><AskAgentForm agencyId={p.agents.id} profileId={p.id} firstName={first} replyHours={st?.median_hours != null ? Number(st.median_hours) : null} /></aside>
+        </div>
       </main>
       <PublicFooter />
     </div>

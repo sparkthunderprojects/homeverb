@@ -9,8 +9,13 @@ import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { ValuationRequestForm } from '@/components/agents/valuation-request-form';
 import { OpenNow } from '@/components/agents/open-now';
+import { Suspense } from 'react';
+import { AgencyListings } from '@/components/agents/agency-listings';
+import { AgencyBeacon } from '@/components/agents/agency-beacon';
+import { AreaMarket } from '@/components/agents/area-market';
+import { ReviewsSection, type PublicReview } from '@/components/agents/reviews-section';
 import { AGENCY_COLS, agencyAddress, hostOf, type Agency } from '@/lib/agency-utils';
-import { DAYS, cleanHours, hasHours } from '@/lib/agency-profile';
+import { DAYS, cleanHours, hasHours, videoEmbed } from '@/lib/agency-profile';
 
 async function load(slug: string) {
   const supabase = createPublicClient();
@@ -18,14 +23,18 @@ async function load(slug: string) {
   const a = data as unknown as Agency | null;
   let rich: any = null;
   let stats: any = null;
+  let reviews: PublicReview[] = [];
+  let rsum: any = null;
   if (a?.agent_id) {
-    const [{ data: r }, { data: st }] = await Promise.all([
-      supabase.from('agents').select('name, status, phone, email, website, logo_url, cover_url, tagline, about, services, areas, memberships, founded_year, opening_hours, facebook_url, instagram_url, linkedin_url').eq('id', a.agent_id).maybeSingle(),
+    const [{ data: r }, { data: st }, { data: rv }, { data: rs }] = await Promise.all([
+      supabase.from('agents').select('name, status, phone, email, website, logo_url, cover_url, tagline, about, services, areas, memberships, founded_year, opening_hours, facebook_url, instagram_url, linkedin_url, how_we_sell, video_url, gallery, sales_fee, lettings_fee, featured_property_id').eq('id', a.agent_id).maybeSingle(),
       supabase.from('agency_public_stats').select('for_sale, to_rent, median_hours, team_size').eq('agent_id', a.agent_id).maybeSingle(),
+      supabase.from('agency_reviews_public').select('id, rating, body, reviewer, kind, reply, created_at').eq('agency_id', a.agent_id).order('created_at', { ascending: false }).limit(20),
+      supabase.from('agency_review_summary').select('n, avg_rating').eq('agency_id', a.agent_id).maybeSingle(),
     ]);
-    rich = r; stats = st;
+    rich = r; stats = st; reviews = (rv || []) as PublicReview[]; rsum = rs;
   }
-  return { supabase, a, rich, stats };
+  return { supabase, a, rich, stats, reviews, rsum };
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -41,7 +50,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function AgencyPage({ params }: { params: { slug: string } }) {
-  const { supabase, a, rich, stats } = await load(params.slug);
+  const { supabase, a, rich, stats, reviews, rsum } = await load(params.slug);
   if (!a) notFound();
 
   let listings: PropertyCardData[] = [];
@@ -58,7 +67,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
   }
   let team: any[] = [];
   if (a.agent_id) {
-    const { data: tp } = await supabase.from('agent_profiles').select('slug, full_name, job_title, photo_url').eq('agency_id', a.agent_id).eq('is_public', true).order('full_name').limit(24);
+    const { data: tp } = await supabase.from('agent_profiles').select('slug, full_name, job_title, photo_url, areas').eq('agency_id', a.agent_id).eq('is_public', true).order('full_name').limit(24);
     team = tp || [];
   }
 
@@ -75,6 +84,10 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
   const services: string[] = rich?.services || [];
   const areas: string[] = rich?.areas || [];
   const memberships: string[] = rich?.memberships || [];
+  const how: string[] = rich?.how_we_sell || [];
+  const gallery: string[] = rich?.gallery || [];
+  const embed = videoEmbed(rich?.video_url);
+  const hasFees = !!(rich?.sales_fee || rich?.lettings_fee);
   const aboutParas = String(rich?.about || '').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
 
   const jsonLd = {
@@ -92,6 +105,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
     sameAs: [facebook, linkedin, instagram].filter(Boolean),
     address: { '@type': 'PostalAddress', streetAddress: a.street, addressLocality: a.city, postalCode: a.postcode, addressCountry: 'GB' },
     geo: a.latitude ? { '@type': 'GeoCoordinates', latitude: a.latitude, longitude: a.longitude } : undefined,
+    aggregateRating: rsum && rsum.n >= 3 ? { '@type': 'AggregateRating', ratingValue: Number(rsum.avg_rating), reviewCount: rsum.n } : undefined,
     openingHoursSpecification: DAYS.filter((d) => hours[d.key]).map((d) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: d.label, opens: hours[d.key]!.open, closes: hours[d.key]!.close })),
   };
 
@@ -102,6 +116,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
     if (stats.median_hours != null) facts.push([`${Number(stats.median_hours)} h`, 'typical reply to an enquiry']);
     if (stats.team_size > 0) facts.push([String(stats.team_size), stats.team_size === 1 ? 'person on the team' : 'people on the team']);
   }
+  if (rsum && rsum.n > 0) facts.unshift([`${Number(rsum.avg_rating).toFixed(1)} of 5`, `from ${rsum.n} review${rsum.n === 1 ? '' : 's'}`]);
   if (rich?.founded_year) facts.push([String(rich.founded_year), 'year founded']);
 
   const btn = 'inline-flex items-center gap-2 border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-slate-900';
@@ -110,6 +125,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
   return (
     <div className="min-h-screen bg-white">
       <PublicNav />
+      {a.agent_id && a.claimed && <AgencyBeacon agencyId={a.agent_id} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="relative h-44 w-full overflow-hidden bg-[#124E50] sm:h-64">
@@ -143,11 +159,11 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          {phone && <a href={`tel:${phone}`} className="inline-flex items-center gap-2 bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"><Phone className="h-4 w-4" />{phone}</a>}
-          {a.agent_id && <a href="#valuation" className={btn}>Request a free valuation</a>}
-          {rich?.email && <a href={`mailto:${rich.email}`} className={btn}><Mail className="h-4 w-4" />Email</a>}
-          {website && <a href={website} target="_blank" rel="noopener noreferrer nofollow" className={btn}><Globe className="h-4 w-4" />{hostOf(website)}</a>}
-          {mapsHref && <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={btn}><Navigation className="h-4 w-4" />Directions</a>}
+          {phone && <a href={`tel:${phone}`} data-track="call" className="inline-flex items-center gap-2 bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"><Phone className="h-4 w-4" />{phone}</a>}
+          {a.agent_id && <a href="#valuation" data-track="valuation_start" className={btn}>Request a free valuation</a>}
+          {rich?.email && <a href={`mailto:${rich.email}`} data-track="email" className={btn}><Mail className="h-4 w-4" />Email</a>}
+          {website && <a href={website} data-track="website" target="_blank" rel="noopener noreferrer nofollow" className={btn}><Globe className="h-4 w-4" />{hostOf(website)}</a>}
+          {mapsHref && <a href={mapsHref} data-track="directions" target="_blank" rel="noopener noreferrer" className={btn}><Navigation className="h-4 w-4" />Directions</a>}
         </div>
 
         {facts.length > 0 && (
@@ -167,6 +183,49 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
               <section aria-labelledby="about-h">
                 <h2 id="about-h" className={h2}>About {a.name}</h2>
                 <div className="mt-3 max-w-[68ch] space-y-4 text-[17px] leading-relaxed text-slate-700">{aboutParas.map((t, i) => <p key={i}>{t}</p>)}</div>
+              </section>
+            )}
+
+
+            {gallery.length > 0 && (
+              <section aria-label="Photos of the agency">
+                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {gallery.slice(0, 6).map((g, i) => (
+                    <li key={g} className={`overflow-hidden bg-slate-100 ${i === 0 ? 'col-span-2 row-span-2 aspect-[4/3] sm:aspect-auto' : 'aspect-[4/3]'}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={g} alt={`${a.name}, photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {embed && (
+              <section aria-label="Introduction video">
+                <div className="aspect-video w-full overflow-hidden bg-slate-100">
+                  <iframe src={embed} title={`Introduction to ${a.name}`} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="h-full w-full border-0" />
+                </div>
+              </section>
+            )}
+
+            {(how.length > 0 || hasFees) && (
+              <section className="grid gap-8 sm:grid-cols-2" aria-label="How we sell and our fees">
+                {how.length > 0 && (
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">When you sell or let with us</h2>
+                    <ul className="mt-2 space-y-1.5 border-t border-slate-200 pt-3 text-slate-700">{how.map((x) => <li key={x} className="flex items-start gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-700" />{x}</li>)}</ul>
+                  </div>
+                )}
+                {hasFees && (
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">Our fees</h2>
+                    <dl className="mt-2 divide-y divide-slate-100 border-t border-slate-200 text-slate-700">
+                      {rich?.sales_fee && <div className="py-2"><dt className="text-sm text-slate-500">Selling your home</dt><dd className="font-semibold text-slate-900">{rich.sales_fee}</dd></div>}
+                      {rich?.lettings_fee && <div className="py-2"><dt className="text-sm text-slate-500">Letting your property</dt><dd className="font-semibold text-slate-900">{rich.lettings_fee}</dd></div>}
+                    </dl>
+                    <p className="mt-1 text-xs text-slate-400">As stated by the agency. Ask for a written quote.</p>
+                  </div>
+                )}
               </section>
             )}
 
@@ -200,6 +259,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
                         </div>
                         <p className="mt-2 font-semibold text-slate-900 group-hover:underline">{t.full_name}</p>
                         <p className="text-sm text-slate-500">{t.job_title || 'Estate agent'}</p>
+                        {(t.areas || []).length > 0 && <p className="text-xs text-slate-400">{t.areas.slice(0, 3).join(', ')}</p>}
                       </Link>
                     </li>
                   ))}
@@ -212,12 +272,13 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
               {listings.length === 0 ? (
                 <p className="mt-3 border-t border-slate-200 pt-4 text-sm text-slate-500">{a.claimed ? 'No properties listed right now.' : 'This agency has not listed properties on Homeverb yet.'}</p>
               ) : (
-                <div className="mt-4 space-y-8">
-                  {sale.length > 0 && <div><h3 className="mb-3 text-lg font-semibold text-slate-900">For sale ({sale.length})</h3><div className="flex flex-col gap-4">{sale.map((p) => <PropertyCard key={p.id} property={p} />)}</div></div>}
-                  {rent.length > 0 && <div><h3 className="mb-3 text-lg font-semibold text-slate-900">To rent ({rent.length})</h3><div className="flex flex-col gap-4">{rent.map((p) => <PropertyCard key={p.id} property={p} />)}</div></div>}
-                </div>
+                <div className="mt-4"><AgencyListings listings={listings} featuredId={rich?.featured_property_id || null} /></div>
               )}
             </section>
+
+            {areas.length > 0 && <Suspense fallback={null}><AreaMarket areas={areas} /></Suspense>}
+
+            <ReviewsSection reviews={reviews} summary={rsum} title={`What customers say about ${a.name}`} />
 
             {a.agent_id && <div id="valuation" className="scroll-mt-24"><ValuationRequestForm agencyId={a.agent_id} agencyName={a.name} /></div>}
           </div>

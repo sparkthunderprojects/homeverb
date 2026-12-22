@@ -38,3 +38,23 @@ export function openStatus(h: Hours, now = new Date()): { open: boolean; text: s
   }
   return { open: false, text: 'Closed' };
 }
+
+export const HOW_WE_SELL = ['Professional photography', 'Floorplan', 'Video tour', 'Drone photography', 'Rightmove and Zoopla listing', 'Social media promotion', 'Accompanied viewings', 'Regular progress reports', 'Dedicated sales progressor'];
+
+/** Turn a YouTube or Vimeo link into an embeddable address. Anything else returns null. */
+export function videoEmbed(url?: string | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const h = u.hostname.replace(/^www\./, '');
+    if (h === 'youtu.be') { const id = u.pathname.slice(1); return /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null; }
+    if (h === 'youtube.com' || h === 'm.youtube.com') {
+      const id = u.searchParams.get('v') || (u.pathname.startsWith('/embed/') ? u.pathname.split('/')[2] : '') || (u.pathname.startsWith('/shorts/') ? u.pathname.split('/')[2] : '');
+      return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+    if (h === 'vimeo.com') { const id = u.pathname.split('/').filter(Boolean)[0]; return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null; }
+  } catch { /* not a link */ }
+  return null;
+}
+
+export const OUTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?$/;

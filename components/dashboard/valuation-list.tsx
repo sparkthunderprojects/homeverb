@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
-export type ValuationRow = { id: string; name: string; email: string; phone: string | null; address: string; postcode: string | null; property_type: string | null; bedrooms: number | null; message: string | null; status: string; agent_note: string | null; created_at: string };
+export type ValuationRow = { id: string; name: string; email: string; phone: string | null; address: string; postcode: string | null; property_type: string | null; bedrooms: number | null; message: string | null; status: string; agent_note: string | null; created_at: string; profile_id?: string | null; assignedTo?: string | null };
 const STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['booked', 'Valuation booked'], ['won', 'Instructed'], ['lost', 'Lost']] as const;
 
 export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
@@ -42,7 +42,7 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
                 {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </div>
-            <p className="mt-2 text-slate-700">{r.name}</p>
+            <p className="mt-2 text-slate-700">{r.name}{r.assignedTo ? <span className="text-slate-500"> · covered by {r.assignedTo}</span> : null}</p>
             <div className="mt-1 flex flex-wrap gap-4 text-xs">
               <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 font-semibold text-teal-700"><Mail className="h-3.5 w-3.5" />{r.email}</a>
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 font-semibold text-teal-700"><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
