@@ -1,0 +1,78 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Mail, Phone } from 'lucide-react';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { MORTGAGES, POSITIONS, labelOf } from '@/lib/buyer-profile';
+
+export type OfferRow = { id: string; property_id: string; name: string; email: string; phone: string | null; amount: number; buyer_position: string | null; mortgage_status: string | null; conditions: string | null; status: string; agent_note: string | null; created_at: string; propertyLabel: string; asking: number | null };
+const STATUS = [['new', 'New'], ['passed_on', 'Passed to seller'], ['countered', 'Countered'], ['accepted', 'Accepted'], ['rejected', 'Refused'], ['withdrawn', 'Withdrawn']] as const;
+const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
+
+export function OffersManager({ agencyId, rows, accepting }: { agencyId: string; rows: OfferRow[]; accepting: boolean }) {
+  const router = useRouter();
+  const [err, setErr] = useState('');
+  const [on, setOn] = useState(accepting);
+  const sb = () => createSupabaseBrowserClient();
+
+  const setStatus = async (id: string, status: string) => {
+    const { error } = await sb().from('offers').update({ status }).eq('id', id);
+    if (error) return setErr('Could not update that offer.');
+    router.refresh();
+  };
+  const note = async (id: string, v: string) => { await sb().from('offers').update({ agent_note: v.trim() || null }).eq('id', id); };
+  const flip = async () => {
+    const { error } = await sb().from('agents').update({ accepts_online_offers: !on }).eq('id', agencyId);
+    if (error) return setErr('Could not change that setting.');
+    setOn(!on);
+    router.refresh();
+  };
+
+  // Group by property so the highest offer on each home is easy to see.
+  const byProp = new Map<string, OfferRow[]>();
+  rows.forEach((r) => byProp.set(r.property_id, [...(byProp.get(r.property_id) || []), r]));
+
+  return (
+    <div>
+      <label className="mb-6 flex items-start gap-2 text-sm text-slate-700">
+        <input type="checkbox" checked={on} onChange={flip} className="mt-0.5" />
+        <span><span className="font-semibold text-slate-900">Accept offers through Homeverb.</span> Buyers see a &ldquo;Make an offer&rdquo; button on your sale listings. Untick to switch it off.</span>
+      </label>
+      {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
+      {rows.length === 0 && <p className="border-t pt-5 text-sm text-slate-500 ag-rule">No offers yet. They will appear here, and also in your enquiries pipeline under Offer.</p>}
+      {Array.from(byProp.entries()).map(([pid, list]) => {
+        const sorted = [...list].sort((a, b) => b.amount - a.amount);
+        return (
+          <section key={pid} className="mb-8 border-t pt-5 ag-rule">
+            <h2 className="ag-display text-xl font-semibold text-slate-900">{list[0].propertyLabel}</h2>
+            <p className="text-xs text-slate-500">{list[0].asking ? `Asking ${gbp(list[0].asking)} · ` : ''}{list.length} offer{list.length === 1 ? '' : 's'}</p>
+            <ul className="mt-3 divide-y divide-slate-100">
+              {sorted.map((o, i) => (
+                <li key={o.id} className="py-3 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p><span className="text-lg font-semibold tabular-nums text-slate-900">{gbp(o.amount)}</span>{i === 0 && list.length > 1 && <span className="ml-2 text-xs font-semibold text-emerald-700">Highest</span>}
+                      {o.asking ? <span className="ml-2 text-xs text-slate-500">{o.amount >= o.asking ? `${(((o.amount / o.asking) - 1) * 100).toFixed(1)}% over` : `${((1 - o.amount / o.asking) * 100).toFixed(1)}% under`} asking</span> : null}</p>
+                    <select value={o.status} onChange={(e) => setStatus(o.id, e.target.value)} aria-label="Offer status" className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700">
+                      {STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  </div>
+                  <p className="mt-1 text-slate-800">{o.name} <span className="text-xs text-slate-500">· {new Date(o.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></p>
+                  <p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+                    {[labelOf(POSITIONS, o.buyer_position), labelOf(MORTGAGES, o.mortgage_status)].filter(Boolean).map((t) => <span key={t} className="rounded bg-slate-100 px-1.5 py-0.5">{t}</span>)}
+                  </p>
+                  {o.conditions && <p className="mt-1 whitespace-pre-line text-slate-700">{o.conditions}</p>}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your offer on ${o.propertyLabel}`)}`} className="inline-flex items-center gap-1.5 rounded-lg ag-btn px-3 py-1.5 text-xs font-semibold"><Mail className="h-3.5 w-3.5" /> Reply</a>
+                    {o.phone && <a href={`tel:${o.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"><Phone className="h-3.5 w-3.5" /> {o.phone}</a>}
+                  </div>
+                  <textarea defaultValue={o.agent_note || ''} onBlur={(e) => note(o.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

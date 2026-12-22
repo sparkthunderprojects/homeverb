@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { STAGES } from '@/lib/completeness';
+import { MORTGAGES, POSITIONS, TIMEFRAMES, labelOf, readyToMove } from '@/lib/buyer-profile';
 
-export type EnquiryRow = { id: string; property_id: string | null; name: string; email: string; phone: string | null; message: string; kind: string; status: string; created_at: string; responded_at: string | null; propertyLabel: string; agent_note?: string | null; contactName?: string | null };
+export type EnquiryRow = { id: string; property_id: string | null; name: string; email: string; phone: string | null; message: string; kind: string; status: string; created_at: string; responded_at: string | null; propertyLabel: string; agent_note?: string | null; contactName?: string | null; buyer_position?: string | null; mortgage_status?: string | null; move_timeframe?: string | null };
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const stageOf = (r: EnquiryRow) => (STAGES.some((s) => s.key === r.status) ? r.status : r.responded_at ? 'replied' : 'new');
@@ -58,6 +59,12 @@ export function EnquiryRows({ rows: initial }: { rows: EnquiryRow[] }) {
                 {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
             </div>
+            {(r.buyer_position || r.mortgage_status || r.move_timeframe) && (
+              <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                {readyToMove(r.mortgage_status, r.move_timeframe) && <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-semibold text-emerald-800">Ready to move</span>}
+                {[labelOf(POSITIONS, r.buyer_position), labelOf(MORTGAGES, r.mortgage_status), labelOf(TIMEFRAMES, r.move_timeframe)].filter(Boolean).map((t) => <span key={t} className="rounded bg-slate-100 px-1.5 py-0.5">{t}</span>)}
+              </p>
+            )}
             <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{r.message}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}`} onClick={() => r.status === 'new' && setStage(r.id, 'replied')} className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-1.5 font-semibold text-white"><Mail className="h-4 w-4" /> Reply</a>

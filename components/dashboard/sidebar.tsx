@@ -9,6 +9,7 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     { href: '/dashboard', label: 'Overview' },
     { href: '/dashboard/enquiries', label: 'Enquiries' },
     { href: '/dashboard/viewings', label: 'Viewings' },
+    { href: '/dashboard/offers', label: 'Offers' },
     { href: '/dashboard/listings', label: 'Listings' },
   ] },
   { title: 'Winning instructions', items: [

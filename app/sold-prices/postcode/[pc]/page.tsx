@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
+import { SellCta } from '@/components/sold/sell-cta';
 import { SoldFilters } from '@/components/sold/sold-filters';
 import { SOLD_ATTRIBUTION } from '@/components/sold/sale-list';
 import { PROPERTY_TYPES, gbp, niceDate, pctChange, soldAddress } from '@/lib/sold-utils';
@@ -66,6 +67,7 @@ export default async function PostcodePage({ params }: { params: { pc: string } 
             );
           })}
         </ul>
+        <SellCta area={pc} postcode={pc} />
         <p className="mt-8 text-xs text-slate-400">{SOLD_ATTRIBUTION}</p>
       </main>
       <PublicFooter />

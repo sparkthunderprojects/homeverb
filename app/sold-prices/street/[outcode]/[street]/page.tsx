@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
+import { SellCta } from '@/components/sold/sell-cta';
 import { SaleList, SOLD_ATTRIBUTION } from '@/components/sold/sale-list';
 import { getOutcode, getSectorRaw, summarise, toSales } from '@/lib/sold-store';
 import { gbp, titleCase } from '@/lib/sold-utils';
@@ -41,6 +42,7 @@ export default async function StreetPage({ params }: { params: { outcode: string
         <p className="mt-2 text-slate-600">{s.count.toLocaleString()} sales since 1995. Median price {gbp(s.median)}, from {gbp(s.min)} to {gbp(s.max)}.</p>
         <div className="mt-6"><SaleList sales={r.sales.slice(0, 100)} /></div>
         {r.sales.length > 100 && <p className="mt-3 text-sm text-slate-500">Showing the latest 100 of {r.sales.length.toLocaleString()} sales. <Link href={`/sold-prices?q=${encodeURIComponent(`${titleCase(r.name)} ${r.o}`)}`} className="font-medium text-teal-700 hover:underline">Search all of them</Link></p>}
+        <SellCta area={`${titleCase(r.name)}, ${r.o}`} postcode={`${r.o} `} />
         <p className="mt-8 text-xs text-slate-500">{SOLD_ATTRIBUTION}</p>
       </main>
       <PublicFooter />

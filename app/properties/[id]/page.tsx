@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/property/status-badge';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { EnquiryForm } from '@/components/property/enquiry-form';
+import { OfferForm } from '@/components/property/offer-form';
 import { AreaPriceBox } from '@/components/hpi/area-price-box';
 import { SoldNearby } from '@/components/sold/sold-nearby';
 import { PriceInsights } from '@/components/property/price-insights';
@@ -31,7 +32,7 @@ import { TrackView } from '@/components/property/saved-provider';
 import { formatMoney, formatPrice, shortDate } from '@/lib/property-utils';
 import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark, Video, FileText, Box, Check } from 'lucide-react';
 
-const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public)`;
+const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email, accepts_online_offers), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public)`;
 
 async function load(id: string) {
   const supabase = createPublicClient();
@@ -221,6 +222,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </Link>
             )}
             <EnquiryForm profileId={property.negotiator?.id ?? null} propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure} />
+            {isSale && ['available', 'under_offer'].includes(property.status) && agent?.accepts_online_offers !== false && <OfferForm propertyId={property.id} askingPrice={property.price ?? null} agentName={agent?.name || 'the agent'} />}
             <ResponseBadge agentId={agent?.id} />
             {branch?.name && <p className="px-1 text-xs text-slate-500">Marketed by {agent?.name}, {branch.name}</p>}
             <div className="flex flex-wrap gap-2">

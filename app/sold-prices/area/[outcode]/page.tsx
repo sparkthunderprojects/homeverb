@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
+import { SellCta } from '@/components/sold/sell-cta';
 import { SaleList, SOLD_ATTRIBUTION } from '@/components/sold/sale-list';
 import { getOutcode, toSales } from '@/lib/sold-store';
 import { gbp, titleCase } from '@/lib/sold-utils';
@@ -60,6 +61,7 @@ export default async function OutcodePage({ params }: { params: { outcode: strin
             {streets.slice(0, 300).map((s) => (<li key={s}><Link href={`/sold-prices/street/${o}/${streetSlug(s)}`} className="text-teal-700 hover:underline">{titleCase(s)}</Link></li>))}
           </ul>
         </section>
+        <SellCta area={o} />
         <p className="mt-8 text-xs text-slate-500">{SOLD_ATTRIBUTION}</p>
       </main>
       <PublicFooter />

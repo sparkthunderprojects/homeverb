@@ -15,14 +15,18 @@ export async function AgentNav({ userEmail }: { userEmail: string }) {
     if (user) {
       const { data: au } = await supabase.from('agent_users').select('agent_id').eq('id', user.id).maybeSingle();
       if (au) {
-        const [{ data: a }, { count: waiting }, { count: vals }] = await Promise.all([
+        const [{ data: a }, { count: waiting }, { count: vals }, { count: vreq }, { count: offs }] = await Promise.all([
           supabase.from('agents').select('name, branch_name').eq('id', au.agent_id).maybeSingle(),
           supabase.from('enquiries').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).is('responded_at', null),
           supabase.from('valuation_requests').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'new'),
+          supabase.from('viewings').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'requested'),
+          supabase.from('offers').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'new'),
         ]);
         if (a) { name = a.name; branch = a.branch_name; }
         badges['/dashboard/enquiries'] = waiting || 0;
         badges['/dashboard/valuations'] = vals || 0;
+        badges['/dashboard/viewings'] = vreq || 0;
+        badges['/dashboard/offers'] = offs || 0;
       }
     }
   } catch { /* the shell must never break a page */ }

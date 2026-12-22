@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { deleteImage, uploadImage } from '@/lib/upload';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { draftDescription } from '@/lib/draft-description';
 
 const TYPES = ['detached', 'semi-detached', 'terraced', 'flat', 'bungalow', 'maisonette', 'land', 'commercial'];
 type Img = { id: string; url: string; position: number };
@@ -111,7 +112,7 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
       {(() => {
         const checks: [string, boolean][] = [
           ['Floor area', !!f.floor_area_sqm], ['EPC rating', !!f.epc_rating], ['Tenure', !!f.tenure], ['Council tax band', !!f.council_tax_band],
-          ['5 or more photos', images.length >= 5], ['A full description', String(f.description).length >= 200],
+          ['5 or more photos', images.length >= 5], ['A floor plan', !!p.floorplan_url], ['A full description', String(f.description).length >= 200],
           ...(f.tenure === 'leasehold' ? ([['Lease length', !!f.lease_years], ['Ground rent', f.ground_rent_pa !== ''], ['Service charge', f.service_charge_pa !== '']] as [string, boolean][]) : []),
         ];
         const done = checks.filter((c) => c[1]).length;
@@ -169,7 +170,14 @@ export function EditListingForm({ property: p, images: initialImages, agencyId, 
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-teal-700" checked={f.chain_free} onChange={(e) => set('chain_free', e.target.checked)} /> Chain free</label>
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-teal-700" checked={f.new_home} onChange={(e) => set('new_home', e.target.checked)} /> New home</label>
         </div>
-        <label className={`${label} sm:col-span-2`}>Description<textarea rows={6} className={input} value={f.description} onChange={(e) => set('description', e.target.value)} /></label>
+        <div className="sm:col-span-2">
+          <div className="flex items-center justify-between">
+            <span className={label}>Description</span>
+            <button type="button" onClick={() => { if (!f.description.trim() || window.confirm('Replace the current description with a draft built from the details above? You can edit it afterwards.')) set('description', draftDescription(f, isRent)); }} className="text-xs font-semibold text-teal-700 hover:underline">Draft from the details</button>
+          </div>
+          <textarea rows={6} className={`${input} mt-1`} value={f.description} onChange={(e) => set('description', e.target.value)} />
+          <p className="mt-1 text-xs text-slate-500">The draft only uses facts you have entered. Add what makes the home special in your own words.</p>
+        </div>
         <label className={`${label} sm:col-span-2`}>Key features (one per line)<textarea rows={4} className={input} value={f.features} onChange={(e) => set('features', e.target.value)} /></label>
       </section>
 
