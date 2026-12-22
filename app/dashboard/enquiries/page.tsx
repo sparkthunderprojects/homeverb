@@ -24,7 +24,7 @@ export default async function EnquiriesPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Enquiries</h1>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Awaiting a reply</p><p className="text-2xl font-bold text-slate-900">{open}</p></div>

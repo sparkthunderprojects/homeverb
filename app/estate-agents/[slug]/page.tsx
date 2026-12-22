@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { BadgeCheck, MapPin, Phone, Globe, Facebook, Linkedin, Navigation } from 'lucide-react';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { ValuationRequestForm } from '@/components/agents/valuation-request-form';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { AGENCY_COLS, agencyAddress, hostOf, type Agency } from '@/lib/agency-utils';
@@ -111,6 +112,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
           </div>
         )}
         <p className="mt-6 text-xs text-slate-400">Business details from Overture Maps (CDLA-Permissive-2.0), prepared by OneGTM. They may be out of date; agents can claim a listing to correct it.</p>
+        {a.agent_id && <div className="mx-auto mt-10 max-w-3xl px-4 sm:px-6"><ValuationRequestForm agencyId={a.agent_id} agencyName={a.name} /></div>}
       </main>
       <PublicFooter />
     </div>

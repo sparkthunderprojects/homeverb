@@ -150,3 +150,8 @@ html[data-agent-theme='dark'] .agent-scope textarea { background-color: #0b1218;
 html[data-agent-theme='dark'] .agent-scope input::placeholder,
 html[data-agent-theme='dark'] .agent-scope textarea::placeholder { color: #64748b; }
 html[data-agent-theme='dark'] .agent-scope header.bg-white { background-color: #0f171e; }
+
+/* Agent workspace: leave room for the fixed sidebar on large screens */
+@media (min-width: 1024px) {
+  body:has(.hv-sidebar) .agent-scope { padding-left: 16rem; }
+}
