@@ -119,7 +119,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
       </div>
 
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="-mt-12 flex flex-wrap items-end gap-5 sm:-mt-14">
+        <div className="relative z-10 -mt-12 flex flex-wrap items-end gap-5 sm:-mt-14">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center border border-slate-200 bg-white sm:h-28 sm:w-28">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {rich?.logo_url ? <img src={rich.logo_url} alt={`${a.name} logo`} className="max-h-full max-w-full object-contain p-2" /> : <span className="text-3xl font-bold text-[#124E50]">{a.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>}
