@@ -7,6 +7,8 @@ import { useEffect } from 'react';
 
 const navLinks = [
   { href: '/admin', label: 'Overview' },
+  { href: '/admin/activity', label: 'Activity' },
+  { href: '/admin/articles', label: 'Articles' },
   { href: '/admin/agencies', label: 'Agencies' },
   { href: '/admin/properties', label: 'Properties' },
   { href: '/admin/feeds', label: 'Feeds' },

@@ -60,6 +60,7 @@ const COLUMNS: Col[] = [
   {
     title: 'Homeverb',
     links: [
+      ['Property guides', '/guides'],
       ['How Homeverb works', '/about'],
       ['Estate agent directory', '/estate-agents'],
     ],
