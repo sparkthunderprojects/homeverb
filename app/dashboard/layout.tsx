@@ -1,6 +1,9 @@
 export const runtime = 'edge';
+import { Bricolage_Grotesque } from 'next/font/google';
 import { AgentScope } from '@/components/agents/agent-theme';
 
+const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-ag-display', axes: ['opsz'] });
+
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <AgentScope>{children}</AgentScope>;
+  return <div className={display.variable}><AgentScope>{children}</AgentScope></div>;
 }

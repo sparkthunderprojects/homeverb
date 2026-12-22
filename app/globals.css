@@ -113,45 +113,49 @@
 .hv-pin.hv-unclaimed:hover, .hv-pin.hv-unclaimed.hv-active { background: #D9A41E; color: #111; }
 .hv-pin.hv-unclaimed.hv-selected { background: #7c3aed; color: #fff; }
 
-/* ---- Agent area dark mode (applies only inside .agent-scope when the theme is dark) ---- */
-html[data-agent-theme='dark'] .agent-scope { color-scheme: dark; }
-html[data-agent-theme='dark'] .agent-scope .bg-white { background-color: #131c24; }
-html[data-agent-theme='dark'] .agent-scope .bg-slate-50 { background-color: #0b1218; }
-html[data-agent-theme='dark'] .agent-scope .bg-slate-100 { background-color: #1b2733; }
-html[data-agent-theme='dark'] .agent-scope .hover\:bg-slate-50:hover { background-color: #1b2733; }
-html[data-agent-theme='dark'] .agent-scope .text-slate-900,
-html[data-agent-theme='dark'] .agent-scope .text-slate-800 { color: #f1f5f9; }
-html[data-agent-theme='dark'] .agent-scope .text-slate-700,
-html[data-agent-theme='dark'] .agent-scope .text-slate-600 { color: #cbd5e1; }
-html[data-agent-theme='dark'] .agent-scope .text-slate-500,
-html[data-agent-theme='dark'] .agent-scope .text-slate-400 { color: #94a3b8; }
-html[data-agent-theme='dark'] .agent-scope .border-slate-100,
-html[data-agent-theme='dark'] .agent-scope .border-slate-200,
-html[data-agent-theme='dark'] .agent-scope .border-slate-300 { border-color: #2a3947; }
-html[data-agent-theme='dark'] .agent-scope .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-html[data-agent-theme='dark'] .agent-scope .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #2a3947; }
-html[data-agent-theme='dark'] .agent-scope .text-teal-700,
-html[data-agent-theme='dark'] .agent-scope .text-teal-800 { color: #5eead4; }
-html[data-agent-theme='dark'] .agent-scope .text-emerald-700,
-html[data-agent-theme='dark'] .agent-scope .text-emerald-800 { color: #6ee7b7; }
-html[data-agent-theme='dark'] .agent-scope .text-amber-800,
-html[data-agent-theme='dark'] .agent-scope .text-amber-900 { color: #fcd34d; }
-html[data-agent-theme='dark'] .agent-scope .text-red-600,
-html[data-agent-theme='dark'] .agent-scope .text-red-700 { color: #fca5a5; }
-html[data-agent-theme='dark'] .agent-scope .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14); }
-html[data-agent-theme='dark'] .agent-scope .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14); }
-html[data-agent-theme='dark'] .agent-scope .bg-red-50 { background-color: rgba(239, 68, 68, 0.14); }
-html[data-agent-theme='dark'] .agent-scope .bg-teal-50 { background-color: rgba(20, 184, 166, 0.14); }
-html[data-agent-theme='dark'] .agent-scope .border-teal-300,
-html[data-agent-theme='dark'] .agent-scope .border-amber-300 { border-color: #2dd4bf66; }
-html[data-agent-theme='dark'] .agent-scope input,
-html[data-agent-theme='dark'] .agent-scope select,
-html[data-agent-theme='dark'] .agent-scope textarea { background-color: #0b1218; color: #f1f5f9; border-color: #2a3947; }
-html[data-agent-theme='dark'] .agent-scope input::placeholder,
-html[data-agent-theme='dark'] .agent-scope textarea::placeholder { color: #64748b; }
-html[data-agent-theme='dark'] .agent-scope header.bg-white { background-color: #0f171e; }
-
-/* Agent workspace: leave room for the fixed sidebar on large screens */
+/* ---- Agent workspace: "day sheet" look. Flat paper, hairline rules, square corners, one teal action colour. ---- */
+.agent-scope {
+  --ag-paper: #F2F3F1; --ag-field: #FFFFFF; --ag-ink: #12171C; --ag-muted: #5B666E; --ag-faint: #8A949B;
+  --ag-rule: #D3D7D8; --ag-action: #124E50; --ag-on-action: #FFFFFF; --ag-alert: #A8321F; --ag-ok: #2F6B3A; --ag-wash: #E8EAE8;
+  background: var(--ag-paper); color: var(--ag-ink); color-scheme: light;
+  font-variant-numeric: tabular-nums;
+}
+html[data-agent-theme='dark'] .agent-scope {
+  --ag-paper: #0D1215; --ag-field: #141B20; --ag-ink: #E9EDEE; --ag-muted: #97A3AA; --ag-faint: #6B777E;
+  --ag-rule: #263038; --ag-action: #58B8B0; --ag-on-action: #08201F; --ag-alert: #E27560; --ag-ok: #7CC38A; --ag-wash: #182026;
+  color-scheme: dark;
+}
+.agent-scope .ag-display { font-family: var(--font-ag-display), Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
+.agent-scope .font-serif { font-family: var(--font-ag-display), Inter, system-ui, sans-serif; letter-spacing: -0.015em; }
+.agent-scope .bg-slate-50, .agent-scope .bg-white { background-color: var(--ag-paper); }
+.agent-scope .bg-slate-100 { background-color: var(--ag-wash); }
+.agent-scope .hover\:bg-slate-50:hover, .agent-scope .hover\:bg-slate-100:hover { background-color: var(--ag-wash); }
+.agent-scope .text-slate-900, .agent-scope .text-slate-800 { color: var(--ag-ink); }
+.agent-scope .text-slate-700, .agent-scope .text-slate-600 { color: color-mix(in srgb, var(--ag-ink) 82%, var(--ag-paper)); }
+.agent-scope .text-slate-500 { color: var(--ag-muted); }
+.agent-scope .text-slate-400 { color: var(--ag-faint); }
+.agent-scope .border-slate-100, .agent-scope .border-slate-200, .agent-scope .border-slate-300 { border-color: var(--ag-rule); }
+.agent-scope .divide-slate-100 > :not([hidden]) ~ :not([hidden]), .agent-scope .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--ag-rule); }
+.agent-scope .text-teal-700, .agent-scope .text-teal-800 { color: var(--ag-action); }
+.agent-scope .text-red-600, .agent-scope .text-red-700 { color: var(--ag-alert); }
+.agent-scope .text-emerald-700, .agent-scope .text-emerald-800 { color: var(--ag-ok); }
+.agent-scope .bg-\[\#124E50\] { background-color: var(--ag-action); color: var(--ag-on-action); }
+.agent-scope .bg-emerald-50, .agent-scope .bg-amber-50, .agent-scope .bg-red-50, .agent-scope .bg-teal-50,
+.agent-scope .bg-emerald-100, .agent-scope .bg-amber-100 { background-color: var(--ag-wash); }
+.agent-scope .text-amber-800, .agent-scope .text-amber-900 { color: var(--ag-ink); }
+.agent-scope .rounded-sm, .agent-scope .rounded, .agent-scope .rounded-md, .agent-scope .rounded-lg,
+.agent-scope .rounded-xl, .agent-scope .rounded-2xl { border-radius: 2px; }
+.agent-scope .shadow, .agent-scope .shadow-sm, .agent-scope .shadow-md, .agent-scope .shadow-lg { box-shadow: none; }
+.agent-scope input, .agent-scope select, .agent-scope textarea { background-color: var(--ag-field); color: var(--ag-ink); border-color: var(--ag-rule); }
+.agent-scope input::placeholder, .agent-scope textarea::placeholder { color: var(--ag-faint); }
+.agent-scope :focus-visible { outline: 2px solid var(--ag-action); outline-offset: 2px; }
+.agent-scope header.bg-white\/90 { background-color: color-mix(in srgb, var(--ag-paper) 92%, transparent); }
+.agent-scope .ag-rule { border-color: var(--ag-rule); }
+.agent-scope .ag-alert { color: var(--ag-alert); }
+.agent-scope .ag-action { color: var(--ag-action); }
+.agent-scope .ag-btn { background: var(--ag-action); color: var(--ag-on-action); border-radius: 2px; font-weight: 600; }
+.agent-scope .ag-btn-quiet { border: 1px solid var(--ag-rule); border-radius: 2px; font-weight: 600; color: var(--ag-ink); }
+.agent-scope .ag-btn-quiet:hover { border-color: var(--ag-ink); }
 @media (min-width: 1024px) {
-  body:has(.hv-sidebar) .agent-scope { padding-left: 16rem; }
+  body:has(.hv-sidebar) .agent-scope { padding-left: 15rem; }
 }

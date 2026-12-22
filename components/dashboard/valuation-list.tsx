@@ -32,7 +32,7 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
       <ul className="space-y-3">
         {shown.map((r) => (
-          <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+          <li key={r.id} className="border-t py-4 ag-rule text-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-slate-900">{r.address}{r.postcode ? `, ${r.postcode}` : ''}</p>

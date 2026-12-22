@@ -69,17 +69,17 @@ export function ViewingsManager({ agencyId, rows, properties }: { agencyId: stri
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="space-y-6">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-2 font-serif text-lg font-semibold text-slate-900">Upcoming</h2>
+        <section className="border-t pt-5 ag-rule">
+          <h2 className="mb-2 ag-display text-xl font-semibold text-slate-900">Upcoming</h2>
           {list(upcoming, true)}
         </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-2 font-serif text-lg font-semibold text-slate-900">Past and closed</h2>
+        <section className="border-t pt-5 ag-rule">
+          <h2 className="mb-2 ag-display text-xl font-semibold text-slate-900">Past and closed</h2>
           {list(past, false)}
         </section>
       </div>
-      <form onSubmit={add} className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-serif text-lg font-semibold text-slate-900">Book a viewing</h2>
+      <form onSubmit={add} className="h-fit space-y-3 border-t pt-5 ag-rule">
+        <h2 className="ag-display text-xl font-semibold text-slate-900">Book a viewing</h2>
         <label className="block text-xs font-semibold text-slate-600">Visitor name<input name="name" required minLength={2} className={`${input} mt-1`} /></label>
         <label className="block text-xs font-semibold text-slate-600">Phone (optional)<input name="phone" className={`${input} mt-1`} /></label>
         <label className="block text-xs font-semibold text-slate-600">Property
@@ -88,7 +88,7 @@ export function ViewingsManager({ agencyId, rows, properties }: { agencyId: stri
         <label className="block text-xs font-semibold text-slate-600">Date and time<input name="when" type="datetime-local" required className={`${input} mt-1`} /></label>
         <label className="block text-xs font-semibold text-slate-600">Notes (optional)<input name="notes" className={`${input} mt-1`} /></label>
         {err && <p className="text-xs text-red-600">{err}</p>}
-        <button disabled={busy} className="w-full rounded-lg bg-[#124E50] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy ? 'Saving…' : 'Add to calendar'}</button>
+        <button disabled={busy} className="w-full rounded-lg ag-btn px-3 py-2 text-sm disabled:opacity-60">{busy ? 'Saving…' : 'Add to calendar'}</button>
       </form>
     </div>
   );

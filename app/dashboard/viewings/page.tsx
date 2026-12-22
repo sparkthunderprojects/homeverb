@@ -24,7 +24,7 @@ export default async function ViewingsPage() {
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
       <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
-        <h1 className="font-serif text-3xl font-semibold text-slate-900">Viewings</h1>
+        <h1 className="ag-display text-4xl font-semibold text-slate-900">Viewings</h1>
         <p className="mb-6 text-sm text-slate-500">Book and track viewings. Today&apos;s bookings also show on your overview.</p>
         <ViewingsManager agencyId={au.agent_id} rows={rows} properties={opts} />
       </main>

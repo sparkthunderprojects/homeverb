@@ -17,23 +17,23 @@ export default async function MarketingPage() {
   ]);
   const base = 'https://homeverb.co.uk';
   const page = agent?.slug ? `${base}/estate-agents/${agent.slug}` : null;
-  const card = 'rounded-2xl border border-slate-200 bg-white p-5';
+  const card = 'border-t pt-5 ag-rule';
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-slate-900">Marketing</h1>
+          <h1 className="ag-display text-4xl font-semibold text-slate-900">Marketing</h1>
           <p className="text-sm text-slate-500">Links and tools to send buyers and sellers to your Homeverb pages.</p>
         </div>
         <section className={card}>
-          <h2 className="mb-1 font-serif text-lg font-semibold text-slate-900">Your public agency page</h2>
+          <h2 className="mb-1 ag-display text-xl font-semibold text-slate-900">Your public agency page</h2>
           <p className="mb-3 text-xs text-slate-500">Shows your listings, team and a valuation request form. Put it in your email signature and social profiles.</p>
           {page ? <CopyField value={page} /> : <p className="text-sm text-slate-500">Available once your agency is approved.</p>}
           {agent?.status && agent.status !== 'approved' && <p className="mt-2 text-xs text-amber-700">Your agency is not approved yet, so this page is not public.</p>}
         </section>
         <section className={card}>
-          <h2 className="mb-1 font-serif text-lg font-semibold text-slate-900">Share a listing</h2>
+          <h2 className="mb-1 ag-display text-xl font-semibold text-slate-900">Share a listing</h2>
           <p className="mb-3 text-xs text-slate-500">Direct links to your live properties, ready for social posts and newsletters.</p>
           {(props || []).length === 0 ? <p className="text-sm text-slate-500">No live listings yet. <Link href="/dashboard/listings/new" className="font-semibold text-teal-700 hover:underline">Add one</Link>.</p> : (
             <ul className="space-y-3">
@@ -47,7 +47,7 @@ export default async function MarketingPage() {
           )}
         </section>
         <section className={card}>
-          <h2 className="mb-1 font-serif text-lg font-semibold text-slate-900">Show your listings on your own website</h2>
+          <h2 className="mb-1 ag-display text-xl font-semibold text-slate-900">Show your listings on your own website</h2>
           <p className="text-sm text-slate-600">Connect your system or website with a property feed from <Link href="/dashboard/feeds" className="font-semibold text-teal-700 hover:underline">Property feed</Link>.</p>
         </section>
       </main>

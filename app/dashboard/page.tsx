@@ -5,9 +5,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { formatMoney } from '@/lib/property-utils';
 import { missingFields, STAGES } from '@/lib/completeness';
-import { Plus, Users, Eye, MessageSquare, Home, AlertCircle, CalendarCheck, Calculator } from 'lucide-react';
 import { PerfChart } from '@/components/dashboard/perf-chart';
-import { ResponseRing } from '@/components/dashboard/response-ring';
+import { PriceLine } from '@/components/dashboard/price-line';
 
 const hoursAgo = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
 
@@ -65,97 +64,110 @@ export default async function DashboardOverview() {
   }).filter((x) => x.n > 0).sort((a, b) => b.replied - a.replied).slice(0, 4);
   const sg = ((sig as any[]) || [])[0];
   const gbp = (n: number) => formatMoney(Number(n));
-  const firstName = (user.email || '').split('@')[0].split(/[._-]/)[0];
-  const hour = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/London' }));
-  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const nextViewings = (vws as any[]) || [];
-
-  const tile = (Icon: typeof Eye, l: string, v: React.ReactNode, sub?: string) => (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><Icon className="h-3.5 w-3.5 text-[#B8944E]" />{l}</p>
-      <p className="mt-2 font-serif text-3xl font-semibold text-slate-900">{v}</p>
-      {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
-    </div>
-  );
-  const card = 'rounded-2xl border border-slate-200 bg-white p-5';
-  const h2 = 'font-serif text-lg font-semibold text-slate-900';
+  const oldest = waiting[0];
+  const when = (iso: string) => {
+    const d = new Date(iso);
+    const day = d.toDateString() === new Date().toDateString() ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
+    return { day, time: d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) };
+  };
+  const nv = nextViewings[0];
+  const heading = 'ag-display text-xl font-semibold text-slate-900';
+  const figures: [React.ReactNode, string][] = [
+    [live.length, 'live listings'],
+    [sum('views_30d').toLocaleString(), 'views in 30 days'],
+    [sum('enquiries_30d'), 'enquiries in 30 days'],
+    [s?.median_hours != null ? `${s.median_hours} h` : '—', 'typical reply time'],
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8944E]">{agent?.name || 'Your agency'}</p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-slate-900">{greet}{firstName ? `, ${firstName.charAt(0).toUpperCase()}${firstName.slice(1)}` : ''}</h1>
-            <p className="text-sm text-slate-500">{waiting.length > 0 ? `${waiting.length} enquir${waiting.length === 1 ? 'y is' : 'ies are'} waiting for a reply.` : 'Everything is answered. Nicely done.'}</p>
-          </div>
-          <div className="flex flex-wrap gap-2 text-sm">
-            <Link href="/dashboard/listings/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-2 font-semibold text-white"><Plus className="h-4 w-4" /> Add listing</Link>
-            <Link href="/dashboard/team/new" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-700"><Users className="h-4 w-4" /> Add team member</Link>
-          </div>
-        </div>
-
+      <main className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10">
         {agent?.status && agent.status !== 'approved' && (
-          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Your agency is awaiting approval, so your listings are not public yet.</p>
+          <p className="mb-6 border-l-2 py-1 pl-3 text-sm text-slate-700" style={{ borderColor: 'var(--ag-alert)' }}>Your agency is awaiting approval, so your listings are not public yet.</p>
         )}
 
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {tile(Home, 'Live listings', live.length)}
-          {tile(Eye, 'Views, 30 days', sum('views_30d').toLocaleString())}
-          {tile(Users, 'Enquiries, 30 days', sum('enquiries_30d'))}
-          {tile(MessageSquare, 'Awaiting reply', waiting.length, s?.median_hours != null ? `Typical reply ${s.median_hours} h` : undefined)}
-          {tile(Calculator, 'New valuations', newVals || 0)}
-        </div>
+        <h1 className="ag-display max-w-3xl text-[34px] font-semibold leading-[1.1] text-slate-900 sm:text-5xl">
+          {waiting.length === 0
+            ? 'Every enquiry has had a reply.'
+            : <>{waiting.length} {waiting.length === 1 ? 'enquiry is' : 'enquiries are'} waiting for a reply. <span className={hoursAgo(oldest.created_at) >= 24 ? 'ag-alert' : ''}>The oldest has waited {hoursAgo(oldest.created_at)} {hoursAgo(oldest.created_at) === 1 ? 'hour' : 'hours'}.</span></>}
+        </h1>
+        <p className="mt-3 text-base text-slate-600">
+          {nv ? <>Next viewing: {when(nv.starts_at).day} at {when(nv.starts_at).time}, {nv.visitor_name}{labelById.get(nv.property_id) ? ` at ${labelById.get(nv.property_id)}` : ''}.</> : <>No viewings booked. <Link href="/dashboard/viewings" className="ag-action underline underline-offset-4">Book one</Link>.</>}
+          {(newVals || 0) > 0 && <> {newVals} new valuation {newVals === 1 ? 'request' : 'requests'} to answer.</>}
+        </p>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_340px]">
-          <div className="min-w-0 space-y-6">
+        <dl className="mt-8 grid grid-cols-2 border-y ag-rule lg:grid-cols-4">
+          {figures.map(([v, l], i) => (
+            <div key={l} className={`flex flex-col-reverse justify-end px-0 py-4 lg:px-6 ${i > 0 ? 'lg:border-l ag-rule' : 'lg:pl-0'} ${i % 2 === 1 ? 'border-l ag-rule pl-5 lg:pl-6' : ''}`}>
+              <dt className="text-sm text-slate-500">{l}</dt>
+              <dd className="ag-display text-4xl font-semibold text-slate-900">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-12">
+            <section>
+              <div className="flex items-baseline justify-between border-b pb-2 ag-rule">
+                <h2 className={heading}>Waiting for a reply</h2>
+                <Link href="/dashboard/enquiries" className="ag-action text-sm underline underline-offset-4">Open the inbox</Link>
+              </div>
+              {waiting.length === 0 ? <p className="py-4 text-sm text-slate-500">Nothing waiting.</p> : (
+                <ul className="divide-y divide-slate-100">
+                  {waiting.slice(0, 6).map((e) => (
+                    <li key={e.id} className="grid grid-cols-[1fr_auto] items-baseline gap-4 py-3">
+                      <div className="min-w-0"><p className="truncate font-medium text-slate-900">{e.name}</p><p className="truncate text-sm text-slate-500">{labelById.get(e.property_id) || 'a listing'}</p></div>
+                      <p className={`text-right text-sm font-semibold ${hoursAgo(e.created_at) >= 24 ? 'ag-alert' : 'text-slate-600'}`}>{hoursAgo(e.created_at)} h</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
             <PerfChart initial={dailyPts} />
 
-            <section className={card}>
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className={h2}>Enquiry pipeline</h2>
-                <Link href="/dashboard/enquiries" className="text-xs font-semibold text-teal-700 hover:underline">Open the inbox</Link>
+            <section>
+              <div className="flex items-baseline justify-between border-b pb-2 ag-rule">
+                <h2 className={heading}>Enquiry pipeline</h2>
+                <Link href="/dashboard/enquiries" className="ag-action text-sm underline underline-offset-4">Move enquiries on</Link>
               </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-                {board0.map((c) => (
-                  <div key={c.key} className="rounded-xl bg-slate-50 p-2.5">
-                    <p className="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span>{c.label}</span><span className="rounded-full bg-white px-1.5 text-slate-700">{enquiries.filter((e) => (e.status || 'new') === c.key).length}</span></p>
-                    <div className="space-y-2">
+              <div className="grid grid-cols-2 md:grid-cols-5">
+                {board0.map((c, i) => (
+                  <div key={c.key} className={`py-4 pr-3 ${i > 0 ? 'md:border-l md:pl-4 ag-rule' : ''}`}>
+                    <p className="text-sm text-slate-500">{c.label}</p>
+                    <p className="ag-display mb-3 text-3xl font-semibold text-slate-900">{enquiries.filter((e) => (e.status || 'new') === c.key).length}</p>
+                    <ul className="space-y-2 text-sm">
                       {c.items.map((e) => (
-                        <Link key={e.id} href="/dashboard/enquiries" className="block rounded-lg border border-slate-200 bg-white p-2 text-xs hover:border-[#B8944E]">
-                          <span className="block truncate font-semibold text-slate-800">{e.name}</span>
-                          <span className="block truncate text-slate-500">{labelById.get(e.property_id) || 'a listing'}</span>
-                          <span className="text-[10.5px] text-slate-400">{hoursAgo(e.created_at)} h ago</span>
-                        </Link>
+                        <li key={e.id} className="truncate"><Link href="/dashboard/enquiries" className="text-slate-800 hover:underline">{e.name}</Link></li>
                       ))}
-                      {c.items.length === 0 && <p className="px-1 py-2 text-[11px] text-slate-400">Empty</p>}
-                    </div>
+                    </ul>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className={card}>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className={h2}>Your listings</h2>
-                <Link href="/dashboard/listings" className="text-xs font-semibold text-teal-700 hover:underline">Manage all</Link>
+            <section>
+              <div className="flex items-baseline justify-between border-b pb-2 ag-rule">
+                <h2 className={heading}>Listings by interest</h2>
+                <Link href="/dashboard/listings" className="ag-action text-sm underline underline-offset-4">Manage all listings</Link>
               </div>
-              {top.length === 0 ? <p className="text-sm text-slate-500">Nothing live yet. <Link href="/dashboard/listings/new" className="font-semibold text-teal-700 hover:underline">Add your first listing</Link>.</p> : (
+              {top.length === 0 ? <p className="py-4 text-sm text-slate-500">Nothing live yet. <Link href="/dashboard/listings/new" className="ag-action underline underline-offset-4">Add your first listing</Link>.</p> : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[520px] text-left text-sm">
-                    <thead><tr className="text-[11px] uppercase tracking-wider text-slate-400"><th className="pb-2 font-semibold">Property</th><th className="pb-2 text-right font-semibold">Price</th><th className="pb-2 text-right font-semibold">Views</th><th className="pb-2 text-right font-semibold">Saves</th><th className="pb-2 text-right font-semibold">Enquiries</th><th className="pb-2 text-right font-semibold">Status</th></tr></thead>
+                  <table className="w-full min-w-[560px] text-left text-sm">
+                    <thead><tr className="border-b text-slate-500 ag-rule"><th className="py-2 font-normal">Property</th><th className="py-2 text-right font-normal">Price</th><th className="py-2 text-right font-normal">Views</th><th className="py-2 text-right font-normal">Saves</th><th className="py-2 text-right font-normal">Enquiries</th><th className="py-2 pl-4 font-normal">Status</th></tr></thead>
                     <tbody className="divide-y divide-slate-100">
                       {top.map((p) => {
                         const x = stats.get(p.id) || {};
                         return (
                           <tr key={p.id}>
-                            <td className="py-2.5"><Link href={`/dashboard/listings/${p.id}/edit`} className="font-medium text-slate-800 hover:underline">{label(p)}</Link></td>
-                            <td className="py-2.5 text-right text-slate-700">{p.price ? formatMoney(Number(p.price)) : '—'}</td>
-                            <td className="py-2.5 text-right text-slate-700">{Number(x.views_30d || 0)}</td>
-                            <td className="py-2.5 text-right text-slate-700">{Number(x.saves_30d || 0)}</td>
-                            <td className="py-2.5 text-right text-slate-700">{Number(x.enquiries_30d || 0)}</td>
-                            <td className="py-2.5 text-right"><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.status === 'under_offer' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{p.status === 'under_offer' ? 'Under offer' : 'Available'}</span></td>
+                            <td className="py-3 pr-3"><Link href={`/dashboard/listings/${p.id}/edit`} className="font-medium text-slate-900 hover:underline">{label(p)}</Link></td>
+                            <td className="py-3 text-right text-slate-700">{p.price ? formatMoney(Number(p.price)) : '—'}</td>
+                            <td className="py-3 text-right text-slate-700">{Number(x.views_30d || 0)}</td>
+                            <td className="py-3 text-right text-slate-700">{Number(x.saves_30d || 0)}</td>
+                            <td className="py-3 text-right text-slate-700">{Number(x.enquiries_30d || 0)}</td>
+                            <td className="py-3 pl-4 text-slate-700">{p.status === 'under_offer' ? 'Under offer' : 'Available'}</td>
                           </tr>
                         );
                       })}
@@ -165,15 +177,15 @@ export default async function DashboardOverview() {
               )}
             </section>
 
-            <section className={card}>
-              <h2 className={h2}>Questions buyers asked about your listings</h2>
-              <p className="mb-3 text-xs text-slate-500">Ones we couldn&apos;t answer from the listing are marked. Adding that detail to the listing saves you the enquiry.</p>
-              {(qs || []).length === 0 ? <p className="text-sm text-slate-500">None yet.</p> : (
-                <ul className="divide-y divide-slate-100 text-sm">
+            <section>
+              <div className="border-b pb-2 ag-rule"><h2 className={heading}>What buyers asked</h2></div>
+              <p className="mt-2 text-sm text-slate-500">Questions marked &ldquo;not in listing&rdquo; had no answer in the listing. Add the detail and you save yourself the enquiry.</p>
+              {(qs || []).length === 0 ? <p className="py-3 text-sm text-slate-500">No questions yet.</p> : (
+                <ul className="mt-1 divide-y divide-slate-100 text-sm">
                   {(qs as any[]).map((x) => (
-                    <li key={x.id} className="flex items-start justify-between gap-3 py-2">
-                      <span className="text-slate-700">&ldquo;{x.question}&rdquo; <span className="text-xs text-slate-400">on {labelById.get(x.property_id) || 'a listing'}</span></span>
-                      {!x.answered && <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">Not in listing</span>}
+                    <li key={x.id} className="flex items-baseline justify-between gap-4 py-2.5">
+                      <span className="text-slate-800">&ldquo;{x.question}&rdquo; <span className="text-slate-500">on {labelById.get(x.property_id) || 'a listing'}</span></span>
+                      {!x.answered && <span className="shrink-0 text-sm font-semibold ag-alert">Not in listing</span>}
                     </li>
                   ))}
                 </ul>
@@ -181,78 +193,78 @@ export default async function DashboardOverview() {
             </section>
           </div>
 
-          <aside className="space-y-6">
-            <section className={card}>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className={`${h2} flex items-center gap-2`}><CalendarCheck className="h-4 w-4 text-[#B8944E]" /> Upcoming viewings</h2>
-                <Link href="/dashboard/viewings" className="text-xs font-semibold text-teal-700 hover:underline">Calendar</Link>
+          <aside className="space-y-10 lg:border-l lg:pl-8 ag-rule">
+            <section>
+              <div className="flex items-baseline justify-between border-b pb-2 ag-rule">
+                <h2 className={heading}>Viewings</h2>
+                <Link href="/dashboard/viewings" className="ag-action text-sm underline underline-offset-4">Diary</Link>
               </div>
-              {nextViewings.length === 0 ? <p className="text-sm text-slate-500">None booked. <Link href="/dashboard/viewings" className="font-semibold text-teal-700 hover:underline">Book one</Link>.</p> : (
-                <ul className="space-y-3 text-sm">
-                  {nextViewings.map((v) => (
-                    <li key={v.id} className="flex gap-3">
-                      <span className="w-14 shrink-0 text-xs font-semibold text-[#B8944E]">{new Date(v.starts_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                      <span className="min-w-0"><span className="block truncate font-medium text-slate-800">{v.visitor_name}</span><span className="block truncate text-xs text-slate-500">{labelById.get(v.property_id) || 'Viewing'}</span></span>
+              {nextViewings.length === 0 ? <p className="py-3 text-sm text-slate-500">None booked.</p> : (
+                <ul className="divide-y divide-slate-100">
+                  {nextViewings.map((v) => { const w = when(v.starts_at); return (
+                    <li key={v.id} className="grid grid-cols-[64px_1fr] gap-3 py-3">
+                      <div><p className="ag-display text-xl font-semibold leading-none text-slate-900">{w.time}</p><p className="mt-1 text-xs text-slate-500">{w.day}</p></div>
+                      <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-900">{v.visitor_name}</p><p className="truncate text-sm text-slate-500">{labelById.get(v.property_id) || 'Viewing'}</p></div>
                     </li>
-                  ))}
+                  ); })}
                 </ul>
               )}
             </section>
 
-            <section className={card}>
-              <h2 className={`${h2} mb-3`}>Response score</h2>
-              <ResponseRing score={score} label={score == null ? 'Shows once you have 3 enquiries in 30 days.' : `${fast} of ${recent.length} enquiries answered within 24 hours in the last 30 days.`} />
-            </section>
-
-            <section className={card}>
-              <h2 className={`${h2} mb-1`}>Pricing signal</h2>
-              {!sg ? <p className="text-sm text-slate-500">Shows once you have live sale listings with a postcode.</p> : (
+            <section>
+              <div className="border-b pb-2 ag-rule"><h2 className={heading}>Reply speed</h2></div>
+              {score == null ? <p className="py-3 text-sm text-slate-500">Shows once you have 3 enquiries in 30 days.</p> : (
                 <>
-                  <p className="text-xs text-slate-500">Your average asking price in {sg.outcode}, against other agents on Homeverb.</p>
-                  <p className="mt-2 font-serif text-2xl font-semibold text-slate-900">{gbp(sg.mine_avg)}</p>
-                  <p className="text-xs text-slate-500">{sg.mine_n} of your listing{sg.mine_n === 1 ? '' : 's'}</p>
-                  {sg.market_n > 0 ? (
-                    <p className="mt-2 text-sm text-slate-700">Others average <b>{gbp(sg.market_avg)}</b> ({sg.market_n} listing{sg.market_n === 1 ? '' : 's'}), so you are <b>{Math.abs(Math.round((sg.mine_avg / sg.market_avg - 1) * 100))}% {sg.mine_avg >= sg.market_avg ? 'above' : 'below'}</b>.</p>
-                  ) : <p className="mt-2 text-sm text-slate-500">No other agents have listings here yet to compare with.</p>}
+                  <p className="ag-display mt-3 text-5xl font-semibold text-slate-900">{score}%</p>
+                  <p className="mt-1 text-sm text-slate-600">answered within a day. {fast} of {recent.length} enquiries in the last 30 days.</p>
                 </>
               )}
             </section>
 
-            <section className={card}>
-              <h2 className={`${h2} mb-3`}>Team</h2>
-              {lb.length === 0 ? <p className="text-sm text-slate-500">Enquiries handled per team member will show here once enquiries are assigned to a named agent.</p> : (
-                <ul className="space-y-2 text-sm">
-                  {lb.map((x, i) => (
-                    <li key={x.name} className="flex items-center justify-between gap-2"><span className="text-slate-700"><span className="mr-2 text-xs font-semibold text-[#B8944E]">{i + 1}</span>{x.name}</span><span className="text-xs text-slate-500">{x.replied}/{x.n} replied</span></li>
+            <section>
+              <div className="border-b pb-2 ag-rule"><h2 className={heading}>Your asking prices</h2></div>
+              {!sg ? <p className="py-3 text-sm text-slate-500">Shows once you have live sale listings with a postcode.</p> : (
+                <>
+                  <p className="mt-3 text-sm text-slate-600">Average in {sg.outcode}, against other agents on Homeverb.</p>
+                  <p className="ag-display mt-1 text-3xl font-semibold text-slate-900">{gbp(sg.mine_avg)}</p>
+                  {sg.market_n > 0 ? (
+                    <>
+                      <PriceLine mine={Number(sg.mine_avg)} market={Number(sg.market_avg)} />
+                      <p className="text-sm text-slate-600">Others average {gbp(sg.market_avg)}. You are {Math.abs(Math.round((sg.mine_avg / sg.market_avg - 1) * 100))}% {sg.mine_avg >= sg.market_avg ? 'above' : 'below'}, on {sg.mine_n} of your listings against {sg.market_n} of theirs.</p>
+                    </>
+                  ) : <p className="mt-1 text-sm text-slate-500">No other agents have listings here yet.</p>}
+                </>
+              )}
+            </section>
+
+            <section>
+              <div className="flex items-baseline justify-between border-b pb-2 ag-rule">
+                <h2 className={heading}>Team</h2>
+                <Link href="/dashboard/team" className="ag-action text-sm underline underline-offset-4">Manage</Link>
+              </div>
+              {lb.length === 0 ? <p className="py-3 text-sm text-slate-500">Enquiries are counted per person once they are assigned to a named agent.</p> : (
+                <ul className="divide-y divide-slate-100 text-sm">
+                  {lb.map((x) => (
+                    <li key={x.name} className="flex items-baseline justify-between gap-2 py-2.5"><span className="font-medium text-slate-900">{x.name}</span><span className="text-slate-500">{x.replied} of {x.n} replied</span></li>
                   ))}
                 </ul>
               )}
             </section>
 
-            <section className={card}>
-              <h2 className={`${h2} mb-3 flex items-center gap-2`}><AlertCircle className="h-4 w-4 text-amber-600" /> Needs attention</h2>
-              {waiting.length === 0 && incomplete.length === 0 && noNegotiator === 0 && <p className="text-sm text-slate-500">All caught up.</p>}
-              <ul className="space-y-2 text-sm">
-                {waiting.slice(0, 4).map((e) => (
-                  <li key={e.id} className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate text-slate-700">{e.name}: {labelById.get(e.property_id) || 'a listing'}</span>
-                    <span className={`shrink-0 text-xs font-semibold ${hoursAgo(e.created_at) >= 24 ? 'text-red-600' : 'text-slate-500'}`}>{hoursAgo(e.created_at)} h</span>
-                  </li>
-                ))}
-                {incomplete.map(({ p, miss }) => (
-                  <li key={p.id} className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate text-slate-700">{label(p)}: add {miss.slice(0, 2).join(', ')}{miss.length > 2 ? ` +${miss.length - 2}` : ''}</span>
-                    <Link href={`/dashboard/listings/${p.id}/edit`} className="shrink-0 text-xs font-semibold text-teal-700 hover:underline">Fix</Link>
-                  </li>
-                ))}
-                {noNegotiator > 0 && (
-                  <li className="flex items-center justify-between gap-2">
-                    <span className="text-slate-700">{noNegotiator} live listing{noNegotiator === 1 ? ' has' : 's have'} no named agent</span>
-                    <Link href="/dashboard/listings" className="shrink-0 text-xs font-semibold text-teal-700 hover:underline">Assign</Link>
-                  </li>
-                )}
-              </ul>
-            </section>
+            {(incomplete.length > 0 || noNegotiator > 0) && (
+              <section>
+                <div className="border-b pb-2 ag-rule"><h2 className={heading}>To tidy up</h2></div>
+                <ul className="divide-y divide-slate-100 text-sm">
+                  {incomplete.map(({ p, miss }) => (
+                    <li key={p.id} className="py-2.5">
+                      <p className="truncate font-medium text-slate-900">{label(p)}</p>
+                      <p className="text-slate-500">Add {miss.slice(0, 2).join(' and ')}{miss.length > 2 ? ` and ${miss.length - 2} more` : ''}. <Link href={`/dashboard/listings/${p.id}/edit`} className="ag-action underline underline-offset-4">Edit listing</Link></p>
+                    </li>
+                  ))}
+                  {noNegotiator > 0 && <li className="py-2.5 text-slate-700">{noNegotiator} live {noNegotiator === 1 ? 'listing has' : 'listings have'} no named agent. <Link href="/dashboard/listings" className="ag-action underline underline-offset-4">Assign</Link></li>}
+                </ul>
+              </section>
+            )}
           </aside>
         </div>
       </main>

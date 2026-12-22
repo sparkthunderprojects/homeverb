@@ -3,7 +3,6 @@ import { SignOutButton } from '@/components/auth/sign-out-button';
 import { ThemeToggle } from '@/components/agents/agent-theme';
 import { DashboardSidebar } from '@/components/dashboard/sidebar';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { Plus } from 'lucide-react';
 
 /** Sidebar + slim top bar for every signed-in agent page. */
 export async function AgentNav({ userEmail }: { userEmail: string }) {
@@ -30,15 +29,12 @@ export async function AgentNav({ userEmail }: { userEmail: string }) {
   return (
     <>
       <DashboardSidebar agencyName={name} branch={branch} badges={badges} />
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <p className="hidden text-xs text-slate-500 sm:block">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <div className="ml-auto flex items-center gap-3">
-            <Link href="/dashboard/listings/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-1.5 text-sm font-semibold text-white"><Plus className="h-4 w-4" /> New listing</Link>
-            <ThemeToggle />
-            <span className="hidden text-sm text-slate-500 md:block">{userEmail}</span>
-            <SignOutButton redirect="/dashboard/login" />
-          </div>
+      <header className="sticky top-0 z-30 border-b bg-white/90 backdrop-blur ag-rule">
+        <div className="flex h-12 items-center justify-end gap-4 px-4 text-sm sm:px-6 lg:px-10">
+          <Link href="/dashboard/listings/new" className="ag-btn px-3 py-1.5">New listing</Link>
+          <ThemeToggle />
+          <span className="hidden text-slate-500 md:block">{userEmail}</span>
+          <SignOutButton redirect="/dashboard/login" />
         </div>
       </header>
     </>

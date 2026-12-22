@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 type Pt = { day: string; views: number; enquiries: number };
+const nice = (n: number) => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(n, 1)))); const m = n / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
 
+/** Daily views as bars; each enquiry is a mark on the day it arrived. */
 export function PerfChart({ initial }: { initial: Pt[] }) {
   const [range, setRange] = useState(30);
   const [data, setData] = useState<Pt[]>(initial);
@@ -16,49 +18,53 @@ export function PerfChart({ initial }: { initial: Pt[] }) {
     setBusy(true);
     const { data: rows } = await createSupabaseBrowserClient().rpc('agent_daily_stats', { p_days: n });
     setBusy(false);
-    if (rows) setData((rows as any[]).map((r) => ({ day: r.day, views: Number(r.views), enquiries: Number(r.enquiries) })));
+    if (rows) setData((rows as any[]).map((r) => ({ day: String(r.day), views: Number(r.views), enquiries: Number(r.enquiries) })));
   };
 
-  const W = 640, H = 200, P = 8;
-  const maxV = Math.max(1, ...data.map((d) => d.views));
-  const maxE = Math.max(1, ...data.map((d) => d.enquiries));
-  const x = (i: number) => P + (data.length <= 1 ? 0 : (i / (data.length - 1)) * (W - 2 * P));
-  const yV = (v: number) => H - P - (v / maxV) * (H - 2 * P);
-  const yE = (v: number) => H - P - (v / maxE) * (H - 2 * P);
-  const vPts = data.map((d, i) => `${x(i).toFixed(1)},${yV(d.views).toFixed(1)}`);
-  const ePts = data.map((d, i) => `${x(i).toFixed(1)},${yE(d.enquiries).toFixed(1)}`);
-  const area = vPts.length ? `M${x(0)},${H - P} L${vPts.join(' L')} L${x(data.length - 1)},${H - P} Z` : '';
+  const W = 720, H = 190, L = 34, B = 20, T = 8;
+  const top = nice(Math.max(1, ...data.map((d) => d.views)));
+  const bw = (W - L) / Math.max(data.length, 1);
+  const y = (v: number) => T + (1 - v / top) * (H - T - B);
   const tv = data.reduce((n, d) => n + d.views, 0);
   const te = data.reduce((n, d) => n + d.enquiries, 0);
+  const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-serif text-lg font-semibold text-slate-900">Performance</h2>
-          <p className="text-xs text-slate-500"><span className="font-semibold text-[#124E50]">{tv.toLocaleString()}</span> views · <span className="font-semibold text-[#B8944E]">{te.toLocaleString()}</span> enquiries in the last {range} days</p>
-        </div>
-        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-xs font-semibold" role="group" aria-label="Date range">
+    <section aria-label="Views and enquiries">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2 ag-rule">
+        <h2 className="ag-display text-xl font-semibold text-slate-900">Views and enquiries</h2>
+        <div className="flex gap-4 text-sm" role="group" aria-label="Period">
           {[7, 30, 90].map((n) => (
-            <button key={n} type="button" onClick={() => pick(n)} aria-pressed={range === n} className={`rounded-md px-2.5 py-1 ${range === n ? 'bg-[#124E50] text-white' : 'text-slate-500'}`}>{n}d</button>
+            <button key={n} type="button" onClick={() => pick(n)} aria-pressed={range === n}
+              className={`pb-0.5 ${range === n ? 'border-b-2 font-semibold text-slate-900' : 'text-slate-500'}`} style={{ borderColor: range === n ? 'var(--ag-action)' : 'transparent' }}>{n} days</button>
           ))}
         </div>
       </div>
-      <div className={`mt-4 ${busy ? 'opacity-50' : ''}`}>
-        {tv + te === 0 ? (
-          <p className="flex h-[200px] items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-500">No views or enquiries in this period yet.</p>
-        ) : (
-          <svg viewBox={`0 0 ${W} ${H}`} className="h-52 w-full" role="img" aria-label={`Views and enquiries per day, last ${range} days`} preserveAspectRatio="none">
-            <path d={area} fill="#124E50" fillOpacity="0.12" />
-            <polyline points={vPts.join(' ')} fill="none" stroke="#124E50" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-            <polyline points={ePts.join(' ')} fill="none" stroke="#B8944E" strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+      <p className="mt-3 text-sm text-slate-600"><b className="text-slate-900">{tv.toLocaleString()}</b> views and <b className="text-slate-900">{te.toLocaleString()}</b> enquiries in the last {range} days.</p>
+      <div className={busy ? 'opacity-50' : ''}>
+        {tv + te === 0 ? <p className="py-10 text-sm text-slate-500">Nothing yet in this period. Views appear as soon as buyers open your listings.</p> : (
+          <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-48 w-full" role="img" aria-label={`Daily views, last ${range} days, with enquiries marked`}>
+            {[0, 0.5, 1].map((f) => (
+              <g key={f}>
+                <line x1={L} x2={W} y1={y(top * f)} y2={y(top * f)} stroke="var(--ag-rule)" strokeWidth="1" />
+                <text x={L - 6} y={y(top * f) + 4} textAnchor="end" fontSize="11" fill="var(--ag-faint)">{Math.round(top * f)}</text>
+              </g>
+            ))}
+            {data.map((d, i) => {
+              const x = L + i * bw;
+              const w = Math.max(1.5, bw - (range === 90 ? 0.8 : 2));
+              return (
+                <g key={d.day}>
+                  <rect x={x} y={y(d.views)} width={w} height={Math.max(0, H - B - y(d.views))} fill="var(--ag-ink)" opacity="0.78"><title>{`${fmt(d.day)}: ${d.views} views, ${d.enquiries} enquiries`}</title></rect>
+                  {d.enquiries > 0 && <rect x={x} y={H - B + 4} width={w} height={6} fill="var(--ag-alert)" />}
+                </g>
+              );
+            })}
+            <text x={L} y={H - 1} fontSize="11" fill="var(--ag-faint)">{data[0] ? fmt(data[0].day) : ''}</text>
+            <text x={W} y={H - 1} fontSize="11" textAnchor="end" fill="var(--ag-faint)">Today</text>
           </svg>
         )}
-        <div className="mt-1 flex justify-between text-[11px] text-slate-400">
-          <span>{data[0] ? new Date(data[0].day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</span>
-          <span className="flex gap-3"><span className="text-[#124E50]">— Views</span><span className="text-[#B8944E]">- - Enquiries</span></span>
-          <span>Today</span>
-        </div>
+        <p className="mt-1 text-xs text-slate-500">Dark bars are views. Red marks under a day are enquiries.</p>
       </div>
     </section>
   );
