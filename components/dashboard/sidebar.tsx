@@ -16,6 +16,7 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     { href: '/dashboard/marketing', label: 'Marketing' },
   ] },
   { title: 'Agency', items: [
+    { href: '/dashboard/profile', label: 'Agency profile' },
     { href: '/dashboard/team', label: 'Team' },
     { href: '/dashboard/feeds', label: 'Property feed' },
   ] },

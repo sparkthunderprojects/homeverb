@@ -2,31 +2,46 @@ export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BadgeCheck, MapPin, Phone, Globe, Facebook, Linkedin, Navigation } from 'lucide-react';
+import { BadgeCheck, Check, Globe, Mail, MapPin, Navigation, Phone } from 'lucide-react';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
-import { ValuationRequestForm } from '@/components/agents/valuation-request-form';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
+import { ValuationRequestForm } from '@/components/agents/valuation-request-form';
+import { OpenNow } from '@/components/agents/open-now';
 import { AGENCY_COLS, agencyAddress, hostOf, type Agency } from '@/lib/agency-utils';
+import { DAYS, cleanHours, hasHours } from '@/lib/agency-profile';
 
 async function load(slug: string) {
   const supabase = createPublicClient();
   const { data } = await supabase.from('agency_directory_public').select(AGENCY_COLS).eq('slug', slug).maybeSingle();
-  return { supabase, a: data as unknown as Agency | null };
+  const a = data as unknown as Agency | null;
+  let rich: any = null;
+  let stats: any = null;
+  if (a?.agent_id) {
+    const [{ data: r }, { data: st }] = await Promise.all([
+      supabase.from('agents').select('name, status, phone, email, website, logo_url, cover_url, tagline, about, services, areas, memberships, founded_year, opening_hours, facebook_url, instagram_url, linkedin_url').eq('id', a.agent_id).maybeSingle(),
+      supabase.from('agency_public_stats').select('for_sale, to_rent, median_hours, team_size').eq('agent_id', a.agent_id).maybeSingle(),
+    ]);
+    rich = r; stats = st;
+  }
+  return { supabase, a, rich, stats };
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const { a } = await load(params.slug);
+  const { a, rich } = await load(params.slug);
   if (!a) return { title: 'Estate agent not found' };
+  const desc = (rich?.tagline ? `${rich.tagline}. ` : '') + (rich?.about ? String(rich.about).replace(/\s+/g, ' ').slice(0, 150) : `${a.name}${a.city ? ` in ${a.city}` : ''}: address, phone and current property listings.`);
   return {
     title: `${a.name}, estate agents in ${a.city ?? 'the UK'} | Homeverb`,
-    description: `${a.name}${a.city ? ` in ${a.city}` : ''}: address, phone and current property listings.`,
+    description: desc.slice(0, 300),
+    alternates: { canonical: `/estate-agents/${a.slug}` },
+    openGraph: { title: a.name, description: desc.slice(0, 200), images: rich?.cover_url ? [rich.cover_url] : rich?.logo_url ? [rich.logo_url] : undefined },
   };
 }
 
 export default async function AgencyPage({ params }: { params: { slug: string } }) {
-  const { supabase, a } = await load(params.slug);
+  const { supabase, a, rich, stats } = await load(params.slug);
   if (!a) notFound();
 
   let listings: PropertyCardData[] = [];
@@ -41,78 +56,205 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
       .limit(30);
     listings = (data || []).map((p: any) => ({ ...p, images: p.property_images || [], agency_name: p.agents?.name, agency_phone: p.agents?.phone, agency_email: p.agents?.email }));
   }
-
   let team: any[] = [];
   if (a.agent_id) {
     const { data: tp } = await supabase.from('agent_profiles').select('slug, full_name, job_title, photo_url').eq('agency_id', a.agent_id).eq('is_public', true).order('full_name').limit(24);
     team = tp || [];
   }
+
+  const phone = rich?.phone || a.phone;
+  const website = rich?.website || a.website;
+  const facebook = rich?.facebook_url || a.facebook_url;
+  const linkedin = rich?.linkedin_url || a.linkedin_url;
+  const instagram = rich?.instagram_url as string | null;
+  const hours = cleanHours(rich?.opening_hours);
   const addr = agencyAddress(a);
-  const mapsHref = `https://www.openstreetmap.org/?mlat=${a.latitude}&mlon=${a.longitude}#map=16/${a.latitude}/${a.longitude}`;
+  const mapsHref = a.latitude ? `https://www.openstreetmap.org/?mlat=${a.latitude}&mlon=${a.longitude}#map=16/${a.latitude}/${a.longitude}` : '';
+  const sale = listings.filter((p: any) => p.listing_type === 'sale');
+  const rent = listings.filter((p: any) => p.listing_type === 'rent');
+  const services: string[] = rich?.services || [];
+  const areas: string[] = rich?.areas || [];
+  const memberships: string[] = rich?.memberships || [];
+  const aboutParas = String(rich?.about || '').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
     name: a.name,
-    url: a.website || undefined,
-    telephone: a.phone || undefined,
+    url: website || undefined,
+    description: rich?.tagline || undefined,
+    image: rich?.cover_url || undefined,
+    logo: rich?.logo_url || undefined,
+    telephone: phone || undefined,
+    email: rich?.email || undefined,
+    foundingDate: rich?.founded_year ? String(rich.founded_year) : undefined,
+    areaServed: areas.length ? areas : undefined,
+    sameAs: [facebook, linkedin, instagram].filter(Boolean),
     address: { '@type': 'PostalAddress', streetAddress: a.street, addressLocality: a.city, postalCode: a.postcode, addressCountry: 'GB' },
     geo: a.latitude ? { '@type': 'GeoCoordinates', latitude: a.latitude, longitude: a.longitude } : undefined,
+    openingHoursSpecification: DAYS.filter((d) => hours[d.key]).map((d) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: d.label, opens: hours[d.key]!.open, closes: hours[d.key]!.close })),
   };
 
+  const facts: [string, string][] = [];
+  if (a.claimed && stats) {
+    if (stats.for_sale > 0) facts.push([String(stats.for_sale), 'homes for sale']);
+    if (stats.to_rent > 0) facts.push([String(stats.to_rent), 'homes to rent']);
+    if (stats.median_hours != null) facts.push([`${Number(stats.median_hours)} h`, 'typical reply to an enquiry']);
+    if (stats.team_size > 0) facts.push([String(stats.team_size), stats.team_size === 1 ? 'person on the team' : 'people on the team']);
+  }
+  if (rich?.founded_year) facts.push([String(rich.founded_year), 'year founded']);
+
+  const btn = 'inline-flex items-center gap-2 border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-slate-900';
+  const h2 = 'text-2xl font-bold tracking-tight text-slate-900';
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-white">
       <PublicNav />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <Link href="/estate-agents" className="text-sm text-slate-500 hover:text-slate-900">← All estate agents</Link>
-        <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">{a.name}</h1>
-              <p className="mt-1 flex items-start gap-1.5 text-slate-600"><MapPin className="mt-1 h-4 w-4 shrink-0 text-slate-400" />{addr}</p>
-            </div>
-            {a.claimed ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700"><BadgeCheck className="h-4 w-4" /> On Homeverb</span>
-            ) : (
-              <Link href={`/dashboard/claim?agency=${a.id}`} className="rounded-lg bg-[#124E50] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Is this your agency? Claim it</Link>
-            )}
+
+      <div className="relative h-44 w-full overflow-hidden bg-[#124E50] sm:h-64">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {rich?.cover_url && <img src={rich.cover_url} alt="" className="h-full w-full object-cover" />}
+        {rich?.cover_url && <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />}
+      </div>
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="-mt-12 flex flex-wrap items-end gap-5 sm:-mt-14">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center border border-slate-200 bg-white sm:h-28 sm:w-28">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {rich?.logo_url ? <img src={rich.logo_url} alt={`${a.name} logo`} className="max-h-full max-w-full object-contain p-2" /> : <span className="text-3xl font-bold text-[#124E50]">{a.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>}
           </div>
-          <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            {a.phone && <a href={`tel:${a.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:border-teal-400"><Phone className="h-4 w-4" />{a.phone}</a>}
-            {a.website && <a href={a.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:border-teal-400"><Globe className="h-4 w-4" />{hostOf(a.website)}</a>}
-            {a.facebook_url && <a href={a.facebook_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:border-teal-400"><Facebook className="h-4 w-4" />Facebook</a>}
-            {a.linkedin_url && <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:border-teal-400"><Linkedin className="h-4 w-4" />LinkedIn</a>}
-            {a.latitude && <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:border-teal-400"><Navigation className="h-4 w-4" />View on map</a>}
+          <div className="min-w-0 flex-1 pb-1 pt-14 sm:pt-0">
+            <Link href="/estate-agents" className="text-sm text-slate-500 hover:text-slate-900">All estate agents</Link>
           </div>
         </div>
 
-        {team.length > 0 && (
-          <section>
-            <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">Meet the team</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {team.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/agents/${t.slug}`} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 hover:border-teal-400">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {t.photo_url ? <img src={t.photo_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-400">{t.full_name.slice(0, 1)}</div>}
-                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-slate-900">{t.full_name}</span><span className="block truncate text-xs text-slate-500">{t.job_title || 'Estate agent'}</span></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 max-w-3xl">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{a.name}</h1>
+            {rich?.tagline && <p className="mt-2 text-lg text-slate-700">{rich.tagline}</p>}
+            <p className="mt-2 flex items-start gap-1.5 text-slate-600"><MapPin className="mt-1 h-4 w-4 shrink-0 text-slate-400" />{addr}</p>
+          </div>
+          {a.claimed ? (
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><BadgeCheck className="h-5 w-5" /> Managed by the agency on Homeverb</span>
+          ) : (
+            <Link href={`/dashboard/claim?agency=${a.id}`} className="bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">Is this your agency? Claim it</Link>
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {phone && <a href={`tel:${phone}`} className="inline-flex items-center gap-2 bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"><Phone className="h-4 w-4" />{phone}</a>}
+          {a.agent_id && <a href="#valuation" className={btn}>Request a free valuation</a>}
+          {rich?.email && <a href={`mailto:${rich.email}`} className={btn}><Mail className="h-4 w-4" />Email</a>}
+          {website && <a href={website} target="_blank" rel="noopener noreferrer nofollow" className={btn}><Globe className="h-4 w-4" />{hostOf(website)}</a>}
+          {mapsHref && <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={btn}><Navigation className="h-4 w-4" />Directions</a>}
+        </div>
+
+        {facts.length > 0 && (
+          <dl className="mt-8 grid grid-cols-2 border-y border-slate-200 sm:grid-cols-3 lg:grid-cols-5">
+            {facts.map(([v, l], i) => (
+              <div key={l} className={`flex flex-col-reverse justify-end py-4 pr-4 ${i > 0 ? 'sm:border-l sm:border-slate-200 sm:pl-5' : ''}`}>
+                <dt className="text-sm text-slate-500">{l}</dt>
+                <dd className="text-3xl font-bold text-slate-900">{v}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
-        <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">Properties from {a.name}</h2>
-        {listings.length ? (
-          <div className="flex flex-col gap-4">{listings.map((p) => <PropertyCard key={p.id} property={p} />)}</div>
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            {a.claimed ? 'No properties listed right now.' : 'This agency hasn’t listed properties on Homeverb yet.'}
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-12">
+            {aboutParas.length > 0 && (
+              <section aria-labelledby="about-h">
+                <h2 id="about-h" className={h2}>About {a.name}</h2>
+                <div className="mt-3 max-w-[68ch] space-y-4 text-[17px] leading-relaxed text-slate-700">{aboutParas.map((t, i) => <p key={i}>{t}</p>)}</div>
+              </section>
+            )}
+
+            {(services.length > 0 || areas.length > 0) && (
+              <section className="grid gap-8 sm:grid-cols-2">
+                {services.length > 0 && (
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">What we do</h2>
+                    <ul className="mt-2 divide-y divide-slate-100 border-t border-slate-200 text-slate-700">{services.map((x) => <li key={x} className="py-2">{x}</li>)}</ul>
+                  </div>
+                )}
+                {areas.length > 0 && (
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">Areas we cover</h2>
+                    <p className="mt-2 border-t border-slate-200 pt-2 leading-relaxed text-slate-700">{areas.join(', ')}</p>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {team.length > 0 && (
+              <section aria-labelledby="team-h">
+                <h2 id="team-h" className={h2}>Meet the team</h2>
+                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+                  {team.map((t) => (
+                    <li key={t.slug}>
+                      <Link href={`/agents/${t.slug}`} className="group block">
+                        <div className="aspect-[4/5] overflow-hidden bg-slate-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {t.photo_url ? <img src={t.photo_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-3xl font-bold text-slate-300">{t.full_name?.[0]}</div>}
+                        </div>
+                        <p className="mt-2 font-semibold text-slate-900 group-hover:underline">{t.full_name}</p>
+                        <p className="text-sm text-slate-500">{t.job_title || 'Estate agent'}</p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section aria-labelledby="props-h">
+              <h2 id="props-h" className={h2}>Properties from {a.name}</h2>
+              {listings.length === 0 ? (
+                <p className="mt-3 border-t border-slate-200 pt-4 text-sm text-slate-500">{a.claimed ? 'No properties listed right now.' : 'This agency has not listed properties on Homeverb yet.'}</p>
+              ) : (
+                <div className="mt-4 space-y-8">
+                  {sale.length > 0 && <div><h3 className="mb-3 text-lg font-semibold text-slate-900">For sale ({sale.length})</h3><div className="flex flex-col gap-4">{sale.map((p) => <PropertyCard key={p.id} property={p} />)}</div></div>}
+                  {rent.length > 0 && <div><h3 className="mb-3 text-lg font-semibold text-slate-900">To rent ({rent.length})</h3><div className="flex flex-col gap-4">{rent.map((p) => <PropertyCard key={p.id} property={p} />)}</div></div>}
+                </div>
+              )}
+            </section>
+
+            {a.agent_id && <div id="valuation" className="scroll-mt-24"><ValuationRequestForm agencyId={a.agent_id} agencyName={a.name} /></div>}
           </div>
-        )}
-        <p className="mt-6 text-xs text-slate-400">Business details from Overture Maps (CDLA-Permissive-2.0), prepared by OneGTM. They may be out of date; agents can claim a listing to correct it.</p>
-        {a.agent_id && <div className="mx-auto mt-10 max-w-3xl px-4 sm:px-6"><ValuationRequestForm agencyId={a.agent_id} agencyName={a.name} /></div>}
+
+          <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+            <section className="border-t-2 border-slate-900 pt-3">
+              <h2 className="text-lg font-bold text-slate-900">Visit or call</h2>
+              <p className="mt-2 text-slate-700">{addr}</p>
+              {hasHours(hours) && <div className="mt-2"><OpenNow hours={hours} /></div>}
+              {hasHours(hours) && (
+                <table className="mt-3 w-full text-sm">
+                  <tbody className="divide-y divide-slate-100">
+                    {DAYS.map(({ key, label }) => (
+                      <tr key={key}><th scope="row" className="py-1.5 text-left font-normal text-slate-500">{label}</th><td className="py-1.5 text-right text-slate-800">{hours[key] ? `${hours[key]!.open} to ${hours[key]!.close}` : 'Closed'}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {(facebook || instagram || linkedin) && (
+                <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-teal-800 underline underline-offset-4">Facebook</a>}
+                  {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-teal-800 underline underline-offset-4">Instagram</a>}
+                  {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-teal-800 underline underline-offset-4">LinkedIn</a>}
+                </p>
+              )}
+            </section>
+            {memberships.length > 0 && (
+              <section className="border-t-2 border-slate-900 pt-3">
+                <h2 className="text-lg font-bold text-slate-900">Memberships and protection</h2>
+                <ul className="mt-2 space-y-1.5 text-sm text-slate-700">{memberships.map((m) => <li key={m} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />{m}</li>)}</ul>
+                <p className="mt-2 text-xs text-slate-400">Stated by the agency. Ask to see proof.</p>
+              </section>
+            )}
+          </aside>
+        </div>
+
+        <p className="mt-12 text-xs text-slate-400">Address and directory details from Overture Maps (CDLA-Permissive-2.0), prepared by OneGTM. They may be out of date; agents can claim a listing to correct it.</p>
       </main>
       <PublicFooter />
     </div>

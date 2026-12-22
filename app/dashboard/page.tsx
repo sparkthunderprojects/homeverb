@@ -18,7 +18,7 @@ export default async function DashboardOverview() {
   if (!au) redirect('/dashboard/claim');
 
   const [{ data: agent }, { data: props }, { data: statRows }, { data: enq }, { data: profiles }, { data: st }, { data: qs }, { data: daily }, { data: vws }, { data: sig }, { count: newVals }] = await Promise.all([
-    supabase.from('agents').select('id, name, slug, status').eq('id', au.agent_id).maybeSingle(),
+    supabase.from('agents').select('id, name, slug, status, tagline, about, cover_url, logo_url').eq('id', au.agent_id).maybeSingle(),
     supabase.from('properties').select('id, status, listing_type, price, address_line_1, town, postcode, floor_area_sqm, epc_rating, tenure, council_tax_band, description, lease_years, ground_rent_pa, service_charge_pa, negotiator_id, created_at, property_images(id)').eq('agency_id', au.agent_id).neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(300),
     supabase.rpc('agent_listing_stats'),
     supabase.from('enquiries').select('id, name, kind, status, created_at, responded_at, property_id, profile_id').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(300),
@@ -65,6 +65,7 @@ export default async function DashboardOverview() {
   const sg = ((sig as any[]) || [])[0];
   const gbp = (n: number) => formatMoney(Number(n));
   const nextViewings = (vws as any[]) || [];
+  const profileGaps = [!agent?.logo_url && 'a logo', !agent?.cover_url && 'a cover photo', !(agent?.about && String(agent.about).length >= 80) && 'an about text', !agent?.tagline && 'a tagline'].filter(Boolean) as string[];
   const oldest = waiting[0];
   const when = (iso: string) => {
     const d = new Date(iso);
@@ -251,10 +252,11 @@ export default async function DashboardOverview() {
               )}
             </section>
 
-            {(incomplete.length > 0 || noNegotiator > 0) && (
+            {(incomplete.length > 0 || noNegotiator > 0 || profileGaps.length > 0) && (
               <section>
                 <div className="border-b pb-2 ag-rule"><h2 className={heading}>To tidy up</h2></div>
                 <ul className="divide-y divide-slate-100 text-sm">
+                  {profileGaps.length > 0 && <li className="py-2.5"><p className="font-medium text-slate-900">Your public agency page</p><p className="text-slate-500">Add {profileGaps.slice(0, 3).join(', ')}. <Link href="/dashboard/profile" className="ag-action underline underline-offset-4">Complete profile</Link></p></li>}
                   {incomplete.map(({ p, miss }) => (
                     <li key={p.id} className="py-2.5">
                       <p className="truncate font-medium text-slate-900">{label(p)}</p>
