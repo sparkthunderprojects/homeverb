@@ -90,7 +90,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
   useEffect(() => setLoc(urlLocation), [urlLocation]);
 
   // ---- location suggestions (postcodes.io, called from the browser, no database calls) ----
-  type Suggestion = { label: string; sub: string; value: string };
+  type Suggestion = { label: string; sub: string; value: string; lat?: number; lng?: number };
   const [sugs, setSugs] = useState<Suggestion[]>([]);
   const [sugOpen, setSugOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -123,7 +123,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
             if (seen.has(key)) continue;
             seen.add(key);
             const place = String(x.county_unitary || x.region || '').split(' - ')[0].replace(/^None$/, '') || x.region || '';
-            out.push({ label: x.name_1, sub: [x.local_type, place].filter(Boolean).join(' · '), value: x.name_1 });
+            out.push({ label: x.name_1, sub: [x.local_type, place].filter(Boolean).join(' · '), value: x.name_1, lat: x.latitude, lng: x.longitude });
             if (out.length >= 6) break;
           }
           setSugs(out);
@@ -148,11 +148,12 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
     return () => document.removeEventListener('mousedown', onDown);
   }, [sugOpen]);
 
-  const pick = (v: string) => {
-    setLoc(v);
+  const pick = (x: Suggestion) => {
+    setLoc(x.value);
     setSugOpen(false);
     setSugs([]);
-    go({ location: v });
+    // lat/lng keep "Newport, Shropshire" apart from "Newport, Wales" when searching by radius
+    go({ location: x.value, lat: x.lat ? x.lat.toFixed(4) : '', lng: x.lng ? x.lng.toFixed(4) : '' });
   };
 
   const [typeOpen, setTypeOpen] = useState(false);
@@ -187,9 +188,9 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
           className="relative flex min-w-0 flex-1 basis-56 items-center md:max-w-[22rem] md:flex-none"
           onSubmit={(e) => {
             e.preventDefault();
-            if (sugOpen && active >= 0 && sugs[active]) return pick(sugs[active].value);
+            if (sugOpen && active >= 0 && sugs[active]) return pick(sugs[active]);
             setSugOpen(false);
-            go({ location: loc.trim() });
+            go({ location: loc.trim(), lat: '', lng: '' });
           }}
         >
           <div className="relative flex h-10 w-full items-center rounded-md bg-white">
@@ -227,7 +228,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
                 aria-label="Clear location"
                 onClick={() => {
                   setLoc('');
-                  go({ location: '', radius: '' });
+                  go({ location: '', radius: '', lat: '', lng: '' });
                 }}
                 className="absolute right-2 rounded p-1 text-slate-500 hover:text-slate-900"
               >
@@ -242,7 +243,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
                   <button
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => pick(x.value)}
+                    onClick={() => pick(x)}
                     onMouseEnter={() => setActive(i)}
                     className={`flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm ${i === active ? 'bg-teal-50' : ''}`}
                   >

@@ -48,7 +48,11 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const radius = Number(one(searchParams.radius)) || 0;
   const keywords = one(searchParams.keywords).split(',').map((k) => k.replace(/[,()%*\\]/g, ' ').trim()).filter(Boolean).slice(0, 3);
   const tenure = one(searchParams.tenure);
-  const center = radius && location ? await geocodeUK(location) : null;
+  // A position picked from the search suggestions beats guessing from the place name
+  const pLat = Number(one(searchParams.lat));
+  const pLng = Number(one(searchParams.lng));
+  const pickedCentre = one(searchParams.lat) && one(searchParams.lng) && pLat > 49 && pLat < 61 && pLng > -9 && pLng < 2.5 ? { lat: pLat, lng: pLng } : null;
+  const center = radius && location ? pickedCentre || (await geocodeUK(location)) : null;
 
   const applyBase = (qq: any) => {
     if (listingType === 'sale' || listingType === 'rent') qq = qq.eq('listing_type', listingType);

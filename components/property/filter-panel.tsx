@@ -146,6 +146,13 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
     if (filters.complete) params.set('complete', '1');
     if (filters.no_ground_rent) params.set('no_ground_rent', '1');
     if (filters.min_lease) params.set('min_lease', filters.min_lease);
+    // keep the exact position picked from a suggestion, as long as the location text is unchanged
+    const lat = searchParams.get('lat');
+    const lng = searchParams.get('lng');
+    if (lat && lng && filters.location && filters.location === (searchParams.get('location') || '')) {
+      params.set('lat', lat);
+      params.set('lng', lng);
+    }
     const sort = searchParams.get('sort');
     if (sort) params.set('sort', sort);
     const qs = params.toString();
