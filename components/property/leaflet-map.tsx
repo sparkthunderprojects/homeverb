@@ -25,6 +25,28 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; className?: s
   },
 };
 
+type Detail = 'crime' | 'noise' | 'air' | 'cycling';
+const DETAILS: { id: Detail; label: string; blurb: string; colour: string }[] = [
+  { id: 'crime', label: 'Crime', blurb: 'Reported crimes by street (zoom in)', colour: '#dc2626' },
+  { id: 'noise', label: 'Road noise', blurb: 'Modelled road noise, England', colour: '#ea580c' },
+  { id: 'air', label: 'Air quality', blurb: 'Nitrogen dioxide, yearly average', colour: '#4f46e5' },
+  { id: 'cycling', label: 'Cycling', blurb: 'Cycle routes and lanes', colour: '#0d9488' },
+];
+const NOISE_WMS = 'https://environment.data.gov.uk/spatialdata/road-noise-all-metrics-england-round-4/wms';
+const AIR_WMS = 'https://ukair.maps.rcdo.co.uk/ukairserver/services/aq_amb_2024/NO2_viridis/MapServer/WMSServer';
+const CYCLE_TILES = 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png';
+const CRIME_MIN_ZOOM = 14;
+let crimeMonthCache: string | null = null;
+async function latestCrimeMonth(): Promise<string> {
+  if (crimeMonthCache) return crimeMonthCache;
+  const r = await fetch('https://data.police.uk/api/crime-last-updated');
+  const j: any = await r.json();
+  crimeMonthCache = String(j.date).slice(0, 7);
+  return crimeMonthCache;
+}
+const prettyMonth = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const prettyCat = (c: string) => c.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase());
+
 // Module-level cache so postcode lookups are only made once per session
 const geoCache = new Map<string, [number, number] | null>();
 
@@ -115,6 +137,10 @@ export default function LeafletMap({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [base, setBase] = useState<BaseLayer>('street');
   const [layersOpen, setLayersOpen] = useState(false);
+  const [details, setDetails] = useState<Record<Detail, boolean>>({ crime: false, noise: false, air: false, cycling: false });
+  const [crimeInfo, setCrimeInfo] = useState<{ status: 'idle' | 'zoom' | 'loading' | 'ok' | 'toolarge' | 'error'; count?: number; month?: string }>({ status: 'idle' });
+  const overlayRefs = useRef<Partial<Record<Detail, L.Layer>>>({});
+  const crimeLayerRef = useRef<L.LayerGroup | null>(null);
   const [tool, setTool] = useState<Tool>('none');
   const [points, setPoints] = useState<L.LatLng[]>([]);
   const [areaIds, setAreaIds] = useState<Set<string> | null>(null);
@@ -228,6 +254,103 @@ export default function LeafletMap({
       map.fitBounds(b, { padding: [60, 60], maxZoom: 15 });
     }
   }, [visible, coords, highlightedId, selectedId, onHover]);
+
+  // Map details: government map tiles (noise, air quality) and cycling tiles
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const make = (id: Detail): L.Layer | null => {
+      if (id === 'noise')
+        return L.tileLayer.wms(NOISE_WMS, { layers: 'Road_Noise_Lden_England_Round_4_All', format: 'image/png', transparent: true, version: '1.3.0', opacity: 0.7, attribution: 'Road noise &copy; Defra (OGL)' });
+      if (id === 'air')
+        return L.tileLayer.wms(AIR_WMS, { layers: '24', format: 'image/png', transparent: true, version: '1.3.0', opacity: 0.5, attribution: 'Air quality &copy; Defra UK-AIR (OGL)' });
+      if (id === 'cycling')
+        return L.tileLayer(CYCLE_TILES, { maxZoom: 20, subdomains: 'abc', opacity: 0.85, attribution: '<a href="https://www.cyclosm.org">CyclOSM</a> | Map data &copy; OpenStreetMap contributors' });
+      return null;
+    };
+    (['noise', 'air', 'cycling'] as Detail[]).forEach((id) => {
+      const have = overlayRefs.current[id];
+      if (details[id] && !have) {
+        const layer = make(id);
+        if (layer) {
+          layer.addTo(map);
+          overlayRefs.current[id] = layer;
+        }
+      } else if (!details[id] && have) {
+        have.remove();
+        delete overlayRefs.current[id];
+      }
+    });
+    tileRef.current?.bringToBack();
+  }, [details]);
+
+  // Crime: police.uk street-level crimes inside the visible map, redrawn as the map moves
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!crimeLayerRef.current) crimeLayerRef.current = L.layerGroup().addTo(map);
+    const layer = crimeLayerRef.current;
+    if (!details.crime) {
+      layer.clearLayers();
+      setCrimeInfo({ status: 'idle' });
+      return;
+    }
+    let ctl: AbortController | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const load = async () => {
+      if (map.getZoom() < CRIME_MIN_ZOOM) {
+        layer.clearLayers();
+        setCrimeInfo({ status: 'zoom' });
+        return;
+      }
+      ctl?.abort();
+      ctl = new AbortController();
+      setCrimeInfo((c) => ({ ...c, status: 'loading' }));
+      try {
+        const month = await latestCrimeMonth();
+        const b = map.getBounds();
+        const poly = [`${b.getNorth()},${b.getWest()}`, `${b.getNorth()},${b.getEast()}`, `${b.getSouth()},${b.getEast()}`, `${b.getSouth()},${b.getWest()}`].join(':');
+        const r = await fetch(`https://data.police.uk/api/crimes-street/all-crime?poly=${poly}&date=${month}`, { signal: ctl.signal });
+        if (r.status === 503) {
+          layer.clearLayers();
+          setCrimeInfo({ status: 'toolarge', month });
+          return;
+        }
+        if (!r.ok) throw new Error(String(r.status));
+        const rows: any[] = await r.json();
+        const spots = new Map<string, { lat: number; lng: number; street: string; n: number; cats: Map<string, number> }>();
+        for (const c of rows) {
+          const key = `${c.location.latitude},${c.location.longitude}`;
+          let sp = spots.get(key);
+          if (!sp) spots.set(key, (sp = { lat: Number(c.location.latitude), lng: Number(c.location.longitude), street: c.location.street?.name || '', n: 0, cats: new Map() }));
+          sp.n++;
+          sp.cats.set(c.category, (sp.cats.get(c.category) || 0) + 1);
+        }
+        layer.clearLayers();
+        spots.forEach((sp) => {
+          const colour = sp.n >= 15 ? '#991b1b' : sp.n >= 8 ? '#dc2626' : sp.n >= 4 ? '#f97316' : '#fbbf24';
+          const top = Array.from(sp.cats.entries()).sort((a, c) => c[1] - a[1]).slice(0, 3).map(([k, v]) => `${prettyCat(k)} (${v})`).join('<br>');
+          L.circleMarker([sp.lat, sp.lng], { radius: 6 + Math.min(16, Math.sqrt(sp.n) * 3), color: '#fff', weight: 1, fillColor: colour, fillOpacity: 0.7 })
+            .bindTooltip(`<b>${sp.n} ${sp.n === 1 ? 'crime' : 'crimes'}</b> ${sp.street ? sp.street.replace(/[<>&]/g, '') : ''}<br>${top}`, { direction: 'top' })
+            .addTo(layer);
+        });
+        setCrimeInfo({ status: 'ok', count: rows.length, month });
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') setCrimeInfo({ status: 'error' });
+      }
+    };
+    const soon = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(load, 450);
+    };
+    map.on('moveend', soon);
+    load();
+    return () => {
+      map.off('moveend', soon);
+      if (timer) clearTimeout(timer);
+      ctl?.abort();
+    };
+  }, [details.crime]);
 
   // Estate agent pins (smaller, navy, drawn under the property pins)
   useEffect(() => {
@@ -373,20 +496,61 @@ export default function LeafletMap({
           <Layers className="h-3.5 w-3.5" /> Layers
         </button>
         {layersOpen && (
-          <div className="mt-2 w-36 overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-black/5">
-            {(['street', 'light', 'satellite'] as BaseLayer[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => {
-                  setBase(l);
-                  setLayersOpen(false);
-                }}
-                className={`block w-full px-4 py-2 text-left capitalize ${base === l ? 'bg-[#124E50] font-semibold text-white' : 'hover:bg-slate-50'}`}
-              >
-                {l}
+          <div className="mt-2 w-[290px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl bg-white text-sm shadow-xl ring-1 ring-black/5">
+            <div className="flex items-center justify-between px-4 pb-1 pt-3">
+              <span className="text-base font-bold text-slate-900">Layers</span>
+              <button type="button" aria-label="Close layers" onClick={() => setLayersOpen(false)} className="rounded-full p-1 text-slate-500 hover:bg-slate-100">
+                <X className="h-4 w-4" />
               </button>
-            ))}
+            </div>
+            <div className="px-4 pb-3 pt-2">
+              <div className="mb-2 text-xs font-semibold text-slate-500">Map style</div>
+              <div className="grid grid-cols-3 gap-2">
+                {(['street', 'light', 'satellite'] as BaseLayer[]).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setBase(l)}
+                    aria-pressed={base === l}
+                    className={`rounded-lg border px-2 py-2 text-xs font-semibold capitalize ${base === l ? 'border-[#124E50] bg-[#124E50] text-white' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="border-t border-slate-100 px-4 pb-3 pt-3">
+              <div className="mb-2 text-xs font-semibold text-slate-500">Map details</div>
+              <div className="space-y-1.5">
+                {DETAILS.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    role="switch"
+                    aria-checked={details[d.id]}
+                    onClick={() => setDetails((cur) => ({ ...cur, [d.id]: !cur[d.id] }))}
+                    className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left ${details[d.id] ? 'border-slate-800 bg-slate-50' : 'border-slate-200 hover:bg-slate-50'}`}
+                  >
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: d.colour }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-slate-900">{d.label}</span>
+                      <span className="block truncate text-[11px] text-slate-500">{d.blurb}</span>
+                    </span>
+                    <span className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${details[d.id] ? 'bg-slate-800' : 'bg-slate-300'}`}>
+                      <span className={`h-4 w-4 rounded-full bg-white transition ${details[d.id] ? 'translate-x-4' : ''}`} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
+              <button type="button" onClick={() => setDetails({ crime: false, noise: false, air: false, cycling: false })} className="text-sm font-semibold text-slate-700 underline decoration-red-500 underline-offset-4">
+                Clear all
+              </button>
+              <button type="button" onClick={() => setLayersOpen(false)} className="rounded-full bg-[#124E50] px-6 py-2 text-sm font-bold text-white">
+                Done
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -426,6 +590,43 @@ export default function LeafletMap({
       )}
 
       {/* selected property card */}
+      {(details.crime || details.noise || details.air || details.cycling) && (
+        <div className="absolute bottom-10 left-3 z-[500] max-w-[250px] space-y-1.5 rounded-xl bg-white/95 p-3 text-[11px] leading-snug text-slate-700 shadow ring-1 ring-black/5">
+          {details.crime && (
+            <div>
+              <div className="font-semibold text-slate-900">Crime{crimeInfo.month ? `, ${prettyMonth(crimeInfo.month)}` : ''}</div>
+              {crimeInfo.status === 'zoom' && <div>Zoom in to see crimes on each street.</div>}
+              {crimeInfo.status === 'loading' && <div>Loading crimes…</div>}
+              {crimeInfo.status === 'toolarge' && <div>Too many crimes in view. Zoom in a little.</div>}
+              {crimeInfo.status === 'error' && <div>Crime data is unavailable right now.</div>}
+              {crimeInfo.status === 'ok' && (
+                <div>
+                  {crimeInfo.count?.toLocaleString()} reported in view. Bigger, redder circles mean more. Police data, locations are approximate.
+                </div>
+              )}
+            </div>
+          )}
+          {details.noise && (
+            <div>
+              <div className="font-semibold text-slate-900">Road noise</div>
+              <div>Green is quieter, red is louder. Modelled yearly average from major roads in England, not a measurement.</div>
+            </div>
+          )}
+          {details.air && (
+            <div>
+              <div className="font-semibold text-slate-900">Air quality, 2024</div>
+              <div>Nitrogen dioxide, 1 km squares. Purple is lower, yellow is higher. Modelled background level, not street level.</div>
+            </div>
+          )}
+          {details.cycling && (
+            <div>
+              <div className="font-semibold text-slate-900">Cycling</div>
+              <div>Cycle lanes, tracks and routes from OpenStreetMap.</div>
+            </div>
+          )}
+        </div>
+      )}
+
       {selected && (
         <div className="absolute inset-x-3 bottom-8 z-[600] mx-auto flex max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5">
           <div className="h-auto w-36 shrink-0 bg-slate-200 sm:w-44">
