@@ -73,7 +73,7 @@ const bedroomOptions = [
   { value: '5', label: '5+' },
 ];
 
-export function FilterPanel({ resultCount }: { resultCount: number }) {
+export function FilterPanel({ resultCount, triggerClassName }: { resultCount: number; triggerClassName?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
@@ -231,7 +231,7 @@ export function FilterPanel({ resultCount }: { resultCount: number }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-teal-400 hover:bg-teal-50"
+        className={triggerClassName || "inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-teal-400 hover:bg-teal-50"}
       >
         <SlidersHorizontal className="h-4 w-4" />
         Filters

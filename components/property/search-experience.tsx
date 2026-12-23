@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Building2, X, Map as MapIcon } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
+import { SearchBar } from '@/components/property/search-bar';
 import { SearchControls, SortSelect, type ViewMode } from '@/components/property/search-controls';
 import { MapView, type MapProperty } from '@/components/property/map-view';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
@@ -157,10 +158,10 @@ export function SearchExperience({
     );
   }
 
-  const toolbar = (
+  const makeToolbar = (withFilters: boolean) => (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <FilterPanel resultCount={totalCount} />
+        {withFilters && <FilterPanel resultCount={totalCount} />}
         <SaveSearchButton label={heading} />
         <div className="ml-1 text-sm text-slate-600">
           <span className="font-semibold text-slate-900">{visible.length}</span> of{' '}
@@ -170,6 +171,9 @@ export function SearchExperience({
       <SearchControls view={view} onViewChange={setView} />
     </div>
   );
+
+  const toolbar = makeToolbar(true);
+  const listToolbar = makeToolbar(false);
 
   const notices = (
     <>
@@ -224,9 +228,10 @@ export function SearchExperience({
   if (view === 'grid') {
     return (
       <>
+        <SearchBar resultCount={totalCount} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
-          <div className="mb-4">{toolbar}{notices}</div>
+          <div className="mb-4">{listToolbar}{notices}</div>
           {areaBanner}
           {visible.length === 0 ? (
             empty
@@ -257,9 +262,10 @@ export function SearchExperience({
   /* ---------- LIST ---------- */
   return (
     <>
+      <SearchBar resultCount={totalCount} />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
-        <div className="mb-4">{toolbar}{notices}</div>
+        <div className="mb-4">{listToolbar}{notices}</div>
         {areaBanner}
 
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">

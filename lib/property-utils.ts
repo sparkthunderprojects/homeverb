@@ -79,10 +79,15 @@ export async function geocodeUK(q: string): Promise<{ lat: number; lng: number }
         if (j.result?.latitude) return { lat: j.result.latitude, lng: j.result.longitude };
       }
     }
-    const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(term)}&limit=1`);
+    const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(term)}&limit=8`);
     if (r.ok) {
       const j: any = await r.json();
-      const hit = j.result?.[0];
+      // Prefer a city or town over a hamlet of the same name (e.g. Slough, Berkshire over Slough, Powys)
+      const rank: Record<string, number> = { City: 0, Town: 1, 'Suburban Area': 2, Village: 3 };
+      const results: any[] = (j.result || []).filter((x: any) => x?.latitude);
+      const exact = results.filter((x) => String(x.name_1 || '').toLowerCase() === term.toLowerCase());
+      const pool = exact.length ? exact : results;
+      const hit = [...pool].sort((a, b) => (rank[a.local_type] ?? 9) - (rank[b.local_type] ?? 9))[0];
       if (hit?.latitude) return { lat: hit.latitude, lng: hit.longitude };
     }
   } catch {}

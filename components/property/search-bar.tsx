@@ -1,0 +1,210 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ChevronDown, Search, X } from 'lucide-react';
+import { FilterPanel } from '@/components/property/filter-panel';
+
+const TYPES = [
+  { value: 'detached', label: 'Detached' },
+  { value: 'semi-detached', label: 'Semi-detached' },
+  { value: 'terraced', label: 'Terraced' },
+  { value: 'flat', label: 'Flats' },
+  { value: 'bungalow', label: 'Bungalows' },
+  { value: 'maisonette', label: 'Maisonettes' },
+  { value: 'land', label: 'Land' },
+  { value: 'commercial', label: 'Other' },
+];
+const RADIUS = ['0.25', '0.5', '1', '3', '5', '10', '15', '20', '30', '40'];
+const SALE_PRICES = [50000, 100000, 150000, 200000, 250000, 300000, 350000, 400000, 500000, 600000, 750000, 1000000, 1500000, 2000000];
+const RENT_PRICES = [300, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000];
+const BEDS = [1, 2, 3, 4, 5];
+
+const money = (n: number) => (n >= 1000000 ? `£${n / 1000000}m` : n >= 10000 ? `£${n / 1000}k` : `£${n.toLocaleString()}`);
+
+const selectCls =
+  'h-10 cursor-pointer appearance-none rounded-md bg-transparent pl-3 pr-7 text-sm font-semibold text-white outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 [&>option]:text-slate-900';
+
+function Sel({ label, value, onChange, children, className = '' }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`relative ${className}`}>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-300" />
+    </div>
+  );
+}
+
+/** Rightmove-style search bar that stays pinned under the site header while the results scroll. */
+export function SearchBar({ resultCount }: { resultCount: number }) {
+  const router = useRouter();
+  const sp = useSearchParams();
+
+  const go = (changes: Record<string, string>) => {
+    const p = new URLSearchParams(sp.toString());
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) p.set(k, v);
+      else p.delete(k);
+    }
+    const qs = p.toString();
+    router.push(`/properties${qs ? `?${qs}` : ''}`);
+  };
+
+  const isRent = sp.get('listing_type') === 'rent';
+  const prices = isRent ? RENT_PRICES : SALE_PRICES;
+  const minPrice = sp.get('min_price') || '';
+  const maxPrice = sp.get('max_price') || '';
+  const minBeds = sp.get('bedrooms') || '';
+  const maxBeds = sp.get('max_bedrooms') || '';
+  const radius = sp.get('radius') || '';
+  const urlLocation = sp.get('location') || '';
+  const types = useMemo(() => (sp.get('property_type') || '').split(',').filter(Boolean), [sp]);
+
+  const [loc, setLoc] = useState(urlLocation);
+  useEffect(() => setLoc(urlLocation), [urlLocation]);
+
+  const [typeOpen, setTypeOpen] = useState(false);
+  const [draftTypes, setDraftTypes] = useState<string[]>(types);
+  const typeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setDraftTypes(types), [types]);
+  useEffect(() => {
+    if (!typeOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (typeRef.current && !typeRef.current.contains(e.target as Node)) closeTypes();
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typeOpen, draftTypes]);
+
+  const closeTypes = () => {
+    setTypeOpen(false);
+    if (draftTypes.join(',') !== types.join(',')) go({ property_type: draftTypes.join(',') });
+  };
+
+  const typeLabel = types.length === 0 ? 'Property type' : types.length === 1 ? TYPES.find((t) => t.value === types[0])?.label || 'Property type' : `${types.length} types`;
+
+  const divider = <span aria-hidden className="mx-1 hidden h-6 w-px bg-white/20 md:block" />;
+  const to = <span className="hidden text-sm text-teal-200 md:inline">to</span>;
+
+  return (
+    <div className="sticky top-[116px] z-30 bg-[#0B2F31] shadow-md sm:top-16">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 gap-y-1 px-3 py-2 sm:px-6 lg:px-8">
+        <form
+          className="flex min-w-0 flex-1 basis-56 items-center md:max-w-[22rem] md:flex-none"
+          onSubmit={(e) => {
+            e.preventDefault();
+            go({ location: loc.trim() });
+          }}
+        >
+          <div className="relative flex h-10 w-full items-center rounded-md bg-white">
+            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={loc}
+              onChange={(e) => setLoc(e.target.value)}
+              placeholder="Town, postcode or area"
+              aria-label="Location"
+              className="h-full w-full rounded-md bg-transparent pl-9 pr-8 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+            />
+            {loc && (
+              <button
+                type="button"
+                aria-label="Clear location"
+                onClick={() => {
+                  setLoc('');
+                  go({ location: '', radius: '' });
+                }}
+                className="absolute right-2 rounded p-1 text-slate-500 hover:text-slate-900"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </form>
+
+        <Sel label="Search radius" value={radius} onChange={(v) => go({ radius: v })} className="hidden md:block">
+          <option value="">This area only</option>
+          {RADIUS.map((r) => (
+            <option key={r} value={r}>
+              + {r} {r === '1' ? 'mile' : 'miles'}
+            </option>
+          ))}
+        </Sel>
+
+        {divider}
+        <div className="hidden items-center md:flex">
+          <Sel label="Minimum price" value={minPrice} onChange={(v) => go({ min_price: v })}>
+            <option value="">Min price</option>
+            {prices.filter((p) => !maxPrice || p < Number(maxPrice)).map((p) => (
+              <option key={p} value={p}>{money(p)}</option>
+            ))}
+          </Sel>
+          {to}
+          <Sel label="Maximum price" value={maxPrice} onChange={(v) => go({ max_price: v })}>
+            <option value="">Max price</option>
+            {prices.filter((p) => !minPrice || p > Number(minPrice)).map((p) => (
+              <option key={p} value={p}>{money(p)}</option>
+            ))}
+          </Sel>
+        </div>
+
+        {divider}
+        <div className="hidden items-center md:flex">
+          <Sel label="Minimum bedrooms" value={minBeds} onChange={(v) => go({ bedrooms: v })}>
+            <option value="">Min beds</option>
+            {BEDS.filter((b) => !maxBeds || b <= Number(maxBeds)).map((b) => (
+              <option key={b} value={b}>{b === 5 ? '5+' : b}</option>
+            ))}
+          </Sel>
+          {to}
+          <Sel label="Maximum bedrooms" value={maxBeds} onChange={(v) => go({ max_bedrooms: v })}>
+            <option value="">Max beds</option>
+            {BEDS.filter((b) => !minBeds || b >= Number(minBeds)).map((b) => (
+              <option key={b} value={b}>{b}</option>
+            ))}
+          </Sel>
+        </div>
+
+        {divider}
+        <div ref={typeRef} className="relative hidden md:block">
+          <button
+            type="button"
+            aria-expanded={typeOpen}
+            onClick={() => (typeOpen ? closeTypes() : setTypeOpen(true))}
+            className="flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60"
+          >
+            {typeLabel}
+            <ChevronDown className="h-4 w-4 text-teal-300" />
+          </button>
+          {typeOpen && (
+            <div className="absolute left-0 top-11 z-50 w-60 rounded-lg border border-slate-200 bg-white p-2 shadow-xl">
+              {TYPES.map((t) => (
+                <label key={t.value} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-slate-800 hover:bg-slate-50">
+                  <input
+                    type="checkbox"
+                    checked={draftTypes.includes(t.value)}
+                    onChange={() => setDraftTypes((d) => (d.includes(t.value) ? d.filter((x) => x !== t.value) : [...d, t.value]))}
+                    className="h-4 w-4 accent-teal-700"
+                  />
+                  {t.label}
+                </label>
+              ))}
+              <div className="mt-1 flex items-center justify-between border-t border-slate-100 px-2 pt-2">
+                <button type="button" onClick={() => setDraftTypes([])} className="text-xs font-medium text-slate-500 hover:text-slate-900">Clear</button>
+                <button type="button" onClick={closeTypes} className="rounded-md bg-[#124E50] px-3 py-1.5 text-xs font-semibold text-white">Show results</button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {divider}
+        <FilterPanel
+          resultCount={resultCount}
+          triggerClassName="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60"
+        />
+      </div>
+    </div>
+  );
+}
