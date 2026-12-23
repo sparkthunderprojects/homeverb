@@ -29,6 +29,7 @@ export function SearchExperience({
   polygon,
   agents,
   agentsLocation,
+  jobsPanel,
 }: {
   properties: PropertyCardData[];
   totalCount: number;
@@ -41,6 +42,7 @@ export function SearchExperience({
   polygon: [number, number][] | null;
   agents: NearbyAgent[];
   agentsLocation: string;
+  jobsPanel?: React.ReactNode;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -266,6 +268,7 @@ export function SearchExperience({
           {agents.length > 0 && (
             <div className="mt-8 max-w-xl">
               <NearbyAgents agents={agents} location={agentsLocation} />
+              {jobsPanel}
             </div>
           )}
         </main>
@@ -309,6 +312,7 @@ export function SearchExperience({
 
           <aside className="space-y-4">
             <NearbyAgents agents={agents} location={agentsLocation} />
+              {jobsPanel}
             {listingType !== 'rent' && (
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="font-semibold text-slate-900">What can you afford?</h3>
