@@ -19,6 +19,37 @@ const TYPES: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', p
 
 const fail = (error: string, status: number) => NextResponse.json({ ok: false, error }, { status });
 
+// ---- map positions: BLM files carry none, so work them out from the postcode ----
+const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/;
+const compactPostcode = (pc: string | null | undefined) => (pc || '').toUpperCase().replace(/\s+/g, '');
+
+/** Looks postcodes up in batches of 100. Never throws: a failed batch just leaves those postcodes without a position. */
+async function placePostcodes(codes: string[]): Promise<Map<string, { lat: number; lng: number }>> {
+  const found = new Map<string, { lat: number; lng: number }>();
+  const unique = Array.from(new Set(codes.filter((c) => FULL_POSTCODE.test(c)))).slice(0, 1500);
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length; i += 100) batches.push(unique.slice(i, i + 100));
+  for (let i = 0; i < batches.length; i += 3) {
+    await Promise.all(batches.slice(i, i + 3).map(async (batch) => {
+      try {
+        const r = await fetch('https://api.postcodes.io/postcodes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postcodes: batch }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!r.ok) return;
+        const j = (await r.json()) as { result?: { query: string; result: { latitude: number | null; longitude: number | null } | null }[] };
+        for (const item of j.result || []) {
+          const lat = item.result?.latitude, lng = item.result?.longitude;
+          if (lat != null && lng != null) found.set(compactPostcode(item.query), { lat, lng });
+        }
+      } catch {}
+    }));
+  }
+  return found;
+}
+
 export async function GET() { return fail('Send your feed with POST.', 405); }
 
 async function handle(req: Request, { params }: { params: { token: string } }) {
@@ -121,11 +152,19 @@ async function handle(req: Request, { params }: { params: { token: string } }) {
   }
   const resolve = (ref: string) => (isUrl(ref) ? ref : urlFor.get(ref.toLowerCase()) || null);
 
-  const rows = mapped.map(({ media, ...p }) => ({
-    ...p,
-    images: media.images.map((i) => ({ url: resolve(i.ref), caption: i.caption })).filter((i) => i.url),
-    floorplan_url: media.floorplan ? resolve(media.floorplan) : null,
-  }));
+  const places = await placePostcodes(mapped.map((p) => compactPostcode(p.postcode)));
+  const rows = mapped.map(({ media, ...p }) => {
+    const spot = places.get(compactPostcode(p.postcode));
+    return {
+      ...p,
+      latitude: spot ? spot.lat : null,
+      longitude: spot ? spot.lng : null,
+      images: media.images.map((i) => ({ url: resolve(i.ref), caption: i.caption })).filter((i) => i.url),
+      floorplan_url: media.floorplan ? resolve(media.floorplan) : null,
+    };
+  });
+  const unplaced = mapped.filter((p) => p.postcode && !places.has(compactPostcode(p.postcode))).length;
+  if (unplaced) notes.push(`${unplaced} propert${unplaced > 1 ? 'ies' : 'y'} could not be placed on the map (postcode not recognised or lookup unavailable).`);
   const missing = mapped.reduce((n, p) => n + p.media.images.filter((i) => !resolve(i.ref)).length, 0);
   if (missing) notes.push(`${missing} photo${missing > 1 ? 's were' : ' was'} named in the file but not found.`);
 
