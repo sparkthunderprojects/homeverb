@@ -2,6 +2,8 @@ export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { AgentNav } from '@/components/layout/agent-nav';
+import { FeedKeyCard, SetUpFeed } from '@/components/dashboard/feed-key';
+import { SITE_URL } from '@/lib/site';
 import {
   Rss,
   CheckCircle2,
@@ -86,6 +88,7 @@ export default async function DashboardFeedsPage() {
       connection_status,
       connection_url,
       connection_notes,
+      upload_token,
       last_connection_attempt_at,
       last_import_at,
       last_import_status,
@@ -130,8 +133,9 @@ export default async function DashboardFeedsPage() {
             <Rss className="mb-3 h-10 w-10 text-slate-300" />
             <p className="text-sm font-medium text-slate-900">No property feed configured</p>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
-              Your agency does not have a BLM feed set up yet. Contact our support team to connect your property feed and start importing listings automatically.
+              Set up your feed to get a private address. Give it to your software supplier and your listings will arrive on Homeverb automatically.
             </p>
+            <SetUpFeed />
           </div>
         ) : (
           <div className="space-y-6">
@@ -201,6 +205,8 @@ export default async function DashboardFeedsPage() {
                       </div>
                     </div>
                   )}
+
+                  {feed.upload_token && <FeedKeyCard feedId={feed.id} token={feed.upload_token} siteUrl={SITE_URL} />}
 
                   {/* Error display */}
                   {hasErrors && feed.last_import_message && (
@@ -310,7 +316,7 @@ export default async function DashboardFeedsPage() {
             BLM (Blm Software) is the standard property data feed format used by UK estate agents. Your feed sends us your property listings automatically, including photos, prices, and status changes. We match each property by its unique BLM property ID so updates never create duplicates.
           </p>
           <p className="mt-2 text-sm text-slate-600">
-            To connect your feed, contact our support team with your BLM feed URL and branch details. Once connected, properties will appear in your dashboard automatically.
+            To connect, give your private feed address to your software supplier (most can send a BLM feed to a web address). Once the first file arrives, your properties appear in your dashboard automatically.
           </p>
         </div>
       </div>
