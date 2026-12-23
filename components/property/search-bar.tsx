@@ -64,6 +64,72 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
   const [loc, setLoc] = useState(urlLocation);
   useEffect(() => setLoc(urlLocation), [urlLocation]);
 
+  // ---- location suggestions (postcodes.io, called from the browser, no database calls) ----
+  type Suggestion = { label: string; sub: string; value: string };
+  const [sugs, setSugs] = useState<Suggestion[]>([]);
+  const [sugOpen, setSugOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const locRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const q = loc.trim();
+    if (!sugOpen || q.length < 2 || q === urlLocation) {
+      setSugs([]);
+      return;
+    }
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const looksPostcode = /^[A-Za-z]{1,2}\d/.test(q);
+        if (looksPostcode) {
+          const compact = q.replace(/\s+/g, '').toUpperCase();
+          const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(compact)}/autocomplete?limit=6`, { signal: ctl.signal });
+          const j: any = await r.json();
+          const list: string[] = j.result || [];
+          setSugs(list.map((pc) => ({ label: pc, sub: 'Postcode', value: pc })));
+        } else {
+          const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(q)}&limit=12`, { signal: ctl.signal });
+          const j: any = await r.json();
+          const rank: Record<string, number> = { City: 0, Town: 1, 'Suburban Area': 2, Village: 3 };
+          const seen = new Set<string>();
+          const out: Suggestion[] = [];
+          for (const x of (j.result || []).filter((x: any) => x.local_type in rank).sort((a: any, b: any) => rank[a.local_type] - rank[b.local_type])) {
+            const key = `${x.name_1}|${x.county_unitary || x.region}`.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const place = String(x.county_unitary || x.region || '').split(' - ')[0].replace(/^None$/, '') || x.region || '';
+            out.push({ label: x.name_1, sub: [x.local_type, place].filter(Boolean).join(' · '), value: x.name_1 });
+            if (out.length >= 6) break;
+          }
+          setSugs(out);
+        }
+        setActive(-1);
+      } catch {
+        /* ignore: aborted or offline */
+      }
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [loc, sugOpen, urlLocation]);
+
+  useEffect(() => {
+    if (!sugOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (locRef.current && !locRef.current.contains(e.target as Node)) setSugOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [sugOpen]);
+
+  const pick = (v: string) => {
+    setLoc(v);
+    setSugOpen(false);
+    setSugs([]);
+    go({ location: v });
+  };
+
   const [typeOpen, setTypeOpen] = useState(false);
   const [draftTypes, setDraftTypes] = useState<string[]>(types);
   const typeRef = useRef<HTMLDivElement>(null);
@@ -92,9 +158,12 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
     <div className={`${pinned ? 'sticky top-[116px] sm:top-16' : 'relative'} z-30 bg-[#0B2F31] shadow-md`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 gap-y-1 px-3 py-2 sm:px-6 lg:px-8">
         <form
-          className="flex min-w-0 flex-1 basis-56 items-center md:max-w-[22rem] md:flex-none"
+          ref={locRef}
+          className="relative flex min-w-0 flex-1 basis-56 items-center md:max-w-[22rem] md:flex-none"
           onSubmit={(e) => {
             e.preventDefault();
+            if (sugOpen && active >= 0 && sugs[active]) return pick(sugs[active].value);
+            setSugOpen(false);
             go({ location: loc.trim() });
           }}
         >
@@ -103,7 +172,26 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
             <input
               type="text"
               value={loc}
-              onChange={(e) => setLoc(e.target.value)}
+              onChange={(e) => {
+                setLoc(e.target.value);
+                setSugOpen(true);
+              }}
+              onFocus={() => setSugOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown' && sugs.length) {
+                  e.preventDefault();
+                  setActive((a) => (a + 1) % sugs.length);
+                } else if (e.key === 'ArrowUp' && sugs.length) {
+                  e.preventDefault();
+                  setActive((a) => (a <= 0 ? sugs.length - 1 : a - 1));
+                } else if (e.key === 'Escape') {
+                  setSugOpen(false);
+                }
+              }}
+              role="combobox"
+              aria-expanded={sugOpen && sugs.length > 0}
+              aria-autocomplete="list"
+              autoComplete="off"
               placeholder="Town, postcode or area"
               aria-label="Location"
               className="h-full w-full rounded-md bg-transparent pl-9 pr-8 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
@@ -122,6 +210,24 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
               </button>
             )}
           </div>
+          {sugOpen && sugs.length > 0 && (
+            <ul role="listbox" className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
+              {sugs.map((x, i) => (
+                <li key={`${x.label}-${x.sub}`} role="option" aria-selected={i === active}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pick(x.value)}
+                    onMouseEnter={() => setActive(i)}
+                    className={`flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm ${i === active ? 'bg-teal-50' : ''}`}
+                  >
+                    <span className="font-medium text-slate-900">{x.label}</span>
+                    <span className="truncate text-xs text-slate-500">{x.sub}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </form>
 
         <Sel label="Search radius" value={radius} onChange={(v) => go({ radius: v })} className="hidden md:block">
