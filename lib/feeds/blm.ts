@@ -104,8 +104,8 @@ export function mapRow(r: Record<string, string>): MappedProperty | { skip: stri
   // status: 0 available, 1/2 sold subject to contract, 3 under offer, 4 reserved, 5 let agreed. Unpublished or hidden listings are taken off.
   let status = 'available';
   const sid = r['STATUS_ID'];
-  if (sid === '1' || sid === '2') status = 'sold';
-  else if (sid === '3' || sid === '4') status = 'under_offer';
+  // 1/2 are "sold subject to contract": still on the market, so shown as under offer (not as a completed sale)
+  if (sid === '1' || sid === '2' || sid === '3' || sid === '4') status = 'under_offer';
   else if (sid === '5') status = 'let';
   if (r['PUBLISHED_FLAG'] === '0' || r['HIDDEN'] === '1' || /^y/i.test(r['HIDDEN'] || '')) status = 'withdrawn';
 
