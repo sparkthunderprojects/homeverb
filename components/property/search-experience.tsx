@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Building2, X, Map as MapIcon } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
-import { SearchBar } from '@/components/property/search-bar';
+import { SearchBar, type Facets } from '@/components/property/search-bar';
 import { SearchControls, SortSelect, type ViewMode } from '@/components/property/search-controls';
 import { MapView, type MapProperty } from '@/components/property/map-view';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
@@ -23,6 +23,7 @@ export function SearchExperience({
   listingType,
   radiusApplied,
   radiusMissed,
+  facets,
 }: {
   properties: PropertyCardData[];
   totalCount: number;
@@ -31,6 +32,7 @@ export function SearchExperience({
   listingType: string;
   radiusApplied: boolean;
   radiusMissed: boolean;
+  facets: Facets;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -125,7 +127,7 @@ export function SearchExperience({
               <MapIcon className="h-4 w-4" /> Map + list
             </button>
           </div>
-          <SearchBar resultCount={totalCount} pinned={false} />
+          <SearchBar facets={facets} resultCount={totalCount} pinned={false} />
           <div className="relative flex-1">
             <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
           </div>
@@ -163,7 +165,7 @@ export function SearchExperience({
     return (
       <>
         <div className="flex h-[calc(100dvh-116px)] flex-col sm:h-[calc(100dvh-64px)]">
-          <SearchBar resultCount={totalCount} pinned={false} />
+          <SearchBar facets={facets} resultCount={totalCount} pinned={false} />
           <div className="border-b border-slate-200 bg-white px-3 py-2.5 sm:px-4">
             <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
               <h1 className="text-lg font-bold tracking-tight text-slate-900">{heading}</h1>
@@ -205,7 +207,7 @@ export function SearchExperience({
   if (view === 'grid') {
     return (
       <>
-        <SearchBar resultCount={totalCount} />
+        <SearchBar facets={facets} resultCount={totalCount} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
           <div className="mb-4">{listToolbar}{notices}</div>
@@ -239,7 +241,7 @@ export function SearchExperience({
   /* ---------- LIST ---------- */
   return (
     <>
-      <SearchBar resultCount={totalCount} />
+      <SearchBar facets={facets} resultCount={totalCount} />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
         <div className="mb-4">{listToolbar}{notices}</div>

@@ -7,6 +7,7 @@ import { geocodeUK, haversineMiles } from '@/lib/property-utils';
 import { redirect } from 'next/navigation';
 import { looksNatural, parseNatural } from '@/lib/nl-search';
 
+const FACET_CAP = 2000;
 type SP = { [key: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
@@ -49,31 +50,34 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const tenure = one(searchParams.tenure);
   const center = radius && location ? await geocodeUK(location) : null;
 
-  if (listingType === 'sale' || listingType === 'rent') q = q.eq('listing_type', listingType);
-  if (center) {
-    const dLat = radius / 69;
-    const dLng = radius / (69 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
-    q = q.gte('latitude', center.lat - dLat).lte('latitude', center.lat + dLat).gte('longitude', center.lng - dLng).lte('longitude', center.lng + dLng);
-  } else if (location) {
-    const t = `%${location}%`;
-    q = q.or(`town.ilike.${t},postcode.ilike.${t},title.ilike.${t},address_line_1.ilike.${t},county.ilike.${t},description.ilike.${t}`);
-  }
+  const applyBase = (qq: any) => {
+    if (listingType === 'sale' || listingType === 'rent') qq = qq.eq('listing_type', listingType);
+    if (center) {
+      const dLat = radius / 69;
+      const dLng = radius / (69 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
+      qq = qq.gte('latitude', center.lat - dLat).lte('latitude', center.lat + dLat).gte('longitude', center.lng - dLng).lte('longitude', center.lng + dLng);
+    } else if (location) {
+      const t = `%${location}%`;
+      qq = qq.or(`town.ilike.${t},postcode.ilike.${t},title.ilike.${t},address_line_1.ilike.${t},county.ilike.${t},description.ilike.${t}`);
+    }
+    for (const k of keywords) qq = qq.or(`title.ilike.%${k}%,description.ilike.%${k}%`);
+    if (tenure === 'freehold' || tenure === 'leasehold') qq = qq.eq('tenure', tenure);
+    if (one(searchParams.chain_free) === '1') qq = qq.eq('chain_free', true);
+    if (one(searchParams.new_home) === '1') qq = qq.eq('new_home', true);
+    const minLease = Number(one(searchParams.min_lease)) || 0;
+    if (minLease) qq = qq.gte('lease_years', minLease);
+    if (one(searchParams.no_ground_rent) === '1') qq = qq.or('ground_rent_pa.eq.0,tenure.eq.freehold');
+    if (one(searchParams.complete) === '1') qq = qq.not('floor_area_sqm', 'is', null).not('epc_rating', 'is', null).not('tenure', 'is', null).not('council_tax_band', 'is', null);
+    if (one(searchParams.open_house) === '1') qq = qq.gte('open_house_end', new Date().toISOString());
+    if (one(searchParams.reduced) === '1') qq = qq.not('previous_price', 'is', null);
+    return qq;
+  };
+  q = applyBase(q);
   if (types.length) q = q.in('property_type', types);
   if (minPrice) q = q.gte('price', minPrice);
   if (maxPrice) q = q.lte('price', maxPrice);
   if (minBeds) q = q.gte('bedrooms', Number(minBeds));
   if (maxBeds) q = q.lte('bedrooms', Number(maxBeds));
-
-  for (const k of keywords) q = q.or(`title.ilike.%${k}%,description.ilike.%${k}%`);
-  if (tenure === 'freehold' || tenure === 'leasehold') q = q.eq('tenure', tenure);
-  if (one(searchParams.chain_free) === '1') q = q.eq('chain_free', true);
-  if (one(searchParams.new_home) === '1') q = q.eq('new_home', true);
-  const minLease = Number(one(searchParams.min_lease)) || 0;
-  if (minLease) q = q.gte('lease_years', minLease);
-  if (one(searchParams.no_ground_rent) === '1') q = q.or('ground_rent_pa.eq.0,tenure.eq.freehold');
-  if (one(searchParams.complete) === '1') q = q.not('floor_area_sqm', 'is', null).not('epc_rating', 'is', null).not('tenure', 'is', null).not('council_tax_band', 'is', null);
-  if (one(searchParams.open_house) === '1') q = q.gte('open_house_end', new Date().toISOString());
-  if (one(searchParams.reduced) === '1') q = q.not('previous_price', 'is', null);
 
   q = sort === 'price_asc' ? q.order('price', { ascending: true, nullsFirst: false })
     : sort === 'price_desc' ? q.order('price', { ascending: false, nullsFirst: false })
@@ -81,13 +85,30 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     : sort === 'reduced' ? q.order('reduced_at', { ascending: false, nullsFirst: false })
     : q.order('created_at', { ascending: false });
 
-  const { data, count } = await q.limit(200);
+  // Light second query for the counts shown on the search bar: same search, but without the price / bedroom / type filters
+  let facetQ: any = supabase
+    .from('properties')
+    .select('price, bedrooms, property_type, latitude, longitude, agents:agency_id!inner(status)')
+    .neq('status', 'withdrawn')
+    .eq('agents.status', 'approved');
+  facetQ = applyBase(facetQ).limit(FACET_CAP);
+  const [{ data, count }, facetRes] = await Promise.all([q.limit(200), facetQ]);
 
   let rows: any[] = data || [];
   if (center) {
     rows = rows
       .filter((p) => p.latitude != null && p.longitude != null && haversineMiles(center.lat, center.lng, Number(p.latitude), Number(p.longitude)) <= radius);
   }
+  let facetRows: any[] = facetRes?.data || [];
+  const facetTruncated = facetRows.length >= FACET_CAP;
+  if (center) {
+    facetRows = facetRows.filter((p) => p.latitude != null && p.longitude != null && haversineMiles(center.lat, center.lng, Number(p.latitude), Number(p.longitude)) <= radius);
+  }
+  const facets = {
+    // [price, bedrooms, property type] per listing; kept as small tuples to keep the page light
+    rows: facetRows.map((r) => [Number(r.price) || 0, r.bedrooms == null ? -1 : Number(r.bedrooms), r.property_type || ''] as [number, number, string]),
+    truncated: facetTruncated,
+  };
   const properties: PropertyCardData[] = rows.map((p: any) => ({
     ...p,
     images: p.property_images || [],
@@ -109,6 +130,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
         heading={`${listingType === 'rent' ? 'Properties to rent' : listingType === 'sale' ? 'Properties for sale' : 'Properties'}${location ? ` in ${location}` : ''}`}
         nearbyAreas={nearbyAreas}
         listingType={listingType}
+        facets={facets}
         radiusApplied={Boolean(center)}
         radiusMissed={Boolean(radius && location && !center)}
       />

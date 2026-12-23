@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
 
+export type Facets = { rows: [number, number, string][]; truncated: boolean };
+
 const TYPES = [
   { value: 'detached', label: 'Detached' },
   { value: 'semi-detached', label: 'Semi-detached' },
@@ -37,7 +39,7 @@ function Sel({ label, value, onChange, children, className = '' }: { label: stri
 }
 
 /** Rightmove-style search bar that stays pinned under the site header while the results scroll. */
-export function SearchBar({ resultCount, pinned = true }: { resultCount: number; pinned?: boolean }) {
+export function SearchBar({ resultCount, facets, pinned = true }: { resultCount: number; facets?: Facets; pinned?: boolean }) {
   const router = useRouter();
   const sp = useSearchParams();
 
@@ -60,6 +62,29 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
   const radius = sp.get('radius') || '';
   const urlLocation = sp.get('location') || '';
   const types = useMemo(() => (sp.get('property_type') || '').split(',').filter(Boolean), [sp]);
+
+  // Counts shown next to each option: how many homes you'd get, keeping every OTHER filter as it is now.
+  // Hidden when the search matched more listings than we counted (then the numbers wouldn't be exact).
+  const counts = useMemo(() => {
+    if (!facets || facets.truncated) return null;
+    const mn = Number(minPrice) || 0;
+    const mx = Number(maxPrice) || Infinity;
+    const bLo = Number(minBeds) || 0;
+    const bHi = Number(maxBeds) || Infinity;
+    const rows = facets.rows;
+    const okType = (t: string) => types.length === 0 || types.includes(t);
+    const okPrice = (p: number, lo = mn, hi = mx) => (p === 0 && (lo > 0 || hi < Infinity) ? false : p >= lo && p <= hi);
+    const okBeds = (b: number, lo = bLo, hi = bHi) => (b < 0 && (lo > 0 || hi < Infinity) ? false : b >= lo && b <= hi);
+    const n = (f: (r: [number, number, string]) => boolean) => rows.reduce((a, r) => a + (f(r) ? 1 : 0), 0);
+    return {
+      minPrice: (v: number) => n((r) => okType(r[2]) && okBeds(r[1]) && okPrice(r[0], v, mx)),
+      maxPrice: (v: number) => n((r) => okType(r[2]) && okBeds(r[1]) && okPrice(r[0], mn, v)),
+      minBeds: (v: number) => n((r) => okType(r[2]) && okPrice(r[0]) && okBeds(r[1], v, bHi)),
+      maxBeds: (v: number) => n((r) => okType(r[2]) && okPrice(r[0]) && okBeds(r[1], bLo, v)),
+      type: (v: string) => n((r) => r[2] === v && okPrice(r[0]) && okBeds(r[1])),
+    };
+  }, [facets, minPrice, maxPrice, minBeds, maxBeds, types]);
+  const cnt = (v: number | undefined) => (v === undefined ? '' : ` (${v.toLocaleString()})`);
 
   const [loc, setLoc] = useState(urlLocation);
   useEffect(() => setLoc(urlLocation), [urlLocation]);
@@ -244,14 +269,14 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
           <Sel label="Minimum price" value={minPrice} onChange={(v) => go({ min_price: v })}>
             <option value="">Min price</option>
             {prices.filter((p) => !maxPrice || p < Number(maxPrice)).map((p) => (
-              <option key={p} value={p}>{money(p)}</option>
+              <option key={p} value={p}>{money(p)}{cnt(counts?.minPrice(p))}</option>
             ))}
           </Sel>
           {to}
           <Sel label="Maximum price" value={maxPrice} onChange={(v) => go({ max_price: v })}>
             <option value="">Max price</option>
             {prices.filter((p) => !minPrice || p > Number(minPrice)).map((p) => (
-              <option key={p} value={p}>{money(p)}</option>
+              <option key={p} value={p}>{money(p)}{cnt(counts?.maxPrice(p))}</option>
             ))}
           </Sel>
         </div>
@@ -261,14 +286,14 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
           <Sel label="Minimum bedrooms" value={minBeds} onChange={(v) => go({ bedrooms: v })}>
             <option value="">Min beds</option>
             {BEDS.filter((b) => !maxBeds || b <= Number(maxBeds)).map((b) => (
-              <option key={b} value={b}>{b === 5 ? '5+' : b}</option>
+              <option key={b} value={b}>{b === 5 ? '5+' : b}{cnt(counts?.minBeds(b))}</option>
             ))}
           </Sel>
           {to}
           <Sel label="Maximum bedrooms" value={maxBeds} onChange={(v) => go({ max_bedrooms: v })}>
             <option value="">Max beds</option>
             {BEDS.filter((b) => !minBeds || b >= Number(minBeds)).map((b) => (
-              <option key={b} value={b}>{b}</option>
+              <option key={b} value={b}>{b}{cnt(counts?.maxBeds(b))}</option>
             ))}
           </Sel>
         </div>
@@ -294,7 +319,8 @@ export function SearchBar({ resultCount, pinned = true }: { resultCount: number;
                     onChange={() => setDraftTypes((d) => (d.includes(t.value) ? d.filter((x) => x !== t.value) : [...d, t.value]))}
                     className="h-4 w-4 accent-teal-700"
                   />
-                  {t.label}
+                  <span className="flex-1">{t.label}</span>
+                  {counts && <span className="text-xs text-slate-400">{counts.type(t.value).toLocaleString()}</span>}
                 </label>
               ))}
               <div className="mt-1 flex items-center justify-between border-t border-slate-100 px-2 pt-2">
