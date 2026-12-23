@@ -10,10 +10,13 @@ export type NearbyAgent = {
   claimed: boolean;
   listing_count: number;
   miles: number;
+  lat: number;
+  lng: number;
 };
 
 /** Estate agents close to what was searched. Links to the agent directory profile. */
-export function NearbyAgents({ agents, location }: { agents: NearbyAgent[]; location: string }) {
+export function NearbyAgents({ agents: all, location }: { agents: NearbyAgent[]; location: string }) {
+  const agents = all.slice(0, 6);
   if (!agents.length) return null;
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4" aria-label="Estate agents in this area">

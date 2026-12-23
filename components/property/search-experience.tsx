@@ -154,7 +154,7 @@ export function SearchExperience({
           </div>
           <SearchBar facets={facets} resultCount={totalCount} pinned={false} />
           <div className="relative flex-1">
-            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} />
+            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} agents={agents} />
           </div>
         </div>
         <CompareBarWrapper />
@@ -217,7 +217,7 @@ export function SearchExperience({
                 </div>
               </div>
               <div className={`${mobilePane === 'map' ? 'block' : 'hidden'} relative min-w-0 flex-1 lg:block`}>
-                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} />
+                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} agents={agents} />
               </div>
               <button
                 type="button"

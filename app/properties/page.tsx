@@ -174,9 +174,11 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
           claimed: Boolean(a.claimed),
           listing_count: Number(a.listing_count) || 0,
           miles: haversineMiles(c.lat, c.lng, Number(a.latitude), Number(a.longitude)),
+          lat: Number(a.latitude),
+          lng: Number(a.longitude),
         }))
         .sort((a: any, b: any) => (b.listing_count > 0 ? 1 : 0) - (a.listing_count > 0 ? 1 : 0) || a.miles - b.miles)
-        .slice(0, 6);
+        .slice(0, 25);
     }
   }
 

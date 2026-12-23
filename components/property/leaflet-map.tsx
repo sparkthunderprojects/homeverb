@@ -84,6 +84,7 @@ export default function LeafletMap({
   onAreaChange,
   areaPolygon,
   onPolygon,
+  agents,
   overlayLeft,
   minimal,
 }: {
@@ -94,6 +95,8 @@ export default function LeafletMap({
   /** The drawn search area currently in the URL; drawn on the map and used for a real search on the server */
   areaPolygon?: [number, number][] | null;
   onPolygon?: (pts: [number, number][] | null) => void;
+  /** Estate agents near the search, shown as their own pins */
+  agents?: { slug: string; name: string; street: string | null; city: string | null; postcode: string | null; claimed: boolean; listing_count: number; miles: number; lat: number; lng: number }[];
   overlayLeft?: React.ReactNode;
   minimal?: boolean;
 }) {
@@ -105,6 +108,8 @@ export default function LeafletMap({
   const areaLayerRef = useRef<L.Polygon | null>(null);
   const fittedKey = useRef<string>('');
   const drawnKey = useRef<string>('');
+  const agentLayerRef = useRef<L.LayerGroup | null>(null);
+  const [showAgents, setShowAgents] = useState(true);
 
   const [coords, setCoords] = useState<Record<string, [number, number]>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -151,6 +156,7 @@ export default function LeafletMap({
     const map = L.map(elRef.current, { zoomControl: false, center: [53.48, -2.24], zoom: 11 });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
+    agentLayerRef.current = L.layerGroup().addTo(map);
     pinsRef.current = L.layerGroup().addTo(map);
     toolLayerRef.current = L.layerGroup().addTo(map);
     map.on('click', (e: L.LeafletMouseEvent) => {
@@ -222,6 +228,36 @@ export default function LeafletMap({
       map.fitBounds(b, { padding: [60, 60], maxZoom: 15 });
     }
   }, [visible, coords, highlightedId, selectedId, onHover]);
+
+  // Estate agent pins (smaller, navy, drawn under the property pins)
+  useEffect(() => {
+    const group = agentLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+    if (!showAgents || !agents?.length) return;
+    const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    agents.forEach((a) => {
+      if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng)) return;
+      const addr = [a.street, a.city].filter(Boolean).join(', ') || a.postcode || '';
+      const html =
+        `<div style="font-family:system-ui,sans-serif;min-width:170px">` +
+        `<div style="font-weight:700;font-size:13px;color:#0f172a">${esc(a.name)}</div>` +
+        (addr ? `<div style="font-size:12px;color:#64748b;margin-top:2px">${esc(addr)}</div>` : '') +
+        (a.listing_count > 0 ? `<div style="font-size:12px;color:#115e59;margin-top:4px">${a.listing_count} ${a.listing_count === 1 ? 'property' : 'properties'} on Homeverb</div>` : '') +
+        `<a href="/estate-agents/${encodeURIComponent(a.slug)}" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#124E50">View agent</a></div>`;
+      L.marker([a.lat, a.lng], {
+        icon: L.divIcon({
+          className: 'hv-pin-wrap',
+          html: '<span class="hv-agent-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span>',
+          iconSize: [0, 0],
+        }),
+        zIndexOffset: -500,
+        title: a.name,
+      })
+        .bindPopup(html, { closeButton: false, offset: [0, -8] })
+        .addTo(group);
+    });
+  }, [agents, showAgents]);
 
   // Draw / measure overlays
   useEffect(() => {
@@ -319,6 +355,11 @@ export default function LeafletMap({
         <button type="button" className={`${btn} ${tool === 'measure' ? 'ring-2 ring-teal-600' : ''}`} onClick={() => startTool('measure')}>
           <Ruler className="h-3.5 w-3.5" /> Measure
         </button>
+        {agents && agents.length > 0 && (
+          <button type="button" className={`${btn} ${showAgents ? 'ring-2 ring-slate-700' : ''}`} onClick={() => setShowAgents((v) => !v)} aria-pressed={showAgents}>
+            Agents ({agents.length})
+          </button>
+        )}
         {(areaIds || (areaPolygon && areaPolygon.length > 2)) && (
           <button type="button" className={btn} onClick={clearArea}>
             <X className="h-3.5 w-3.5" /> Clear area
