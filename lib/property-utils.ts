@@ -93,3 +93,37 @@ export async function geocodeUK(q: string): Promise<{ lat: number; lng: number }
   } catch {}
   return null;
 }
+
+/** A drawn search area travels in the URL as "lat,lng;lat,lng;..." (4 decimal places, 3 to 60 corners, inside the UK). */
+export type Poly = [number, number][];
+
+export function parsePoly(raw: string): Poly | null {
+  if (!raw) return null;
+  const pts: Poly = [];
+  for (const part of raw.split(';').slice(0, 60)) {
+    const [a, b] = part.split(',').map(Number);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a < 49 || a > 61 || b < -9 || b > 2.5) return null;
+    pts.push([a, b]);
+  }
+  return pts.length >= 3 ? pts : null;
+}
+
+export function formatPoly(poly: Poly): string {
+  return poly.map(([a, b]) => `${a.toFixed(4)},${b.toFixed(4)}`).join(';');
+}
+
+export function pointInPoly(lat: number, lng: number, poly: Poly): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > lng !== yj > lng && lat < ((xj - xi) * (lng - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+export function polyBounds(poly: Poly) {
+  const lats = poly.map((p) => p[0]);
+  const lngs = poly.map((p) => p[1]);
+  return { minLat: Math.min(...lats), maxLat: Math.max(...lats), minLng: Math.min(...lngs), maxLng: Math.max(...lngs) };
+}

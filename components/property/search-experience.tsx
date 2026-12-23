@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { Building2, X, Map as MapIcon } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
 import { SearchBar, type Facets } from '@/components/property/search-bar';
+import { NearbyAgents, type NearbyAgent } from '@/components/property/nearby-agents';
+import { formatPoly, parsePoly } from '@/lib/property-utils';
 import { SearchControls, SortSelect, type ViewMode } from '@/components/property/search-controls';
 import { MapView, type MapProperty } from '@/components/property/map-view';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
@@ -24,6 +26,9 @@ export function SearchExperience({
   radiusApplied,
   radiusMissed,
   facets,
+  polygon,
+  agents,
+  agentsLocation,
 }: {
   properties: PropertyCardData[];
   totalCount: number;
@@ -33,6 +38,9 @@ export function SearchExperience({
   radiusApplied: boolean;
   radiusMissed: boolean;
   facets: Facets;
+  polygon: [number, number][] | null;
+  agents: NearbyAgent[];
+  agentsLocation: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,6 +57,23 @@ export function SearchExperience({
       document.body.style.overflow = '';
     };
   }, [view]);
+
+  const polyKey = polygon ? formatPoly(polygon) : '';
+  const stablePoly = useMemo(() => (polyKey ? parsePoly(polyKey) : null), [polyKey]);
+  const onPolygon = (pts: [number, number][] | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (pts && pts.length >= 3) {
+      // a drawn area replaces the place search
+      params.set('poly', formatPoly(pts.slice(0, 60)));
+      params.delete('location');
+      params.delete('radius');
+      params.delete('lat');
+      params.delete('lng');
+    } else {
+      params.delete('poly');
+    }
+    router.push(`/properties?${params.toString()}`);
+  };
 
   const visible = useMemo(() => {
     if (!areaIds) return properties;
@@ -129,7 +154,7 @@ export function SearchExperience({
           </div>
           <SearchBar facets={facets} resultCount={totalCount} pinned={false} />
           <div className="relative flex-1">
-            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
+            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} />
           </div>
         </div>
         <CompareBarWrapper />
@@ -155,6 +180,12 @@ export function SearchExperience({
 
   const notices = (
     <>
+      {polygon && (
+        <p className="mt-2 text-xs text-violet-800">
+          Showing homes inside the area you drew on the map.{' '}
+          <button type="button" onClick={() => onPolygon(null)} className="font-semibold underline">Clear area</button>
+        </p>
+      )}
       {radiusApplied && <p className="mt-2 text-xs text-slate-500">Showing homes within {searchParams.get('radius')} miles of {searchParams.get('location')}. Only listings with a map location are included.</p>}
       {radiusMissed && <p className="mt-2 text-xs text-amber-700">We couldn&apos;t find that location for a radius search, so we searched the text instead.</p>}
     </>
@@ -186,7 +217,7 @@ export function SearchExperience({
                 </div>
               </div>
               <div className={`${mobilePane === 'map' ? 'block' : 'hidden'} relative min-w-0 flex-1 lg:block`}>
-                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
+                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} />
               </div>
               <button
                 type="button"
@@ -232,6 +263,11 @@ export function SearchExperience({
               )}
             </>
           )}
+          {agents.length > 0 && (
+            <div className="mt-8 max-w-xl">
+              <NearbyAgents agents={agents} location={agentsLocation} />
+            </div>
+          )}
         </main>
         <CompareBarWrapper />
       </>
@@ -272,6 +308,7 @@ export function SearchExperience({
           </div>
 
           <aside className="space-y-4">
+            <NearbyAgents agents={agents} location={agentsLocation} />
             {listingType !== 'rent' && (
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="font-semibold text-slate-900">What can you afford?</h3>

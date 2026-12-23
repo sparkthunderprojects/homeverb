@@ -3,7 +3,8 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { SearchExperience } from '@/components/property/search-experience';
 import type { PropertyCardData } from '@/components/property/property-card';
-import { geocodeUK, haversineMiles } from '@/lib/property-utils';
+import { geocodeUK, haversineMiles, parsePoly, pointInPoly, polyBounds } from '@/lib/property-utils';
+import { AGENCY_COLS } from '@/lib/agency-utils';
 import { redirect } from 'next/navigation';
 import { looksNatural, parseNatural } from '@/lib/nl-search';
 
@@ -52,11 +53,15 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const pLat = Number(one(searchParams.lat));
   const pLng = Number(one(searchParams.lng));
   const pickedCentre = one(searchParams.lat) && one(searchParams.lng) && pLat > 49 && pLat < 61 && pLng > -9 && pLng < 2.5 ? { lat: pLat, lng: pLng } : null;
-  const center = radius && location ? pickedCentre || (await geocodeUK(location)) : null;
+  const poly = parsePoly(one(searchParams.poly));
+  const center = !poly && radius && location ? pickedCentre || (await geocodeUK(location)) : null;
 
   const applyBase = (qq: any) => {
     if (listingType === 'sale' || listingType === 'rent') qq = qq.eq('listing_type', listingType);
-    if (center) {
+    if (poly) {
+      const b = polyBounds(poly);
+      qq = qq.gte('latitude', b.minLat).lte('latitude', b.maxLat).gte('longitude', b.minLng).lte('longitude', b.maxLng);
+    } else if (center) {
       const dLat = radius / 69;
       const dLng = radius / (69 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
       qq = qq.gte('latitude', center.lat - dLat).lte('latitude', center.lat + dLat).gte('longitude', center.lng - dLng).lte('longitude', center.lng + dLng);
@@ -99,13 +104,17 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const [{ data, count }, facetRes] = await Promise.all([q.limit(200), facetQ]);
 
   let rows: any[] = data || [];
-  if (center) {
+  if (poly) {
+    rows = rows.filter((p) => p.latitude != null && p.longitude != null && pointInPoly(Number(p.latitude), Number(p.longitude), poly));
+  } else if (center) {
     rows = rows
       .filter((p) => p.latitude != null && p.longitude != null && haversineMiles(center.lat, center.lng, Number(p.latitude), Number(p.longitude)) <= radius);
   }
   let facetRows: any[] = facetRes?.data || [];
   const facetTruncated = facetRows.length >= FACET_CAP;
-  if (center) {
+  if (poly) {
+    facetRows = facetRows.filter((p) => p.latitude != null && p.longitude != null && pointInPoly(Number(p.latitude), Number(p.longitude), poly));
+  } else if (center) {
     facetRows = facetRows.filter((p) => p.latitude != null && p.longitude != null && haversineMiles(center.lat, center.lng, Number(p.latitude), Number(p.longitude)) <= radius);
   }
   const facets = {
@@ -125,16 +134,65 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const { data: townRows } = await supabase.from('properties').select('town').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
   const nearbyAreas = Array.from(new Set((townRows || []).map((r: any) => r.town as string))).sort().slice(0, 24);
 
+  // Estate agents in the area: nearest directory agencies to the middle of what was searched
+  let agentsNearby: any[] = [];
+  let agentsCentre: { lat: number; lng: number } | null = null;
+  if (poly || location) {
+    if (poly) {
+      const b = polyBounds(poly);
+      agentsCentre = { lat: (b.minLat + b.maxLat) / 2, lng: (b.minLng + b.maxLng) / 2 };
+    } else if (center) {
+      agentsCentre = center;
+    } else {
+      const withPos = rows.filter((p) => p.latitude != null && p.longitude != null);
+      if (withPos.length) {
+        agentsCentre = {
+          lat: withPos.reduce((a, p) => a + Number(p.latitude), 0) / withPos.length,
+          lng: withPos.reduce((a, p) => a + Number(p.longitude), 0) / withPos.length,
+        };
+      } else {
+        agentsCentre = await geocodeUK(location);
+      }
+    }
+    if (agentsCentre) {
+      const dLat = 8 / 69;
+      const dLng = 8 / (69 * Math.max(0.2, Math.cos((agentsCentre.lat * Math.PI) / 180)));
+      const { data: ag } = await supabase
+        .from('agency_directory_public')
+        .select(AGENCY_COLS)
+        .gte('latitude', agentsCentre.lat - dLat).lte('latitude', agentsCentre.lat + dLat)
+        .gte('longitude', agentsCentre.lng - dLng).lte('longitude', agentsCentre.lng + dLng)
+        .limit(80);
+      const c = agentsCentre;
+      agentsNearby = (ag || [])
+        .map((a: any) => ({
+          slug: a.slug as string,
+          name: a.name as string,
+          street: a.street as string | null,
+          city: a.city as string | null,
+          postcode: a.postcode as string | null,
+          claimed: Boolean(a.claimed),
+          listing_count: Number(a.listing_count) || 0,
+          miles: haversineMiles(c.lat, c.lng, Number(a.latitude), Number(a.longitude)),
+        }))
+        .sort((a: any, b: any) => (b.listing_count > 0 ? 1 : 0) - (a.listing_count > 0 ? 1 : 0) || a.miles - b.miles)
+        .slice(0, 6);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <PublicNav />
       <SearchExperience
         properties={properties}
-        totalCount={count ?? properties.length}
-        heading={`${listingType === 'rent' ? 'Properties to rent' : listingType === 'sale' ? 'Properties for sale' : 'Properties'}${location ? ` in ${location}` : ''}`}
+        totalCount={poly || center ? properties.length : (count ?? properties.length)}
+        heading={`${listingType === 'rent' ? 'Properties to rent' : listingType === 'sale' ? 'Properties for sale' : 'Properties'}${poly ? ' in your drawn area' : location ? ` in ${location}` : ''}`}
         nearbyAreas={nearbyAreas}
         listingType={listingType}
         facets={facets}
+        polygon={poly}
+        agents={agentsNearby}
+        agentsLocation={poly ? '' : location}
         radiusApplied={Boolean(center)}
         radiusMissed={Boolean(radius && location && !center)}
       />

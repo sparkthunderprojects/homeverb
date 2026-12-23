@@ -153,6 +153,8 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
       params.set('lat', lat);
       params.set('lng', lng);
     }
+    const poly = searchParams.get('poly');
+    if (poly) params.set('poly', poly);
     const sort = searchParams.get('sort');
     if (sort) params.set('sort', sort);
     const qs = params.toString();

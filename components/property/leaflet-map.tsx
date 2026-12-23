@@ -82,6 +82,8 @@ export default function LeafletMap({
   highlightedId,
   onHover,
   onAreaChange,
+  areaPolygon,
+  onPolygon,
   overlayLeft,
   minimal,
 }: {
@@ -89,6 +91,9 @@ export default function LeafletMap({
   highlightedId?: string | null;
   onHover?: (id: string | null) => void;
   onAreaChange?: (ids: string[] | null) => void;
+  /** The drawn search area currently in the URL; drawn on the map and used for a real search on the server */
+  areaPolygon?: [number, number][] | null;
+  onPolygon?: (pts: [number, number][] | null) => void;
   overlayLeft?: React.ReactNode;
   minimal?: boolean;
 }) {
@@ -99,6 +104,7 @@ export default function LeafletMap({
   const toolLayerRef = useRef<L.LayerGroup | null>(null);
   const areaLayerRef = useRef<L.Polygon | null>(null);
   const fittedKey = useRef<string>('');
+  const drawnKey = useRef<string>('');
 
   const [coords, setCoords] = useState<Record<string, [number, number]>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -239,14 +245,37 @@ export default function LeafletMap({
     return d;
   }, [points]);
 
+  // Keep the drawn shape in step with the URL (shared links, back button, clear)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || areaPolygon === undefined) return;
+    const key = areaPolygon ? areaPolygon.map((q) => `${q[0].toFixed(4)},${q[1].toFixed(4)}`).join(';') : '';
+    if (key === drawnKey.current && (key === '' || areaLayerRef.current)) return;
+    areaLayerRef.current?.remove();
+    areaLayerRef.current = null;
+    drawnKey.current = key;
+    if (areaPolygon) {
+      const poly = L.polygon(areaPolygon, { color: '#7c3aed', weight: 2, fillOpacity: 0.1 }).addTo(map);
+      areaLayerRef.current = poly;
+      map.fitBounds(poly.getBounds(), { padding: [40, 40] });
+    }
+  }, [areaPolygon]);
+
   const finishDraw = () => {
     const map = mapRef.current;
     if (!map || points.length < 3) return;
     areaLayerRef.current?.remove();
     areaLayerRef.current = L.polygon(points, { color: '#7c3aed', weight: 2, fillOpacity: 0.1 }).addTo(map);
-    const ids = properties.filter((p) => coords[p.id] && inPolygon(coords[p.id], points)).map((p) => p.id);
-    setAreaIds(new Set(ids));
-    onAreaChange?.(ids);
+    if (onPolygon) {
+      // real search: the shape goes into the URL and the server returns every home inside it
+      const pts = points.map((pt) => [pt.lat, pt.lng] as [number, number]);
+      drawnKey.current = pts.map((q) => `${q[0].toFixed(4)},${q[1].toFixed(4)}`).join(';');
+      onPolygon(pts);
+    } else {
+      const ids = properties.filter((p) => coords[p.id] && inPolygon(coords[p.id], points)).map((p) => p.id);
+      setAreaIds(new Set(ids));
+      onAreaChange?.(ids);
+    }
     setTool('none');
     setPoints([]);
   };
@@ -256,6 +285,8 @@ export default function LeafletMap({
     areaLayerRef.current = null;
     setAreaIds(null);
     onAreaChange?.(null);
+    drawnKey.current = '';
+    onPolygon?.(null);
     setSelectedId(null);
   };
 
@@ -288,7 +319,7 @@ export default function LeafletMap({
         <button type="button" className={`${btn} ${tool === 'measure' ? 'ring-2 ring-teal-600' : ''}`} onClick={() => startTool('measure')}>
           <Ruler className="h-3.5 w-3.5" /> Measure
         </button>
-        {areaIds && (
+        {(areaIds || (areaPolygon && areaPolygon.length > 2)) && (
           <button type="button" className={btn} onClick={clearArea}>
             <X className="h-3.5 w-3.5" /> Clear area
           </button>

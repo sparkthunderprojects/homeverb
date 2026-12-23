@@ -153,7 +153,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
     setSugOpen(false);
     setSugs([]);
     // lat/lng keep "Newport, Shropshire" apart from "Newport, Wales" when searching by radius
-    go({ location: x.value, lat: x.lat ? x.lat.toFixed(4) : '', lng: x.lng ? x.lng.toFixed(4) : '' });
+    go({ poly: '', location: x.value, lat: x.lat ? x.lat.toFixed(4) : '', lng: x.lng ? x.lng.toFixed(4) : '' });
   };
 
   const [typeOpen, setTypeOpen] = useState(false);
@@ -190,7 +190,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
             e.preventDefault();
             if (sugOpen && active >= 0 && sugs[active]) return pick(sugs[active]);
             setSugOpen(false);
-            go({ location: loc.trim(), lat: '', lng: '' });
+            go({ poly: '', location: loc.trim(), lat: '', lng: '' });
           }}
         >
           <div className="relative flex h-10 w-full items-center rounded-md bg-white">
@@ -218,7 +218,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
               aria-expanded={sugOpen && sugs.length > 0}
               aria-autocomplete="list"
               autoComplete="off"
-              placeholder="Town, postcode or area"
+              placeholder={sp.get('poly') ? 'Drawn area on map' : 'Town, postcode or area'}
               aria-label="Location"
               className="h-full w-full rounded-md bg-transparent pl-9 pr-8 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
             />
@@ -228,7 +228,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
                 aria-label="Clear location"
                 onClick={() => {
                   setLoc('');
-                  go({ location: '', radius: '', lat: '', lng: '' });
+                  go({ location: '', radius: '', lat: '', lng: '', poly: '' });
                 }}
                 className="absolute right-2 rounded p-1 text-slate-500 hover:text-slate-900"
               >
@@ -256,7 +256,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
           )}
         </form>
 
-        <Sel label="Search radius" value={radius} onChange={(v) => go({ radius: v })} className="hidden md:block">
+        <Sel label="Search radius" value={radius} onChange={(v) => go({ radius: v, poly: '' })} className="hidden md:block">
           <option value="">This area only</option>
           {RADIUS.map((r) => (
             <option key={r} value={r}>
