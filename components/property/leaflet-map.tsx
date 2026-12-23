@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { SaveButton } from '@/components/property/saved-provider';
 import { Bed, Bath, Layers, PenLine, Ruler, X, Check } from 'lucide-react';
 import type { MapProperty } from '@/components/property/map-view';
+import { placesInBounds, supermarketsInBounds, type Place, type PlaceKind } from '@/lib/places';
 
 type Tool = 'none' | 'draw' | 'measure';
 type BaseLayer = 'street' | 'light' | 'satellite';
@@ -25,13 +26,53 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; className?: s
   },
 };
 
-type Detail = 'crime' | 'noise' | 'air' | 'cycling';
-const DETAILS: { id: Detail; label: string; blurb: string; colour: string }[] = [
-  { id: 'crime', label: 'Crime', blurb: 'Reported crimes by street (zoom in)', colour: '#dc2626' },
-  { id: 'noise', label: 'Road noise', blurb: 'Modelled road noise, England', colour: '#ea580c' },
-  { id: 'air', label: 'Air quality', blurb: 'Nitrogen dioxide, yearly average', colour: '#4f46e5' },
-  { id: 'cycling', label: 'Cycling', blurb: 'Cycle routes and lanes', colour: '#0d9488' },
+type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'supermarkets' | 'flood' | 'listed' | 'conservation';
+const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb: string; colour: string }[] }[] = [
+  {
+    title: 'Map details',
+    items: [
+      { id: 'crime', label: 'Crime', blurb: 'Reported crimes by street (zoom in)', colour: '#dc2626' },
+      { id: 'noise', label: 'Road noise', blurb: 'Modelled road noise, England', colour: '#ea580c' },
+      { id: 'air', label: 'Air quality', blurb: 'Nitrogen dioxide, yearly average', colour: '#4f46e5' },
+      { id: 'cycling', label: 'Cycling', blurb: 'Cycle routes and lanes', colour: '#0d9488' },
+    ],
+  },
+  {
+    title: 'Nearby places',
+    items: [
+      { id: 'stations', label: 'Train and tube stations', blurb: 'Rail, underground, tram and metro', colour: '#2563eb' },
+      { id: 'schools', label: 'Schools', blurb: 'Primary, secondary and more', colour: '#d97706' },
+      { id: 'gps', label: 'GP surgeries', blurb: 'NHS GP practices', colour: '#059669' },
+      { id: 'hospitals', label: 'Hospitals', blurb: 'NHS and private hospital sites', colour: '#e11d48' },
+      { id: 'supermarkets', label: 'Supermarkets', blurb: 'From OpenStreetMap, zoom in', colour: '#0891b2' },
+    ],
+  },
+  {
+    title: 'Planning and risk',
+    items: [
+      { id: 'flood', label: 'Flood zones', blurb: 'Rivers and sea, zones 2 and 3', colour: '#2563eb' },
+      { id: 'listed', label: 'Listed buildings', blurb: 'Grades I, II* and II', colour: '#92400e' },
+      { id: 'conservation', label: 'Conservation areas', blurb: 'Only where councils publish them', colour: '#a16207' },
+    ],
+  },
 ];
+const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, supermarkets: false, flood: false, listed: false, conservation: false };
+type PlaceKey = PlaceKind | 'supermarkets';
+const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: string; glyph: string }> = {
+  stations: { colour: '#2563eb', minZoom: 11, label: 'Stations', glyph: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>' },
+  schools: { colour: '#d97706', minZoom: 13, label: 'Schools', glyph: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>' },
+  gps: { colour: '#059669', minZoom: 13, label: 'GP surgeries', glyph: '<path d="M12 5v14M5 12h14"/>' },
+  hospitals: { colour: '#e11d48', minZoom: 11, label: 'Hospitals', glyph: '<path d="M7 5v14M17 5v14M7 12h10"/>' },
+  supermarkets: { colour: '#0891b2', minZoom: 14, label: 'Supermarkets', glyph: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/>' },
+};
+const PLACE_MAX = 250;
+type LayerInfo = { status: 'zoom' | 'loading' | 'ok' | 'error'; count?: number; capped?: boolean };
+const PLANNING: Record<'flood' | 'listed' | 'conservation', { dataset: string; minZoom: number; limit: number }> = {
+  flood: { dataset: 'flood-risk-zone', minZoom: 14, limit: 500 },
+  listed: { dataset: 'listed-building', minZoom: 15, limit: 500 },
+  conservation: { dataset: 'conservation-area', minZoom: 13, limit: 200 },
+};
+const escHtml = (t: string) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const NOISE_WMS = 'https://environment.data.gov.uk/spatialdata/road-noise-all-metrics-england-round-4/wms';
 const AIR_WMS = 'https://ukair.maps.rcdo.co.uk/ukairserver/services/aq_amb_2024/NO2_viridis/MapServer/WMSServer';
 const CYCLE_TILES = 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png';
@@ -137,10 +178,13 @@ export default function LeafletMap({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [base, setBase] = useState<BaseLayer>('street');
   const [layersOpen, setLayersOpen] = useState(false);
-  const [details, setDetails] = useState<Record<Detail, boolean>>({ crime: false, noise: false, air: false, cycling: false });
+  const [details, setDetails] = useState<Record<Detail, boolean>>(ALL_OFF);
   const [crimeInfo, setCrimeInfo] = useState<{ status: 'idle' | 'zoom' | 'loading' | 'ok' | 'toolarge' | 'error'; count?: number; month?: string }>({ status: 'idle' });
   const overlayRefs = useRef<Partial<Record<Detail, L.Layer>>>({});
   const crimeLayerRef = useRef<L.LayerGroup | null>(null);
+  const placeLayerRef = useRef<L.LayerGroup | null>(null);
+  const planLayerRefs = useRef<Partial<Record<'flood' | 'listed' | 'conservation', L.LayerGroup>>>({});
+  const [layerInfo, setLayerInfo] = useState<Partial<Record<Detail, LayerInfo>>>({});
   const [tool, setTool] = useState<Tool>('none');
   const [points, setPoints] = useState<L.LatLng[]>([]);
   const [areaIds, setAreaIds] = useState<Set<string> | null>(null);
@@ -352,6 +396,166 @@ export default function LeafletMap({
     };
   }, [details.crime]);
 
+  // Nearby places: static open data (stations, schools, GPs, hospitals) and live supermarkets
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!placeLayerRef.current) placeLayerRef.current = L.layerGroup().addTo(map);
+    const group = placeLayerRef.current;
+    const kinds = (Object.keys(PLACE_STYLE) as PlaceKey[]).filter((k) => details[k]);
+    if (!kinds.length) {
+      group.clearLayers();
+      setLayerInfo((cur) => {
+        const next = { ...cur };
+        (Object.keys(PLACE_STYLE) as PlaceKey[]).forEach((k) => delete next[k]);
+        return next;
+      });
+      return;
+    }
+    let ctl: AbortController | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const load = async () => {
+      ctl?.abort();
+      const mine = (ctl = new AbortController());
+      const z = map.getZoom();
+      const b = map.getBounds();
+      const bounds = { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() };
+      const c = map.getCenter();
+      const info: Partial<Record<Detail, LayerInfo>> = {};
+      const shown: Place[] = [];
+      await Promise.all(
+        kinds.map(async (k) => {
+          if (z < PLACE_STYLE[k].minZoom) {
+            info[k] = { status: 'zoom' };
+            return;
+          }
+          try {
+            const list = k === 'supermarkets' ? await supermarketsInBounds(bounds, mine.signal) : await placesInBounds(k, bounds);
+            const near = list.map((p) => ({ p, d: (p.lat - c.lat) ** 2 + (p.lng - c.lng) ** 2 })).sort((a, d) => a.d - d.d).slice(0, PLACE_MAX);
+            near.forEach((x) => shown.push(x.p));
+            info[k] = { status: 'ok', count: list.length, capped: list.length > PLACE_MAX };
+          } catch (e: any) {
+            if (e?.name === 'AbortError') return;
+            info[k] = { status: 'error' };
+          }
+        }),
+      );
+      if (mine.signal.aborted) return;
+      group.clearLayers();
+      shown.forEach((p) => {
+        const st = PLACE_STYLE[p.kind as PlaceKey];
+        const links = (p.link || []).map((l) => `<a href="${escHtml(l.href)}" target="_blank" rel="noopener noreferrer" style="color:#124E50;font-weight:600;margin-right:10px">${escHtml(l.label)}</a>`).join('');
+        const html = `<div style="font-family:system-ui,sans-serif;min-width:170px;max-width:230px"><div style="font-weight:700;font-size:13px;color:#0f172a">${escHtml(p.name)}</div>${p.detail ? `<div style="font-size:12px;color:#64748b;margin-top:2px">${escHtml(p.detail)}</div>` : ''}${links ? `<div style="font-size:12px;margin-top:6px">${links}</div>` : ''}</div>`;
+        L.marker([p.lat, p.lng], {
+          icon: L.divIcon({
+            className: 'hv-pin-wrap',
+            html: `<span class="hv-place-pin" style="background:${st.colour}" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${st.glyph}</svg></span>`,
+            iconSize: [0, 0],
+          }),
+          zIndexOffset: -300,
+          title: p.name,
+        })
+          .bindPopup(html, { closeButton: false, offset: [0, -8] })
+          .addTo(group);
+      });
+      setLayerInfo((cur) => ({ ...cur, ...info }));
+    };
+    const soon = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(load, 350);
+    };
+    map.on('moveend', soon);
+    load();
+    return () => {
+      map.off('moveend', soon);
+      if (timer) clearTimeout(timer);
+      ctl?.abort();
+    };
+  }, [details.stations, details.schools, details.gps, details.hospitals, details.supermarkets]);
+
+  // Planning and risk: flood zones, listed buildings, conservation areas (planning.data.gov.uk)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const ids = (['flood', 'conservation', 'listed'] as const).filter((id) => details[id]);
+    (['flood', 'conservation', 'listed'] as const).forEach((id) => {
+      if (!details[id] && planLayerRefs.current[id]) {
+        planLayerRefs.current[id]!.remove();
+        delete planLayerRefs.current[id];
+        setLayerInfo((cur) => {
+          const n = { ...cur };
+          delete n[id];
+          return n;
+        });
+      }
+    });
+    if (!ids.length) return;
+    const ctls: Partial<Record<string, AbortController>> = {};
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const loadOne = async (id: 'flood' | 'listed' | 'conservation') => {
+      const cfg = PLANNING[id];
+      let group = planLayerRefs.current[id];
+      if (!group) group = planLayerRefs.current[id] = L.layerGroup().addTo(map);
+      if (map.getZoom() < cfg.minZoom) {
+        group.clearLayers();
+        setLayerInfo((cur) => ({ ...cur, [id]: { status: 'zoom' } }));
+        return;
+      }
+      ctls[id]?.abort();
+      const ctl = (ctls[id] = new AbortController());
+      setLayerInfo((cur) => ({ ...cur, [id]: { ...(cur[id] || {}), status: 'loading' } as LayerInfo }));
+      const b = map.getBounds();
+      const w = b.getWest(), e = b.getEast(), so = b.getSouth(), n = b.getNorth();
+      const geom = `POLYGON((${w} ${so},${e} ${so},${e} ${n},${w} ${n},${w} ${so}))`;
+      try {
+        const r = await fetch(`https://www.planning.data.gov.uk/entity.geojson?dataset=${cfg.dataset}&geometry=${encodeURIComponent(geom)}&geometry_relation=intersects&limit=${cfg.limit}`, { signal: ctl.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j: any = await r.json();
+        const feats: any[] = j.features || [];
+        group.clearLayers();
+        if (id === 'flood') {
+          feats.sort((a, c) => Number(a.properties['flood-risk-level']) - Number(c.properties['flood-risk-level']));
+          L.geoJSON(feats as any, {
+            style: (f: any) => (Number(f?.properties?.['flood-risk-level']) >= 3 ? { color: '#1d4ed8', weight: 0.6, fillColor: '#2563eb', fillOpacity: 0.5 } : { color: '#60a5fa', weight: 0.6, fillColor: '#93c5fd', fillOpacity: 0.4 }),
+            onEachFeature: (f: any, layer: L.Layer) => layer.bindTooltip(`Flood zone ${f.properties['flood-risk-level']}${Number(f.properties['flood-risk-level']) >= 3 ? ' (higher chance)' : ''}`, { sticky: true }),
+          }).addTo(group);
+        } else if (id === 'conservation') {
+          L.geoJSON(feats as any, {
+            style: { color: '#a16207', weight: 1.5, fillColor: '#ca8a04', fillOpacity: 0.25 },
+            onEachFeature: (f: any, layer: L.Layer) => layer.bindTooltip(`Conservation area${f.properties.name ? `: ${escHtml(f.properties.name)}` : ''}`, { sticky: true }),
+          }).addTo(group);
+        } else {
+          feats.forEach((f) => {
+            const [lng, lat] = f.geometry?.coordinates || [];
+            if (lat == null) return;
+            const grade = String(f.properties['listed-building-grade'] || '');
+            const colour = grade === 'I' ? '#991b1b' : grade === 'II*' ? '#d97706' : '#78716c';
+            const doc = String(f.properties['documentation-url'] || '');
+            const link = doc.startsWith('https://historicengland.org.uk/') ? `<a href="${escHtml(doc)}" target="_blank" rel="noopener noreferrer" style="color:#124E50;font-weight:600;font-size:12px">Historic England entry</a>` : '';
+            L.circleMarker([lat, lng], { radius: 5, color: '#fff', weight: 1, fillColor: colour, fillOpacity: 0.9 })
+              .bindPopup(`<div style="font-family:system-ui,sans-serif"><div style="font-weight:700;font-size:13px">${escHtml(f.properties.name || 'Listed building')}</div><div style="font-size:12px;color:#64748b;margin:2px 0 4px">Grade ${escHtml(grade || 'unknown')} listed</div>${link}</div>`, { closeButton: false })
+              .addTo(group!);
+          });
+        }
+        setLayerInfo((cur) => ({ ...cur, [id]: { status: 'ok', count: feats.length, capped: feats.length >= cfg.limit } }));
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') setLayerInfo((cur) => ({ ...cur, [id]: { status: 'error' } }));
+      }
+    };
+    const loadAll = () => ids.forEach((id) => loadOne(id));
+    const soon = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(loadAll, 500);
+    };
+    map.on('moveend', soon);
+    loadAll();
+    return () => {
+      map.off('moveend', soon);
+      if (timer) clearTimeout(timer);
+      Object.values(ctls).forEach((c) => c?.abort());
+    };
+  }, [details.flood, details.listed, details.conservation]);
+
   // Estate agent pins (smaller, navy, drawn under the property pins)
   useEffect(() => {
     const group = agentLayerRef.current;
@@ -496,7 +700,7 @@ export default function LeafletMap({
           <Layers className="h-3.5 w-3.5" /> Layers
         </button>
         {layersOpen && (
-          <div className="mt-2 w-[290px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl bg-white text-sm shadow-xl ring-1 ring-black/5">
+          <div className="mt-2 flex max-h-[calc(100dvh-9rem)] w-[290px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl bg-white text-sm shadow-xl ring-1 ring-black/5"><div className="min-h-0 flex-1 overflow-y-auto">
             <div className="flex items-center justify-between px-4 pb-1 pt-3">
               <span className="text-base font-bold text-slate-900">Layers</span>
               <button type="button" aria-label="Close layers" onClick={() => setLayersOpen(false)} className="rounded-full p-1 text-slate-500 hover:bg-slate-100">
@@ -519,32 +723,35 @@ export default function LeafletMap({
                 ))}
               </div>
             </div>
-            <div className="border-t border-slate-100 px-4 pb-3 pt-3">
-              <div className="mb-2 text-xs font-semibold text-slate-500">Map details</div>
-              <div className="space-y-1.5">
-                {DETAILS.map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    role="switch"
-                    aria-checked={details[d.id]}
-                    onClick={() => setDetails((cur) => ({ ...cur, [d.id]: !cur[d.id] }))}
-                    className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left ${details[d.id] ? 'border-slate-800 bg-slate-50' : 'border-slate-200 hover:bg-slate-50'}`}
-                  >
-                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: d.colour }} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-slate-900">{d.label}</span>
-                      <span className="block truncate text-[11px] text-slate-500">{d.blurb}</span>
-                    </span>
-                    <span className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${details[d.id] ? 'bg-slate-800' : 'bg-slate-300'}`}>
-                      <span className={`h-4 w-4 rounded-full bg-white transition ${details[d.id] ? 'translate-x-4' : ''}`} />
-                    </span>
-                  </button>
-                ))}
+            {DETAIL_GROUPS.map((g) => (
+              <div key={g.title} className="border-t border-slate-100 px-4 pb-3 pt-3">
+                <div className="mb-2 text-xs font-semibold text-slate-500">{g.title}</div>
+                <div className="space-y-1.5">
+                  {g.items.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      role="switch"
+                      aria-checked={details[d.id]}
+                      onClick={() => setDetails((cur) => ({ ...cur, [d.id]: !cur[d.id] }))}
+                      className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left ${details[d.id] ? 'border-slate-800 bg-slate-50' : 'border-slate-200 hover:bg-slate-50'}`}
+                    >
+                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: d.colour }} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-slate-900">{d.label}</span>
+                        <span className="block truncate text-[11px] text-slate-500">{d.blurb}</span>
+                      </span>
+                      <span className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${details[d.id] ? 'bg-slate-800' : 'bg-slate-300'}`}>
+                        <span className={`h-4 w-4 rounded-full bg-white transition ${details[d.id] ? 'translate-x-4' : ''}`} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
+            ))}
             </div>
             <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-              <button type="button" onClick={() => setDetails({ crime: false, noise: false, air: false, cycling: false })} className="text-sm font-semibold text-slate-700 underline decoration-red-500 underline-offset-4">
+              <button type="button" onClick={() => setDetails(ALL_OFF)} className="text-sm font-semibold text-slate-700 underline decoration-red-500 underline-offset-4">
                 Clear all
               </button>
               <button type="button" onClick={() => setLayersOpen(false)} className="rounded-full bg-[#124E50] px-6 py-2 text-sm font-bold text-white">
@@ -590,8 +797,8 @@ export default function LeafletMap({
       )}
 
       {/* selected property card */}
-      {(details.crime || details.noise || details.air || details.cycling) && (
-        <div className="absolute bottom-10 left-3 z-[500] max-w-[250px] space-y-1.5 rounded-xl bg-white/95 p-3 text-[11px] leading-snug text-slate-700 shadow ring-1 ring-black/5">
+      {Object.values(details).some(Boolean) && (
+        <div className="absolute bottom-10 left-3 z-[500] max-h-[45%] max-w-[250px] space-y-1.5 overflow-y-auto rounded-xl bg-white/95 p-3 text-[11px] leading-snug text-slate-700 shadow ring-1 ring-black/5">
           {details.crime && (
             <div>
               <div className="font-semibold text-slate-900">Crime{crimeInfo.month ? `, ${prettyMonth(crimeInfo.month)}` : ''}</div>
@@ -616,6 +823,40 @@ export default function LeafletMap({
             <div>
               <div className="font-semibold text-slate-900">Air quality, 2024</div>
               <div>Nitrogen dioxide, 1 km squares. Purple is lower, yellow is higher. Modelled background level, not street level.</div>
+            </div>
+          )}
+          {(Object.keys(PLACE_STYLE) as PlaceKey[]).filter((k) => details[k]).map((k) => {
+            const st = PLACE_STYLE[k];
+            const li = layerInfo[k];
+            return (
+              <div key={k}>
+                <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: st.colour }} />
+                  {st.label}
+                </div>
+                {(!li || li.status === 'loading') && <div>Loading…</div>}
+                {li?.status === 'zoom' && <div>Zoom in to see {st.label.toLowerCase()}.</div>}
+                {li?.status === 'error' && <div>{k === 'supermarkets' ? 'Shop data is busy right now. Try again shortly.' : 'This data could not be loaded.'}</div>}
+                {li?.status === 'ok' && <div>{li.count?.toLocaleString()} in view{li.capped ? `, showing the ${PLACE_MAX} nearest the centre. Zoom in for the rest.` : '.'}{k === 'schools' ? ' Ratings are on each school\'s Ofsted page.' : ''}</div>}
+              </div>
+            );
+          })}
+          {details.flood && (
+            <div>
+              <div className="font-semibold text-slate-900">Flood zones (rivers and sea)</div>
+              {layerInfo.flood?.status === 'zoom' ? <div>Zoom in to see flood zones.</div> : layerInfo.flood?.status === 'error' ? <div>Flood data could not be loaded.</div> : <div>Dark blue is zone 3 (higher chance), light blue is zone 2. Environment Agency data. This does not cover surface water or groundwater, so check gov.uk before buying.{layerInfo.flood?.capped ? ' Zoom in for the rest.' : ''}</div>}
+            </div>
+          )}
+          {details.listed && (
+            <div>
+              <div className="font-semibold text-slate-900">Listed buildings</div>
+              {layerInfo.listed?.status === 'zoom' ? <div>Zoom in closer to see listed buildings.</div> : layerInfo.listed?.status === 'error' ? <div>Listing data could not be loaded.</div> : <div>Dark red is grade I, orange is II*, grey is II. Historic England data.{layerInfo.listed?.capped ? ' More in view, zoom in.' : ''}</div>}
+            </div>
+          )}
+          {details.conservation && (
+            <div>
+              <div className="font-semibold text-slate-900">Conservation areas</div>
+              {layerInfo.conservation?.status === 'zoom' ? <div>Zoom in to see conservation areas.</div> : layerInfo.conservation?.status === 'error' ? <div>Data could not be loaded.</div> : <div>Shown only where the council has published its boundary. Not seeing one does not mean a home is outside one, so ask the council.</div>}
             </div>
           )}
           {details.cycling && (

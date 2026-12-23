@@ -16,6 +16,7 @@ import { PriceInsights } from '@/components/property/price-insights';
 import { CostToBuy } from '@/components/property/cost-to-buy';
 import { OfferPlanner } from '@/components/property/offer-planner';
 import { AreaChecks } from '@/components/property/area-checks';
+import { NearbyPlaces } from '@/components/property/nearby-places';
 import { ResponseBadge } from '@/components/property/response-badge';
 import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
 import { AskProperty } from '@/components/property/ask-property';
@@ -239,6 +240,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
         <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
         <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
+        <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
       </div>
