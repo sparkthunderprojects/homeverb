@@ -80,17 +80,6 @@ export function SearchExperience({
   const pageItems = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   useEffect(() => setPage(1), [properties, areaIds]);
 
-  const setMaxPrice = (v: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (v) params.set('max_price', v);
-    else params.delete('max_price');
-    router.push(`/properties?${params.toString()}`);
-  };
-  const isRent = searchParams.get('listing_type') === 'rent';
-  const priceOptions = isRent
-    ? [500, 750, 1000, 1500, 2000, 3000]
-    : [100000, 200000, 300000, 400000, 500000, 750000, 1000000];
-
   const empty = (
     <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-20 text-center">
       <Building2 className="mb-3 h-12 w-12 text-slate-300" />
@@ -127,19 +116,6 @@ export function SearchExperience({
                 {visible.length} of {totalCount}
               </span>
             </div>
-            <FilterPanel resultCount={totalCount} />
-            <select
-              value={searchParams.get('max_price') || ''}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none"
-            >
-              <option value="">Max price</option>
-              {priceOptions.map((p) => (
-                <option key={p} value={p}>
-                  £{p.toLocaleString()}
-                </option>
-              ))}
-            </select>
             <SortSelect />
             <button
               type="button"
@@ -149,6 +125,7 @@ export function SearchExperience({
               <MapIcon className="h-4 w-4" /> Map + list
             </button>
           </div>
+          <SearchBar resultCount={totalCount} pinned={false} />
           <div className="relative flex-1">
             <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} onAreaChange={setAreaIds} />
           </div>
@@ -172,7 +149,6 @@ export function SearchExperience({
     </div>
   );
 
-  const toolbar = makeToolbar(true);
   const listToolbar = makeToolbar(false);
 
   const notices = (
@@ -187,11 +163,12 @@ export function SearchExperience({
     return (
       <>
         <div className="flex h-[calc(100dvh-116px)] flex-col sm:h-[calc(100dvh-64px)]">
+          <SearchBar resultCount={totalCount} pinned={false} />
           <div className="border-b border-slate-200 bg-white px-3 py-2.5 sm:px-4">
             <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
               <h1 className="text-lg font-bold tracking-tight text-slate-900">{heading}</h1>
             </div>
-            {toolbar}
+            {listToolbar}
             {areaBanner && <div className="mt-2">{areaBanner}</div>}
             {notices}
           </div>

@@ -37,7 +37,7 @@ function Sel({ label, value, onChange, children, className = '' }: { label: stri
 }
 
 /** Rightmove-style search bar that stays pinned under the site header while the results scroll. */
-export function SearchBar({ resultCount }: { resultCount: number }) {
+export function SearchBar({ resultCount, pinned = true }: { resultCount: number; pinned?: boolean }) {
   const router = useRouter();
   const sp = useSearchParams();
 
@@ -89,7 +89,7 @@ export function SearchBar({ resultCount }: { resultCount: number }) {
   const to = <span className="hidden text-sm text-teal-200 md:inline">to</span>;
 
   return (
-    <div className="sticky top-[116px] z-30 bg-[#0B2F31] shadow-md sm:top-16">
+    <div className={`${pinned ? 'sticky top-[116px] sm:top-16' : 'relative'} z-30 bg-[#0B2F31] shadow-md`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 gap-y-1 px-3 py-2 sm:px-6 lg:px-8">
         <form
           className="flex min-w-0 flex-1 basis-56 items-center md:max-w-[22rem] md:flex-none"
