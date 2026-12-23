@@ -54,6 +54,9 @@ export function AgentLoginForm({
             placeholder="••••••••"
           />
         </div>
+        <p className="text-right text-sm">
+          <a href="/forgot-password" className="text-slate-600 underline underline-offset-4 hover:text-slate-900">Forgot your password?</a>
+        </p>
         <button
           type="submit"
           className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
