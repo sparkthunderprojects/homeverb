@@ -79,7 +79,7 @@ export default async function CommercialListingPage({ params }: { params: { id: 
   const vat = property.vat_applicable === true ? 'Applicable' : property.vat_applicable === false ? 'Not applicable' : null;
 
   const mapProps = [{
-    id: property.id, title: property.title, price: property.price, display_price: property.display_price,
+    id: property.id, title: property.title, price: property.price, display_price: property.price ? `£${Number(property.price).toLocaleString('en-GB')}${property.listing_type === 'rent' ? ' pa' : ''}` : null,
     listing_type: property.listing_type, status: property.status, property_type: property.property_type,
     bedrooms: null, bathrooms: null, town: property.town, postcode: property.postcode,
     address_line_1: property.address_line_1, latitude: property.latitude ?? null, longitude: property.longitude ?? null, images,
@@ -231,7 +231,7 @@ export default async function CommercialListingPage({ params }: { params: { id: 
                 <span className="min-w-0 text-sm"><span className="block text-xs text-slate-500">Your contact</span><span className="block truncate font-semibold text-slate-900">{property.negotiator.full_name}</span><span className="block truncate text-xs text-slate-500">{property.negotiator.job_title || agent?.name}</span></span>
               </Link>
             )}
-            <EnquiryForm profileId={property.negotiator?.id ?? null} propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure ?? null} />
+            <EnquiryForm profileId={property.negotiator?.id ?? null} propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure ?? null} commercial />
             <ResponseBadge agentId={agent?.id} />
             {branch?.name && <p className="px-1 text-xs text-slate-500">Marketed by {agent?.name}, {branch.name}</p>}
             <div className="flex flex-wrap gap-2"><AddToShortlist propertyId={property.id} /></div>

@@ -16,6 +16,7 @@ export function EnquiryForm({
   profileId = null,
   listingType = 'sale',
   tenure = null,
+  commercial = false,
 }: {
   propertyId: string;
   agencyId: string | null;
@@ -26,6 +27,7 @@ export function EnquiryForm({
   profileId?: string | null;
   listingType?: string;
   tenure?: string | null;
+  commercial?: boolean;
 }) {
   const [kind, setKind] = useState<'enquiry' | 'viewing'>('enquiry');
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '' });
@@ -67,7 +69,7 @@ export function EnquiryForm({
       if (!slot) { setState('idle'); return; }
       const { error: e2 } = await createSupabaseBrowserClient().rpc('book_viewing', {
         p_property: propertyId, p_slot: slot, p_name: f.name.trim(), p_email: f.email.trim(), p_phone: f.phone.trim(), p_message: f.message.trim(),
-        p_position: about.position, p_mortgage: about.mortgage, p_timeframe: about.timeframe,
+        p_position: commercial ? '' : about.position, p_mortgage: commercial ? '' : about.mortgage, p_timeframe: commercial ? '' : about.timeframe,
       });
       if (e2) { if (/slot unavailable/.test(e2.message)) { setSlots(null); setSlot(''); } setState('error'); return; }
       setState('done');
@@ -86,14 +88,18 @@ export function EnquiryForm({
       phone: f.phone.trim() || null,
       message,
       kind,
-      buyer_position: about.position || null,
-      mortgage_status: about.mortgage || null,
-      move_timeframe: about.timeframe || null,
+      buyer_position: (!commercial && about.position) || null,
+      mortgage_status: (!commercial && about.mortgage) || null,
+      move_timeframe: (!commercial && about.timeframe) || null,
     });
     setState(error ? 'error' : 'done');
   };
 
-  const CHIPS = listingType === 'rent'
+  const CHIPS = commercial
+    ? (listingType === 'rent'
+      ? ['What are the lease terms?', 'Is the rent negotiable?', 'What is the service charge?', 'What are the business rates?', 'Is VAT payable?', 'When is it available from?']
+      : ['Is the price negotiable?', 'Is it sold with vacant possession?', 'What is the current income?', 'What are the business rates?', 'Is VAT payable?', 'Can I arrange a viewing?'])
+    : listingType === 'rent'
     ? ['Are pets allowed?', 'What is the deposit and are there fees?', 'When is it available from?', 'Are bills included?', 'What is the minimum tenancy?', 'Is it furnished?']
     : ['Is the price negotiable?', 'Is there a chain?', 'Have any offers been made?', 'Why are the owners selling?', "What's included in the sale?", 'How old is the boiler?', 'What broadband is available?', ...(tenure === 'leasehold' ? ['What are the ground rent and service charge?', 'How many years are left on the lease?'] : [])];
   const toggle = (q: string) => setPicked((p) => (p.includes(q) ? p.filter((x) => x !== q) : [...p, q]));
@@ -148,7 +154,7 @@ export function EnquiryForm({
             value={f.message}
             onChange={(e) => setF({ ...f, message: e.target.value })}
           />
-          <details className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          {!commercial && <details className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
             <summary className="cursor-pointer text-xs font-semibold text-slate-700">About you (optional, helps the agent reply sooner)</summary>
             <div className="mt-2 space-y-2">
               {listingType !== 'rent' ? (
@@ -169,7 +175,7 @@ export function EnquiryForm({
               </select>
               <p className="text-[11px] text-slate-500">Saved on this device so you only fill it in once. Only the agent sees it.</p>
             </div>
-          </details>
+          </details>}
           <div>
             <p className="mb-1.5 text-[11px] font-medium text-slate-500">Tap to ask a question</p>
             <div className="flex flex-wrap gap-1.5">
