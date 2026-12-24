@@ -9,7 +9,6 @@ import { StatusBadge } from '@/components/property/status-badge';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { EnquiryForm } from '@/components/property/enquiry-form';
 import { NearbyPlaces } from '@/components/property/nearby-places';
-import { NearbyJobs } from '@/components/property/nearby-jobs';
 import { BroadbandBox } from '@/components/property/broadband-box';
 import { AreaChecks } from '@/components/property/area-checks';
 import { ResponseBadge } from '@/components/property/response-badge';
@@ -220,7 +219,6 @@ export default async function CommercialListingPage({ params }: { params: { id: 
                 <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
                 <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
                 <BroadbandBox postcode={property.postcode} />
-                <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
               </>) },
             ]} />
           </div>
