@@ -58,7 +58,7 @@ export function ListingTabs({ tabs }: { tabs: ListingTab[] }) {
         </div>
       </div>
       {tabs.map((t) => (
-        <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={active !== t.id} className="mt-6 flex flex-col gap-6 print:!block [&>*]:!mt-0 print:[&>*]:!mb-6">
+        <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={active !== t.id} className={`mt-6 gap-6 print:!block [&>*]:!mt-0 print:[&>*]:!mb-6 ${active === t.id ? 'flex flex-col' : 'hidden'}`}>
           {t.content}
         </div>
       ))}
