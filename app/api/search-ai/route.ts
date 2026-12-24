@@ -16,6 +16,7 @@ export async function POST(req: Request) {
   try { env = (globalThis as any)[Symbol.for('__cloudflare-request-context__')]?.env; } catch { env = null; }
   if (!env?.AI) return NextResponse.json({ params: {}, notice: '', off: true });
 
+  const dbg: any = {};
   const notice = STEERING.test(q) ? STEER_NOTICE : '';
   const system = [
     'You turn a UK home search sentence into JSON filters. Reply with ONE JSON object and nothing else.',
@@ -35,13 +36,14 @@ export async function POST(req: Request) {
 
   try {
     const out = await env.AI.run(MODEL, { messages: [{ role: 'system', content: system }, { role: 'user', content: q }], max_tokens: 200, temperature: 0 });
-    const text = String(out?.response ?? '');
+    const text = typeof out?.response === 'string' ? out.response : JSON.stringify(out?.response ?? out ?? '');
+    if (body?.debug) dbg.text = text.slice(0, 600);
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) return NextResponse.json({ params: {}, notice });
     let raw: any = {};
     try { raw = JSON.parse(m[0]); } catch { return NextResponse.json({ params: {}, notice }); }
-    return NextResponse.json({ params: sanitise(raw), notice });
-  } catch {
-    return NextResponse.json({ params: {}, notice });
+    return NextResponse.json({ params: sanitise(raw), notice, ...(body?.debug ? { dbg } : {}) });
+  } catch (e: any) {
+    return NextResponse.json({ params: {}, notice, ...(body?.debug ? { error: String(e?.message || e).slice(0, 300) } : {}) });
   }
 }
