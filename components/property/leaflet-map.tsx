@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { SaveButton } from '@/components/property/saved-provider';
 import { Bed, Bath, Layers, PenLine, Ruler, X, Check } from 'lucide-react';
 import type { MapProperty } from '@/components/property/map-view';
+import { geocodeUK } from '@/lib/property-utils';
 import { placesInBounds, supermarketsInBounds, type Place, type PlaceKind } from '@/lib/places';
 
 type Tool = 'none' | 'draw' | 'measure';
@@ -26,7 +27,7 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; className?: s
   },
 };
 
-type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'supermarkets' | 'flood' | 'listed' | 'conservation';
+type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'supermarkets' | 'flood' | 'listed' | 'conservation' | 'jobs';
 const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb: string; colour: string }[] }[] = [
   {
     title: 'Map details',
@@ -45,6 +46,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
       { id: 'gps', label: 'GP surgeries', blurb: 'NHS GP practices', colour: '#059669' },
       { id: 'hospitals', label: 'Hospitals', blurb: 'NHS and private hospital sites', colour: '#e11d48' },
       { id: 'supermarkets', label: 'Supermarkets', blurb: 'From OpenStreetMap, zoom in', colour: '#0891b2' },
+      { id: 'jobs', label: 'Jobs', blurb: 'Reed jobs by town', colour: '#7c3aed' },
     ],
   },
   {
@@ -56,7 +58,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
     ],
   },
 ];
-const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, supermarkets: false, flood: false, listed: false, conservation: false };
+const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, supermarkets: false, flood: false, listed: false, conservation: false, jobs: false };
 type PlaceKey = PlaceKind | 'supermarkets';
 const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: string; glyph: string }> = {
   stations: { colour: '#2563eb', minZoom: 11, label: 'Stations', glyph: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>' },
@@ -66,6 +68,7 @@ const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: st
   supermarkets: { colour: '#0891b2', minZoom: 14, label: 'Supermarkets', glyph: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/>' },
 };
 const PLACE_MAX = 250;
+const jobTownCache = new Map<string, Promise<{ lat: number; lng: number } | null>>();
 type LayerInfo = { status: 'zoom' | 'loading' | 'ok' | 'error'; count?: number; capped?: boolean };
 const PLANNING: Record<'flood' | 'listed' | 'conservation', { dataset: string; minZoom: number; limit: number }> = {
   flood: { dataset: 'flood-risk-zone', minZoom: 14, limit: 500 },
@@ -183,6 +186,7 @@ export default function LeafletMap({
   const overlayRefs = useRef<Partial<Record<Detail, L.Layer>>>({});
   const crimeLayerRef = useRef<L.LayerGroup | null>(null);
   const placeLayerRef = useRef<L.LayerGroup | null>(null);
+  const jobsLayerRef = useRef<L.LayerGroup | null>(null);
   const planLayerRefs = useRef<Partial<Record<'flood' | 'listed' | 'conservation', L.LayerGroup>>>({});
   const [layerInfo, setLayerInfo] = useState<Partial<Record<Detail, LayerInfo>>>({});
   const [tool, setTool] = useState<Tool>('none');
@@ -556,6 +560,85 @@ export default function LeafletMap({
     };
   }, [details.flood, details.listed, details.conservation]);
 
+  // Jobs by town (Reed). Reed has no coordinates, so each town's jobs are drawn as one count pin at the town centre.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !details.jobs) {
+      jobsLayerRef.current?.clearLayers();
+      setLayerInfo((cur) => {
+        const n = { ...cur };
+        delete n.jobs;
+        return n;
+      });
+      return;
+    }
+    if (!jobsLayerRef.current) jobsLayerRef.current = L.layerGroup().addTo(map);
+    const group = jobsLayerRef.current;
+    let ctl: AbortController | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const load = async () => {
+      ctl?.abort();
+      const mine = (ctl = new AbortController());
+      const z = map.getZoom();
+      if (z < 9) {
+        group.clearLayers();
+        setLayerInfo((cur) => ({ ...cur, jobs: { status: 'zoom' } }));
+        return;
+      }
+      setLayerInfo((cur) => ({ ...cur, jobs: { ...(cur.jobs || {}), status: 'loading' } as LayerInfo }));
+      const c = map.getCenter();
+      const dist = z >= 12 ? 5 : z >= 10 ? 10 : 20;
+      try {
+        const r = await fetch(`/api/jobs/area?lat=${c.lat.toFixed(2)}&lng=${c.lng.toFixed(2)}&dist=${dist}`, { signal: mine.signal });
+        const j: { place: string; jobs: any[]; total: number } = await r.json();
+        const byTown = new Map<string, any[]>();
+        (j.jobs || []).forEach((x) => {
+          const t = String(x.location || '').split(',')[0].trim();
+          if (t) byTown.set(t, [...(byTown.get(t) || []), x]);
+        });
+        const towns = Array.from(byTown.entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 14);
+        const placed = await Promise.all(
+          towns.map(async ([name, list]) => {
+            if (!jobTownCache.has(name)) jobTownCache.set(name, geocodeUK(name));
+            return { name, list, at: await jobTownCache.get(name)! };
+          }),
+        );
+        if (mine.signal.aborted) return;
+        group.clearLayers();
+        placed.forEach(({ name, list, at }) => {
+          if (!at) return;
+          const rows = list.slice(0, 8).map((x) => `<li style="margin:4px 0"><a href="${escHtml(x.url)}" target="_blank" rel="noopener noreferrer nofollow" style="color:#124E50;font-weight:600;font-size:12px">${escHtml(x.title)}</a><div style="font-size:11px;color:#64748b">${escHtml(x.employer)}</div></li>`).join('');
+          const n = list.length;
+          L.marker([at.lat, at.lng], {
+            icon: L.divIcon({
+              className: 'hv-pin-wrap',
+              html: `<span class="hv-jobs-pin" aria-hidden="true">${n}${n >= 100 ? '+' : ''}</span>`,
+              iconSize: [0, 0],
+            }),
+            zIndexOffset: -250,
+            title: `${name}: ${n} jobs`,
+          })
+            .bindPopup(`<div style="font-family:system-ui,sans-serif;min-width:200px;max-width:250px"><div style="font-weight:700;font-size:13px;color:#0f172a">${escHtml(name)}: ${n} of the latest jobs</div><ul style="list-style:none;margin:6px 0 0;padding:0">${rows}</ul><div style="font-size:11px;color:#64748b;margin-top:6px">From Reed. Applications are on reed.co.uk.</div></div>`, { closeButton: false })
+            .addTo(group);
+        });
+        setLayerInfo((cur) => ({ ...cur, jobs: { status: 'ok', count: j.total || 0 } }));
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') setLayerInfo((cur) => ({ ...cur, jobs: { status: 'error' } }));
+      }
+    };
+    const soon = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(load, 700);
+    };
+    map.on('moveend', soon);
+    load();
+    return () => {
+      map.off('moveend', soon);
+      if (timer) clearTimeout(timer);
+      ctl?.abort();
+    };
+  }, [details.jobs]);
+
   // Estate agent pins (smaller, navy, drawn under the property pins)
   useEffect(() => {
     const group = agentLayerRef.current;
@@ -841,6 +924,15 @@ export default function LeafletMap({
               </div>
             );
           })}
+          {details.jobs && (
+            <div>
+              <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: '#7c3aed' }} />
+                Jobs
+              </div>
+              {layerInfo.jobs?.status === 'zoom' ? <div>Zoom in a little to see jobs.</div> : layerInfo.jobs?.status === 'error' ? <div>Jobs could not be loaded just now.</div> : <div>Each number is how many of the latest jobs Reed lists in that town{layerInfo.jobs?.count ? `, out of ${layerInfo.jobs.count.toLocaleString('en-GB')} nearby` : ''}. Pins sit at the town centre, not at the workplace.</div>}
+            </div>
+          )}
           {details.flood && (
             <div>
               <div className="font-semibold text-slate-900">Flood zones (rivers and sea)</div>

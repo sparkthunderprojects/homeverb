@@ -72,3 +72,16 @@ export function salaryText(j: Pick<ReedJob, 'min' | 'max'>) {
   const v = j.max || j.min;
   return v ? f(v) : null;
 }
+
+/** Plain-English facts about a batch of jobs. Only annual salaries (£10k to £500k) count towards the typical figure. */
+export function summarise(jobs: ReedJob[]) {
+  const pays = jobs
+    .map((j) => (j.min && j.max ? (j.min + j.max) / 2 : j.max || j.min))
+    .filter((n): n is number => typeof n === 'number' && n >= 10000 && n <= 500000)
+    .sort((a, b) => a - b);
+  const median = pays.length >= 8 ? Math.round(pays[Math.floor(pays.length / 2)] / 500) * 500 : null;
+  const counts = new Map<string, number>();
+  jobs.forEach((j) => j.employer && counts.set(j.employer, (counts.get(j.employer) || 0) + 1));
+  const employers = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4).filter(([, n]) => n >= 2);
+  return { median, withPay: pays.length, sample: jobs.length, employers };
+}
