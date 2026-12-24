@@ -1,3 +1,5 @@
+import { FormNotice } from '@/components/ui/form-notice';
+
 export function AgentSignupForm({ error, agency }: { error?: string; agency?: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -94,6 +96,7 @@ export function AgentSignupForm({ error, agency }: { error?: string; agency?: st
             placeholder="01234 567890"
           />
         </div>
+        <FormNotice kind="pro" className="-mt-1" />
         <button
           type="submit"
           className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/20"

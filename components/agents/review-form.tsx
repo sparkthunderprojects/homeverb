@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { FormNotice } from '@/components/ui/form-notice';
 
 export function ReviewForm({ token, agencyName, personName }: { token: string; agencyName: string; personName: string | null }) {
   const [rating, setRating] = useState(0);
@@ -38,6 +39,7 @@ export function ReviewForm({ token, agencyName, personName }: { token: string; a
         <span className="mt-1 block text-xs font-normal text-slate-500">Only your first name and last initial are shown.</span>
       </label>
       {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+      <FormNotice kind="review" />
       <button disabled={state === 'busy'} className="bg-[#124E50] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{state === 'busy' ? 'Sending…' : 'Publish my review'}</button>
     </form>
   );

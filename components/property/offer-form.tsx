@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { MORTGAGES, POSITIONS, readBuyerProfile, saveBuyerProfile } from '@/lib/buyer-profile';
+import { FormNotice } from '@/components/ui/form-notice';
 
 const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10';
 
@@ -73,6 +74,7 @@ export function OfferForm({ propertyId, askingPrice, agentName }: { propertyId: 
           </select>
           <textarea rows={2} className={input} maxLength={900} placeholder="Anything the seller should know, such as a survey or a date you want to complete by (optional)" value={f.conditions} onChange={(e) => setF({ ...f, conditions: e.target.value })} />
           {msg && <p className="text-sm text-red-600">{msg}</p>}
+          <FormNotice kind="enquiry" />
           <button disabled={state === 'sending'} className="w-full rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{state === 'sending' ? 'Sending…' : 'Send offer to the agent'}</button>
           <p className="text-[11px] leading-snug text-slate-500">This is an offer, not a contract. The agent passes it to the seller, who can accept, refuse or counter it.</p>
         </form>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { MORTGAGES, POSITIONS, TIMEFRAMES, readBuyerProfile, saveBuyerProfile } from '@/lib/buyer-profile';
+import { FormNotice } from '@/components/ui/form-notice';
 
 export function EnquiryForm({
   propertyId,
@@ -178,6 +179,7 @@ export function EnquiryForm({
             </div>
           </div>
           {state === 'error' && <p className="text-sm text-red-600">Couldn&apos;t send that. Please try again.</p>}
+          <FormNotice kind="enquiry" />
           <button disabled={state === 'sending' || (kind === 'viewing' && hasSlots && !slot)} className="w-full rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60">
             {state === 'sending' ? 'Sending…' : kind === 'viewing' ? (hasSlots ? 'Request this time' : 'Request viewing') : 'Send enquiry'}
           </button>

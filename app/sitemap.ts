@@ -9,7 +9,7 @@ const BASE = SITE_URL;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const paths: { p: string; pri: number }[] = [
-    ['/', 1], ['/properties', 0.9], ['/guides', 0.8], ['/estate-agents', 0.8], ['/mortgage-brokers', 0.7], ['/house-prices', 0.8], ['/sold-prices', 0.8], ['/home-value', 0.7],
+    ['/', 1], ['/privacy', 0.3], ['/terms', 0.3], ['/cookies', 0.3], ['/terms/professionals', 0.3], ['/complaints', 0.3], ['/data-sources', 0.3], ['/accessibility', 0.3], ['/legal', 0.3], ['/properties', 0.9], ['/guides', 0.8], ['/estate-agents', 0.8], ['/mortgage-brokers', 0.7], ['/house-prices', 0.8], ['/sold-prices', 0.8], ['/home-value', 0.7],
     ['/affordability', 0.6], ['/mortgage-calculator', 0.6], ['/stamp-duty-calculator', 0.6], ['/match', 0.5], ['/shortlist', 0.4], ['/viewing-planner', 0.4], ['/about', 0.4], ['/rent-vs-buy', 0.5], ['/buy-to-let', 0.5], ['/buying-checklist', 0.5], ['/compare-areas', 0.5], ['/privacy', 0.2], ['/terms', 0.2], ['/cookies', 0.2],
   ].map(([p, pri]) => ({ p: p as string, pri: pri as number }));
 

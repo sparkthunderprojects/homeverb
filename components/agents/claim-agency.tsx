@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { BadgeCheck, MapPin, Search } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { AGENCY_COLS, agencyAddress, agencySearchFilter, hostOf, type Agency } from '@/lib/agency-utils';
+import { FormNotice } from '@/components/ui/form-notice';
 
 export function ClaimAgency({ initialId, email, confirmed }: { initialId?: string; email: string; confirmed: boolean }) {
   const router = useRouter();
@@ -118,6 +119,7 @@ export function ClaimAgency({ initialId, email, confirmed }: { initialId?: strin
             <input className={input} placeholder="Website" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
             <input className={input} placeholder="Town / city" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} />
             <input className={input} placeholder="Postcode" value={f.postcode} onChange={(e) => setF({ ...f, postcode: e.target.value })} />
+            <FormNotice kind="pro" />
             <button disabled={busy === 'create'} className="rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white sm:col-span-2 disabled:opacity-60">
               {busy === 'create' ? 'Creating…' : 'Create my agency'}
             </button>

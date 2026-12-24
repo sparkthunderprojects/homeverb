@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { FormNotice } from '@/components/ui/form-notice';
 
 const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
 
@@ -50,6 +51,7 @@ export function ValuationRequestForm({ agencyId, agencyName }: { agencyId: strin
           <textarea name="message" rows={2} placeholder="Anything else? (optional)" aria-label="Message" className={`${input} sm:col-span-2`} />
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
           {err && <p className="text-sm text-red-600 sm:col-span-2">{err}</p>}
+          <FormNotice kind="enquiry" />
           <button disabled={state === 'busy'} className="rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:col-span-2">{state === 'busy' ? 'Sending…' : 'Request a free valuation'}</button>
         </form>
       )}

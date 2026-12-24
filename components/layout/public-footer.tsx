@@ -71,6 +71,7 @@ const COLUMNS: Col[] = [
       ['Claim your agency', '/dashboard/signup'],
       ['Agent sign in', '/dashboard/login'],
       ['Broker sign in', '/broker/login'],
+      ['Terms for agents and brokers', '/terms/professionals'],
     ],
   },
 ];
@@ -111,7 +112,7 @@ export function PublicFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-7xl space-y-3 px-4 py-6 text-xs leading-relaxed text-slate-400 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p>© {new Date().getFullYear()} Homeverb. Part of the Sparkthunder family. All rights reserved. <Link href="/privacy" className="ml-2 underline-offset-2 hover:text-white hover:underline">Privacy</Link> · <Link href="/terms" className="underline-offset-2 hover:text-white hover:underline">Terms</Link> · <Link href="/cookies" className="underline-offset-2 hover:text-white hover:underline">Cookies</Link></p>
+            <p>© {new Date().getFullYear()} Homeverb. Part of the Sparkthunder family. All rights reserved. <Link href="/privacy" className="ml-2 underline-offset-2 hover:text-white hover:underline">Privacy</Link> · <Link href="/terms" className="underline-offset-2 hover:text-white hover:underline">Terms</Link> · <Link href="/cookies" className="underline-offset-2 hover:text-white hover:underline">Cookies</Link> · <Link href="/complaints" className="underline-offset-2 hover:text-white hover:underline">Complaints</Link> · <Link href="/data-sources" className="underline-offset-2 hover:text-white hover:underline">Data sources</Link> · <Link href="/accessibility" className="underline-offset-2 hover:text-white hover:underline">Accessibility</Link> · <Link href="/legal" className="underline-offset-2 hover:text-white hover:underline">All legal</Link></p>
             <a href="#top" className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 font-medium text-slate-200 transition hover:bg-white/10 hover:text-white">
               <ArrowUp className="h-3.5 w-3.5" aria-hidden /> Back to top
             </a>

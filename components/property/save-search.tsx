@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Bell, X, Check } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { FormNotice } from '@/components/ui/form-notice';
 
 export function SaveSearchButton({ label }: { label: string }) {
   const sp = useSearchParams();
@@ -72,6 +73,7 @@ export function SaveSearchButton({ label }: { label: string }) {
                   ))}
                 </div>
                 {state === 'error' && <p className="text-sm text-red-600">Couldn&apos;t save that. Check the email and try again.</p>}
+                <FormNotice kind="alert" />
                 <button disabled={state === 'saving'} className="w-full rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
                   {state === 'saving' ? 'Saving…' : 'Create alert'}
                 </button>

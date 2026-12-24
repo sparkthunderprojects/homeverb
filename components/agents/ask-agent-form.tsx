@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { FormNotice } from '@/components/ui/form-notice';
 
 const input = 'w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
 
@@ -31,6 +32,7 @@ export function AskAgentForm({ agencyId, profileId, firstName, replyHours }: { a
           <textarea name="message" required minLength={10} rows={3} placeholder={`What would you like to ask ${firstName}?`} aria-label="Message" className={input} />
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
           {state === 'error' && <p className="text-sm text-red-600">That did not send. Please check your details and try again.</p>}
+          <FormNotice kind="enquiry" />
           <button disabled={state === 'busy'} className="w-full bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{state === 'busy' ? 'Sending…' : `Send to ${firstName}`}</button>
         </form>
       )}

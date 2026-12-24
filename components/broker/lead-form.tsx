@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { PURPOSES, RISK_WARNING } from '@/lib/broker-constants';
+import { FormNotice } from '@/components/ui/form-notice';
 
 export function BrokerLeadForm({ brokerId, brokerName, adviserId, propertyId, source = 'profile', defaultPrice }: { brokerId: string; brokerName: string; adviserId?: string; propertyId?: string; source?: string; defaultPrice?: number }) {
   const [f, setF] = useState({ name: '', email: '', phone: '', purpose: 'first_time', price: defaultPrice ? String(defaultPrice) : '', deposit: '', time: '', message: '', website: '' });
@@ -45,6 +46,7 @@ export function BrokerLeadForm({ brokerId, brokerName, adviserId, propertyId, so
         <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I agree that Homeverb may pass these details to {brokerName} only, so they can contact me about my enquiry. I can ask them to stop at any time.</span>
       </label>
+      <FormNotice kind="lead" />
       <button disabled={busy || !consent} className="rounded-lg bg-[#124E50] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:col-span-2 sm:w-fit">{busy ? 'Sending…' : 'Send my details'}</button>
       <p className="text-xs text-slate-500 sm:col-span-2">{RISK_WARNING}</p>
     </form>

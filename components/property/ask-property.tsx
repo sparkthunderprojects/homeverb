@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Sparkles, Send } from 'lucide-react';
+import { FormNotice } from '@/components/ui/form-notice';
 
 type Turn = { q: string; a: string; ok: boolean };
 
@@ -55,6 +56,7 @@ export function AskProperty({ propertyId, listingType, tenure }: { propertyId: s
         <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} placeholder="Ask a question about this property" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10" />
         <button disabled={busy || q.trim().length < 3} className="rounded-lg bg-[#124E50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Thinking…' : 'Ask'}</button>
       </form>
+      <FormNotice kind="ask" className="mt-2" />
     </section>
   );
 }
