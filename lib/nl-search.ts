@@ -335,10 +335,19 @@ export function sanitise(raw: any): NLParams {
   if (out.min_price && out.max_price && Number(out.min_price) > Number(out.max_price)) [out.min_price, out.max_price] = [out.max_price, out.min_price];
   const types = (Array.isArray(raw.property_type) ? raw.property_type : String(raw.property_type || '').split(',')).map((t: any) => String(t).trim().toLowerCase()).filter((t: string) => VALID_TYPES.includes(t));
   if (types.length) out.property_type = Array.from(new Set(types)).join(',');
-  const kws = (Array.isArray(raw.keywords) ? raw.keywords : String(raw.keywords || '').split(','))
-    .map((k: any) => str(k, 24).toLowerCase())
-    .filter((k: string) => k.length >= 3 && !STEERING.test(k))
-    .slice(0, 3);
+  // listings say "garden", not "big garden": reduce each phrase to a feature word the listing text would contain
+  const canon = (k: string): string => {
+    for (const [re, kw] of FEATURES) if (re.test(k)) return kw;
+    const w = k.split(' ').filter((x) => x.length >= 4 && !STOP.has(x));
+    return w.length === 1 ? w[0] : '';
+  };
+  const kws = Array.from(
+    new Set(
+      (Array.isArray(raw.keywords) ? raw.keywords : String(raw.keywords || '').split(','))
+        .map((k: any) => canon(str(k, 30).toLowerCase()))
+        .filter((k: string) => k.length >= 3 && !STEERING.test(k)),
+    ),
+  ).slice(0, 3);
   if (kws.length) out.keywords = kws.join(',');
   if (raw.tenure === 'freehold' || raw.tenure === 'leasehold') out.tenure = raw.tenure;
   for (const f of ['chain_free', 'new_home', 'reduced', 'open_house'] as const) if (raw[f] === true || raw[f] === '1' || raw[f] === 1) out[f] = '1';
@@ -388,7 +397,15 @@ export async function smartParams(q: string, defaultType: 'sale' | 'rent' = 'sal
       if (res.ok) {
         const j: any = await res.json();
         const p = sanitise(j?.params);
-        if (Object.keys(p).length) return { params: { ...r.params, ...p }, notice: r.notice || String(j?.notice || '').slice(0, 300) };
+        if (Object.keys(p).length) {
+          // the rules' reading wins where it found something clear; the AI fills the gaps and names the place.
+          // The AI is never trusted to pick sale/rent or the property type, which it tends to guess.
+          const merged: NLParams = { ...r.params };
+          if (p.location) { merged.location = p.location; if (p.radius) merged.radius = p.radius; else delete merged.radius; }
+          if (p.keywords) merged.keywords = p.keywords;
+          for (const k of ['bedrooms', 'max_bedrooms', 'min_price', 'max_price', 'tenure', 'chain_free', 'new_home', 'reduced', 'open_house'] as const) if (!merged[k] && p[k]) merged[k] = p[k];
+          return { params: merged, notice: r.notice || String(j?.notice || '').slice(0, 300) };
+        }
       }
     } catch {
       /* fall through to the rules */
