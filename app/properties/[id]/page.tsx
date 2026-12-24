@@ -19,6 +19,7 @@ import { AreaChecks } from '@/components/property/area-checks';
 import { NearbyPlaces } from '@/components/property/nearby-places';
 import { NearbyJobs } from '@/components/property/nearby-jobs';
 import { BroadbandBox } from '@/components/property/broadband-box';
+import { CouncilTaxBox } from '@/components/property/council-tax-box';
 import { ResponseBadge } from '@/components/property/response-badge';
 import { AddToShortlist } from '@/components/shortlist/add-to-shortlist';
 import { AskProperty } from '@/components/property/ask-property';
@@ -243,6 +244,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
         <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
         <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
+        <CouncilTaxBox postcode={property.postcode} band={property.council_tax_band} />
         <BroadbandBox postcode={property.postcode} />
         <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
 

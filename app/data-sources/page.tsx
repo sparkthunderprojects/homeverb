@@ -46,6 +46,9 @@ export default function DataSources() {
       <h3>Broadband</h3>
       <p>Broadband coverage and speeds come from Ofcom&apos;s Connected Nations open data, under the {OGL}. Postcode figures are Ofcom&apos;s September 2022 coverage snapshot and May 2022 measured speeds, so newer networks may not be included. Council-area figures are Ofcom data for January 2026, published by the Office for National Statistics through Explore Local Statistics, under the {OGL}. Ofcom builds its coverage figures on Ordnance Survey&apos;s AddressBase data. Figures describe availability in an area, not what any one home can get; use Ofcom&apos;s broadband checker for an exact address. Fixed-line broadband only.</p>
 
+      <h3>Council tax</h3>
+      <p>Council tax charges by band for 2026/27 come from <a href="https://councildata.co.uk" rel="noopener noreferrer">CouncilData (councildata.co.uk)</a>, under the <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">Creative Commons Attribution 4.0 licence</a>. Each council&apos;s figures show the date they were verified and link to the official source, such as the council itself, gov.scot or StatsWales. The figures are the council&apos;s published charges and do not include local parish or town charges unless stated. Your bill can differ, so check with your council.</p>
+
       <h2>Jobs</h2>
       <p>Job listings are provided by <a href="https://www.reed.co.uk" rel="noopener noreferrer">Reed</a> through its jobseeker API. Each job links to its page on reed.co.uk, where you apply. We do not check, endorse or store these jobs, and Reed is responsible for their content.</p>
 
