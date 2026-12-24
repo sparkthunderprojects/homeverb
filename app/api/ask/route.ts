@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { loadInsights } from '@/lib/insights';
 import { formatMoney } from '@/lib/property-utils';
 
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const MODEL = '@cf/ibm-granite/granite-4.0-h-micro';
 const DAILY_LIMIT = 12;
 
 const STEERING = /\b(good|nice|safe|safer|bad|best|worst|rough|posh|dodgy|desirable)\b.{0,25}\b(area|neighbou?rhood|street|estate|part of town)\b|\bwho (lives|live)\b|\bneighbou?rs?\b|\b(muslim|christian|jewish|hindu|sikh|asian|black|white|immigrants?|foreigners?|gay|lgbt\w*|disabled|single mums?|benefits?)\b|\bfamily[- ]friendly\b|\bcrime\b|\bdangerous\b|\bsafe\b|\bschools?\b|\bcatchment\b/i;
@@ -93,7 +93,8 @@ export async function POST(req: Request) {
   let text = '';
   try {
     const out = await env.AI.run(MODEL, { messages: [{ role: 'system', content: system }, { role: 'user', content: question }], max_tokens: 220, temperature: 0.1 });
-    text = String(out?.response || '').trim();
+    const r0: any = out?.response ?? out?.choices?.[0]?.message?.content ?? out?.result?.response ?? '';
+    text = (typeof r0 === 'string' ? r0 : '').trim();
   } catch {
     return NextResponse.json({ answer: 'Sorry, I could not answer that just now. You can send your question to the agent.', answered: false });
   }

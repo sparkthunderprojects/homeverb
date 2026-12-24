@@ -2,7 +2,7 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { sanitise, STEERING, STEER_NOTICE, VALID_TYPES } from '@/lib/nl-search';
 
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const MODEL = '@cf/ibm-granite/granite-4.0-h-micro';
 
 /** Reads a plain-English property search into filters. Only called for longer sentences the built-in rules could not read. */
 export async function POST(req: Request) {
@@ -36,7 +36,8 @@ export async function POST(req: Request) {
 
   try {
     const out = await env.AI.run(MODEL, { messages: [{ role: 'system', content: system }, { role: 'user', content: q }], max_tokens: 200, temperature: 0 });
-    const text = typeof out?.response === 'string' ? out.response : JSON.stringify(out?.response ?? out ?? '');
+    const r0: any = out?.response ?? out?.choices?.[0]?.message?.content ?? out?.result?.response ?? '';
+    const text = typeof r0 === 'string' ? r0 : JSON.stringify(r0);
     if (body?.debug) dbg.text = text.slice(0, 600);
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) return NextResponse.json({ params: {}, notice });
