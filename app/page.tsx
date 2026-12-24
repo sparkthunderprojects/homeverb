@@ -36,7 +36,7 @@ export default async function HomePage() {
 
       <section
         aria-label="Search homes"
-        className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-[#124E50] bg-cover bg-center px-4 py-16 text-center text-white sm:min-h-[640px]"
+        className="relative z-20 flex min-h-[560px] items-center justify-center bg-[#124E50] bg-cover bg-center px-4 py-16 text-center text-white sm:min-h-[640px]"
         style={{ backgroundImage: "url('/home-hero.webp')" }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/75 via-[#0d3a3c]/70 to-[#0d3a3c]/85" aria-hidden />
