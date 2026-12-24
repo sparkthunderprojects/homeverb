@@ -13,6 +13,10 @@ export default async function AdminBrokersPage() {
   if (!admin) redirect('/admin/login');
   const { data } = await supabase.from('brokers').select('id,name,slug,frn,firm_type,principal_firm,status,email,phone,city,created_at').order('created_at', { ascending: false });
   const rows: any[] = data || [];
+  const { data: enq } = await supabase.from('broker_enquiries').select('id,name,email,phone,property_title,postcode,property_price,deposit_amount,ltv,term_years,fixed_years,estimated_rate,scenario_title,status,created_at').order('created_at', { ascending: false }).limit(50);
+  const { data: apps } = await supabase.from('broker_applications').select('id,name,firm_name,fca_number,email,phone,target_postcodes,tier,status,created_at').order('created_at', { ascending: false }).limit(50);
+  const enquiries: any[] = enq || [];
+  const applications: any[] = apps || [];
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
@@ -31,6 +35,46 @@ export default async function AdminBrokersPage() {
                   <td className="px-4 py-3 text-slate-600">{b.email || '—'}<br />{b.phone || ''}</td>
                   <td className="px-4 py-3 capitalize">{b.status}</td>
                   <td className="px-4 py-3"><BrokerStatusButtons id={b.id} status={b.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 className="mt-10 text-xl font-bold text-slate-900">Partner plan applications</h2>
+        <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Firm</th><th className="px-4 py-3">FRN</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Plan</th><th className="px-4 py-3">Patch</th><th className="px-4 py-3">Applied</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {applications.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-slate-500">No applications yet.</td></tr>}
+              {applications.map((a) => (
+                <tr key={a.id}>
+                  <td className="px-4 py-3"><p className="font-medium text-slate-900">{a.firm_name}</p><p className="text-xs text-slate-500">{a.name}</p></td>
+                  <td className="px-4 py-3"><a href={fcaRegisterUrl(a.fca_number)} target="_blank" rel="noopener noreferrer" className="text-teal-700 underline">{a.fca_number}</a></td>
+                  <td className="px-4 py-3 text-slate-600">{a.email}<br />{a.phone || ''}</td>
+                  <td className="px-4 py-3 capitalize">{a.tier}</td>
+                  <td className="px-4 py-3 text-slate-600">{a.target_postcodes}</td>
+                  <td className="px-4 py-3 text-slate-600">{new Date(a.created_at).toLocaleDateString('en-GB')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 className="mt-10 text-xl font-bold text-slate-900">Buyer broker enquiries (not yet passed on)</h2>
+        <p className="mt-1 text-sm text-slate-600">From the property-page mortgage estimate. Each buyer agreed to share their details with an FCA-authorised broker. Check before passing on.</p>
+        <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Buyer</th><th className="px-4 py-3">Property</th><th className="px-4 py-3">Figures</th><th className="px-4 py-3">Situation</th><th className="px-4 py-3">Sent</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {enquiries.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-slate-500">No enquiries yet.</td></tr>}
+              {enquiries.map((e) => (
+                <tr key={e.id}>
+                  <td className="px-4 py-3"><p className="font-medium text-slate-900">{e.name}</p><p className="text-xs text-slate-500">{e.email}{e.phone ? ` · ${e.phone}` : ''}</p></td>
+                  <td className="px-4 py-3 text-slate-600">{e.property_title || '—'}<br />{e.postcode || ''}</td>
+                  <td className="px-4 py-3 text-slate-600">£{Number(e.property_price).toLocaleString('en-GB')} · deposit £{Number(e.deposit_amount).toLocaleString('en-GB')} · {Number(e.ltv)}% LTV<br />{e.term_years} yrs · {e.fixed_years}-yr fixed at {Number(e.estimated_rate)}%</td>
+                  <td className="px-4 py-3 text-slate-600">{e.scenario_title || 'Standard employed'}</td>
+                  <td className="px-4 py-3 text-slate-600">{new Date(e.created_at).toLocaleString('en-GB')}</td>
                 </tr>
               ))}
             </tbody>

@@ -71,6 +71,7 @@ const COLUMNS: Col[] = [
       ['Homeverb 360', '/360'],
       ['For estate agents', '/360/agents'],
       ['For mortgage brokers', '/360/brokers'],
+      ['Broker plans', '/for-brokers'],
       ['Terms for agents and brokers', '/terms/professionals'],
       ['Schools: manage your page', '/for-schools'],
       ['Terms for schools', '/terms/schools'],

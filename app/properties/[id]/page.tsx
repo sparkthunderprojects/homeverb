@@ -27,7 +27,8 @@ import { PriceHistory, LeaseBox, OpenHouse, RentVsArea } from '@/components/prop
 import { SITE_URL } from '@/lib/site';
 import { loadInsights } from '@/lib/insights';
 import { FileText as ReportIcon } from 'lucide-react';
-import { MortgageCalculator } from '@/components/property/mortgage-widget';
+import { PropertyMortgageCalculator } from '@/components/property/property-mortgage-calculator';
+import { loadMortgageData } from '@/lib/mortgage-data';
 import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
 import { PropertyStrip } from '@/components/property/property-strip';
@@ -84,7 +85,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
   const ppsf = sqft && property.price && property.listing_type === 'sale' ? Math.round(property.price / sqft) : null;
   const reduced = property.previous_price && property.price && property.previous_price > property.price;
   const isSale = property.listing_type === 'sale';
-  const insights = await loadInsights(property);
+  const [insights, mortgageData] = await Promise.all([loadInsights(property), isSale ? loadMortgageData() : Promise.resolve(null as any)]);
 
   // similar homes: same listing type & town (fallback any), close in price
   let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('listing_type', property.listing_type);
@@ -237,7 +238,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               <AddToShortlist propertyId={property.id} />
               <Link href={`/report/${property.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"><ReportIcon className="h-4 w-4" /> Buyer report</Link>
             </div>
-            {isSale && property.price && <MortgageCalculator initialPrice={property.price} compact />}
+            {isSale && property.price && <PropertyMortgageCalculator propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
           </div>
         </div>
 
