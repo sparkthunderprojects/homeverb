@@ -191,7 +191,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <PublicNav />
+      <PublicNav wide />
       <SearchExperience
         properties={properties}
         totalCount={poly || center ? properties.length : (count ?? properties.length)}

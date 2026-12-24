@@ -137,7 +137,7 @@ export function SearchExperience({
 
   const band = (
     <div className="bg-[#16282C] pb-32 pt-5">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-300">
           <Link href="/" aria-label="Home" className="hover:text-white"><Home className="h-3.5 w-3.5" /></Link>
           <ChevronRight className="h-3 w-3" />
@@ -275,14 +275,14 @@ export function SearchExperience({
       <>
         <SearchBar facets={facets} resultCount={totalCount} />
         {band}
-        <main className="relative mx-auto -mt-28 max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+        <main className="relative mx-auto -mt-28 max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8">
           <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">{listToolbar}{notices}</div>
           {areaBanner}
           {visible.length === 0 ? (
             empty
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {pageItems.map((property) => (
                   <PropertyCardCompact key={property.id} property={property} onQuickView={setQuickId} />
                 ))}
@@ -316,7 +316,7 @@ export function SearchExperience({
     <>
       <SearchBar facets={facets} resultCount={totalCount} />
       {band}
-      <main className="relative mx-auto -mt-28 max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+      <main className="relative mx-auto -mt-28 max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8">
         <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">{listToolbar}{notices}</div>
         {areaBanner}
 

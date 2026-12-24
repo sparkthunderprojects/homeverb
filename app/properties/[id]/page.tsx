@@ -122,7 +122,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <PublicNav />
+      <PublicNav wide />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <TrackView id={property.id} />
 

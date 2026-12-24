@@ -6,10 +6,10 @@ import { AccountLink } from '@/components/layout/account-link';
 
 const link = 'rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white';
 
-export function PublicNav() {
+export function PublicNav({ wide = false }: { wide?: boolean } = {}) {
   return (
     <header className="sticky top-0 z-40 bg-[#124E50] text-white shadow-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <div className={`mx-auto flex h-16 items-center gap-4 px-4 sm:px-6 lg:px-8 ${wide ? 'max-w-[1440px]' : 'max-w-7xl'}`}>
         <Link href="/" className="flex shrink-0 items-center" aria-label="Homeverb home">
           <HomeverbLogo tone="light" height={30} />
         </Link>

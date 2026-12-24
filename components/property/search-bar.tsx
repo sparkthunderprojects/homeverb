@@ -185,7 +185,7 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
 
   return (
     <div className={`${pinned ? 'sticky top-[116px] sm:top-16' : 'relative'} z-30 bg-[#0B2F31] shadow-md`}>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 gap-y-1 px-3 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-1 gap-y-1 px-3 py-2 sm:px-6 lg:px-8">
         <form
           ref={locRef}
           className="relative flex min-w-0 flex-1 basis-56 items-center md:max-w-[22rem] md:flex-none"
