@@ -70,6 +70,9 @@ const COLUMNS: Col[] = [
     links: [
       ['Homeverb 360', '/360'],
       ['For estate agents', '/360/agents'],
+      ['For letting agents', '/360/lettings'],
+      ['For commercial agents', '/360/commercial'],
+      ['For housebuilders', '/360/housebuilders'],
       ['For mortgage brokers', '/360/brokers'],
       ['Broker plans', '/for-brokers'],
       ['Terms for agents and brokers', '/terms/professionals'],
