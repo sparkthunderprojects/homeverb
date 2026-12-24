@@ -14,6 +14,7 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     { href: '/dashboard/viewings', label: 'Viewings' },
     { href: '/dashboard/offers', label: 'Offers' },
     { href: '/dashboard/progression', label: 'Sales progression' },
+    { href: '/dashboard/referrals', label: 'Broker referrals' },
     { href: '/dashboard/listings', label: 'Listings' },
   ] },
   { title: 'Winning instructions', items: [

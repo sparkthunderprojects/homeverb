@@ -11,7 +11,7 @@ import { RISK_WARNING, fcaRegisterUrl } from '@/lib/broker-constants';
 
 async function load(slug: string) {
   const supabase = createPublicClient();
-  const { data: b } = await supabase.from('brokers').select('*').eq('slug', slug).eq('status', 'approved').maybeSingle();
+  const { data: b } = await supabase.from('brokers').select('*').eq('slug', slug).eq('status', 'approved').in('listing_status', ['active', 'comped']).maybeSingle();
   if (!b) return { b: null as any, advisers: [] as any[] };
   const { data: advisers } = await supabase.from('broker_advisers').select('*').eq('broker_id', b.id).eq('is_public', true).order('full_name');
   return { b: b as any, advisers: (advisers as any[]) || [] };

@@ -20,8 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     sb.from('agency_directory_public').select('slug').limit(5000),
     getOutcodeSummary(),
     sb.from('agent_profiles').select('slug,updated_at').eq('is_public', true).limit(5000),
-    sb.from('brokers').select('slug,updated_at').eq('status', 'approved').limit(2000),
-    sb.from('broker_advisers').select('slug,updated_at, brokers:broker_id (status)').eq('is_public', true).limit(5000),
+    sb.from('brokers').select('slug,updated_at').eq('status', 'approved').in('listing_status', ['active', 'comped']).limit(2000),
+    sb.from('broker_advisers').select('slug,updated_at, brokers:broker_id (status, listing_status)').eq('is_public', true).limit(5000),
     sb.from('articles').select('slug,updated_at').eq('status', 'published').limit(2000),
   ]);
 
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(props.data || []).map((p: any) => ({ url: `${BASE}${p.market === 'commercial' ? '/commercial/properties' : '/properties'}/${p.id}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, priority: 0.7 })),
     ...(agents.data || []).map((a: any) => ({ url: `${BASE}/estate-agents/${a.slug}`, lastModified: now, priority: 0.5 })),
     ...(brokerFirms.data || []).map((a: any) => ({ url: `${BASE}/brokers/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.6 })),
-    ...(brokerPeople.data || []).filter((a: any) => a.brokers?.status === 'approved').map((a: any) => ({ url: `${BASE}/mortgage-advisers/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.5 })),
+    ...(brokerPeople.data || []).filter((a: any) => a.brokers?.status === 'approved' && ['active', 'comped'].includes(a.brokers?.listing_status)).map((a: any) => ({ url: `${BASE}/mortgage-advisers/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.5 })),
     ...(people.data || []).map((a: any) => ({ url: `${BASE}/agents/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.6 })),
     ...(guides.data || []).map((a: any) => ({ url: `${BASE}/guides/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.7 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/sold-prices/area/${o}`, lastModified: now, priority: 0.5 })),

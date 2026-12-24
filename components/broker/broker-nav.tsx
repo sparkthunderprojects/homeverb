@@ -4,10 +4,16 @@ import { SignOutButton } from '@/components/auth/sign-out-button';
 import { ThemeToggle } from '@/components/agents/agent-theme';
 
 const links = [
-  { href: '/broker/dashboard', label: 'Overview' },
+  { href: '/broker/today', label: 'Today' },
   { href: '/broker/leads', label: 'Leads' },
+  { href: '/broker/cases', label: 'Cases' },
+  { href: '/broker/referrals', label: 'Referrals' },
+  { href: '/broker/appointments', label: 'Appointments' },
+  { href: '/broker/renewals', label: 'Deal end dates' },
+  { href: '/broker/dashboard', label: 'Overview' },
   { href: '/broker/advisers', label: 'Advisers' },
   { href: '/broker/profile', label: 'Firm profile' },
+  { href: '/broker/start', label: 'Set up' },
 ];
 
 export function BrokerNav({ userEmail }: { userEmail: string }) {

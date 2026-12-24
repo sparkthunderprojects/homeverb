@@ -11,13 +11,13 @@ import { RISK_WARNING, fcaRegisterUrl } from '@/lib/broker-constants';
 
 async function load(slug: string) {
   const supabase = createPublicClient();
-  const { data } = await supabase.from('broker_advisers').select('*, brokers:broker_id (id, name, slug, frn, status, firm_type, principal_firm)').eq('slug', slug).eq('is_public', true).maybeSingle();
+  const { data } = await supabase.from('broker_advisers').select('*, brokers:broker_id (id, name, slug, frn, status, listing_status, firm_type, principal_firm)').eq('slug', slug).eq('is_public', true).maybeSingle();
   return data as any;
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const p = await load(params.slug);
-  if (!p || p.brokers?.status !== 'approved') return { title: 'Adviser not found' };
+  if (!p || (p.brokers?.status !== 'approved' || !['active', 'comped'].includes(p.brokers?.listing_status))) return { title: 'Adviser not found' };
   const title = `${p.full_name}${p.job_title ? `, ${p.job_title}` : ', mortgage adviser'} at ${p.brokers.name} | Homeverb`;
   const description = (p.bio || `${p.full_name} is a mortgage adviser at ${p.brokers.name}. Ask for a call.`).slice(0, 160);
   return { title, description, alternates: { canonical: `${SITE_URL}/mortgage-advisers/${p.slug}` }, openGraph: { title, description, images: p.photo_url ? [p.photo_url] : [] } };
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 export default async function AdviserPage({ params }: { params: { slug: string } }) {
   const p = await load(params.slug);
-  if (!p || p.brokers?.status !== 'approved') notFound();
+  if (!p || (p.brokers?.status !== 'approved' || !['active', 'comped'].includes(p.brokers?.listing_status))) notFound();
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Person', name: p.full_name, jobTitle: p.job_title || undefined, image: p.photo_url || undefined,
     url: `${SITE_URL}/mortgage-advisers/${p.slug}`, knowsAbout: (p.areas || []).length ? p.areas : undefined, knowsLanguage: (p.languages || []).length ? p.languages : undefined,

@@ -11,7 +11,7 @@ export function BrokerStatusButtons({ id, status }: { id: string; status: string
   const [err, setErr] = useState('');
   const act = async (next: string) => {
     setBusy(true); setErr('');
-    const { error } = await createSupabaseBrowserClient().rpc('admin_set_broker_status', { p_id: id, p_status: next });
+    const { error } = await createSupabaseBrowserClient().rpc('admin_set_broker_status', { p_id: id, p_status: next, p_note: null });
     if (error) setErr('Could not update.'); else { bumpPublicData(); router.refresh(); }
     setBusy(false);
   };

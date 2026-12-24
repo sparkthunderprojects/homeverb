@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { ReferToBroker } from '@/components/property/refer-to-broker';
 import { STAGES } from '@/lib/completeness';
 import { MORTGAGES, POSITIONS, TIMEFRAMES, labelOf, readyToMove } from '@/lib/buyer-profile';
 
@@ -69,6 +70,7 @@ export function EnquiryRows({ rows: initial }: { rows: EnquiryRow[] }) {
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}`} onClick={() => r.status === 'new' && setStage(r.id, 'replied')} className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-1.5 font-semibold text-white"><Mail className="h-4 w-4" /> Reply</a>
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"><Phone className="h-4 w-4" /> {r.phone}</a>}
+              <ReferToBroker enquiryId={r.id} buyerName={r.name} />
             </div>
             <textarea defaultValue={r.agent_note || ''} onBlur={(e) => saveNote(r.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note (only your team sees this)" className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
           </li>

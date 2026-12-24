@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 export default async function BrokerDirectory({ searchParams }: { searchParams: { q?: string } }) {
   const supabase = createPublicClient();
-  const { data } = await supabase.from('brokers').select('id,name,slug,city,areas,whole_of_market,logo_url,description,firm_type').eq('status', 'approved').order('name').limit(200);
+  const { data } = await supabase.from('brokers').select('id,name,slug,city,areas,whole_of_market,logo_url,description,firm_type')
+    .eq('status', 'approved').in('listing_status', ['active', 'comped']).order('name').limit(200);
   const q = (searchParams.q || '').toLowerCase().trim();
   const rows = ((data as any[]) || []).filter((b) => !q || `${b.name} ${b.city || ''} ${(b.areas || []).join(' ')}`.toLowerCase().includes(q));
   return (
