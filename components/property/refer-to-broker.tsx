@@ -28,9 +28,13 @@ export function ReferToBroker({ enquiryId, buyerName }: { enquiryId: string; buy
     e.preventDefault();
     if (!brokerId || !consent) return;
     setBusy(true); setErr('');
-    const { error } = await sb().rpc('agent_refer_to_broker', { p_enquiry: enquiryId, p_broker: brokerId, p_consent: consent, p_note: note.trim() || null });
+    const { data: refId, error } = await sb().rpc('agent_refer_to_broker', { p_enquiry: enquiryId, p_broker: brokerId, p_consent: consent, p_note: note.trim() || null });
     if (error) setErr(error.message.includes('consent') ? 'Tick the box to confirm the buyer agreed.' : 'Could not send that referral. Try again.');
-    else setSentTo(brokers?.find((b) => b.id === brokerId)?.name || 'the broker');
+    else {
+      setSentTo(brokers?.find((b) => b.id === brokerId)?.name || 'the broker');
+      // Tell the broker by email. Best effort: the referral is already saved and shows in their workspace.
+      if (typeof refId === 'string') sb().functions.invoke('homeverb-broker-email', { body: { kind: 'referral', id: refId } }).catch(() => null);
+    }
     setBusy(false);
   };
   if (sentTo) return <p className="text-xs font-semibold text-emerald-800">Referred to {sentTo}. Follow it on the <a href="/dashboard/referrals" className="underline">Referrals</a> page.</p>;

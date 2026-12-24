@@ -35,7 +35,7 @@ export default async function AdminBrokersPage() {
                   <td className="px-4 py-3"><a href={fcaRegisterUrl(b.frn)} target="_blank" rel="noopener noreferrer" className="text-teal-700 underline">{b.frn}</a></td>
                   <td className="px-4 py-3 text-slate-600">{b.email || '—'}<br />{b.phone || ''}</td>
                   <td className="px-4 py-3 capitalize">{b.status}{b.fca_checked_at && <p className="text-xs normal-case text-slate-500">FCA check {new Date(b.fca_checked_at).toLocaleDateString('en-GB')}{b.fca_recheck_due ? `, due again ${new Date(b.fca_recheck_due).toLocaleDateString('en-GB')}` : ''}</p>}</td>
-                  <td className="px-4 py-3"><BrokerStatusButtons id={b.id} status={b.status} /></td>
+                  <td className="px-4 py-3"><BrokerStatusButtons id={b.id} status={b.status} frn={b.frn} /></td>
                   <td className="px-4 py-3"><p className="mb-1 text-xs capitalize text-slate-600">{b.listing_status === 'none' ? 'Not listed' : b.listing_status === 'comped' ? 'Listed (free)' : b.listing_status}{b.listing_requested_at && b.listing_status !== 'active' && b.listing_status !== 'comped' ? ', asked to be listed' : ''}</p><BrokerListingButtons id={b.id} status={b.status} listing={b.listing_status} /></td>
                 </tr>
               ))}

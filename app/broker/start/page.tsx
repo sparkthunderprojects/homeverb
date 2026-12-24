@@ -3,13 +3,16 @@ import Link from 'next/link';
 import { requireBroker } from '@/lib/broker';
 import { BrokerNav } from '@/components/broker/broker-nav';
 import { ListingRequest } from '@/components/broker/listing-request';
+import { BrokerBilling } from '@/components/broker/broker-billing';
 import { fcaRegisterUrl } from '@/lib/broker-constants';
 import { fmtDate, isListed } from '@/lib/broker-ws';
 
 export const metadata = { title: 'Getting set up', robots: { index: false } };
 
-export default async function StartPage() {
-  const { user, firm } = await requireBroker();
+export default async function StartPage({ searchParams }: { searchParams: { subscribed?: string } }) {
+  const { supabase, user, firm } = await requireBroker();
+  const { data: plans } = await supabase.from('broker_plans').select('id,name,description,price_pence,billing_interval').eq('active', true).order('sort').order('price_pence');
+  const hasPlans = (plans || []).length > 0;
   const verified = firm.status === 'approved';
   const listed = isListed(firm);
   const step = (done: boolean, title: string, body: React.ReactNode) => (
@@ -23,6 +26,7 @@ export default async function StartPage() {
       <BrokerNav userEmail={user.email || ''} />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Getting set up</h1>
+        {searchParams.subscribed && <p role="status" className="mb-4 rounded-md bg-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-900">Thanks. Your listing switches on as soon as the payment is confirmed, usually within a minute. Refresh this page to check.</p>}
         <p className="mb-6 mt-1 text-sm text-slate-500">Free to register. You appear in search results once you are verified and subscribed.</p>
         <section className="max-w-3xl rounded-xl border border-slate-200 bg-white px-5 py-2" aria-label="Your steps">
           <ol>
@@ -35,7 +39,8 @@ export default async function StartPage() {
               : 'We check your firm name, that it is authorised and that it has mortgage permissions. This is done by hand, so allow a working day or two.')}
             {step(listed, 'Subscribe to appear in results', listed
               ? <>You are listed in broker search and in agent referral lists{firm.listing_status === 'comped' ? ' (listing provided by Homeverb)' : ''}.</>
-              : <>Until you subscribe you can use the whole workspace and receive leads sent to you directly, but you are not shown in search or in agents&apos; referral lists. Paid plans are not open yet.{verified && <ListingRequest brokerId={firm.id} requested={!!firm.listing_requested_at} />}</>)}
+              : <>Until you subscribe you can use the whole workspace and receive leads sent to you directly, but you are not shown in search or in agents&apos; referral lists.{!hasPlans && ' Paid plans are not open yet.'}{verified && hasPlans && <BrokerBilling brokerId={firm.id} plans={(plans as any[]) || []} hasSubscription={false} />}{verified && !hasPlans && <ListingRequest brokerId={firm.id} requested={!!firm.listing_requested_at} />}</>)}
+            {firm.stripe_subscription && <li className="border-t border-slate-200 py-4 text-sm text-slate-600"><b className="text-slate-900">Billing.</b>{firm.current_period_end ? ` Your plan renews or ends on ${fmtDate(firm.current_period_end)}.` : ''}{firm.listing_status === 'past_due' ? ' Your last payment failed. Please update your card to stay listed.' : ''}{firm.listing_status === 'cancelled' ? ' Your subscription has ended.' : ''}<BrokerBilling brokerId={firm.id} plans={[]} hasSubscription /></li>}
           </ol>
         </section>
         <section className="mt-5 max-w-3xl rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">

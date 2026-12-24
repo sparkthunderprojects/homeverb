@@ -7,7 +7,7 @@ export const KINDS: [string, string][] = [['call', 'Phone call'], ['video', 'Vid
 /** Case stage to what the referring agent sees. They only ever see the stage. */
 export const caseToReferral = (s: string) => ({ fact_find: 'fact_find', documents: 'fact_find', submitted: 'submitted', offer: 'offer', completed: 'completed', lost: 'closed' } as Record<string, string>)[s] || 'fact_find';
 
-export const isListed = (b: { status: string; listing_status?: string | null }) => b.status === 'approved' && ['active', 'comped'].includes(b.listing_status || '');
+export const isListed = (b: { status: string; listing_status?: string | null }) => b.status === 'approved' && ['active', 'comped', 'past_due'].includes(b.listing_status || '');
 export const daysSince = (iso: string | null | undefined) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : 0);
 export const daysUntil = (d: string) => Math.ceil((new Date(d + 'T00:00:00').getTime() - Date.now()) / 86400000);
 export const gbp = (n: number | null | undefined) => (n ? `£${n.toLocaleString('en-GB')}` : '');
