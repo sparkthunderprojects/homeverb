@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 
@@ -11,18 +11,91 @@ export function HeroSearch() {
   const [beds, setBeds] = useState('');
   const [max, setMax] = useState('');
 
-  const go = (e: React.FormEvent) => {
-    e.preventDefault();
+  // ---- location suggestions (postcodes.io, called from the browser, no database calls) ----
+  type Suggestion = { label: string; sub: string; value: string; lat?: number; lng?: number };
+  const [sugs, setSugs] = useState<Suggestion[]>([]);
+  const [sugOpen, setSugOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [picked, setPicked] = useState<Suggestion | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const q = location.trim();
+    if (!sugOpen || q.length < 2 || (picked && picked.value === q)) {
+      setSugs([]);
+      return;
+    }
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        if (/^[A-Za-z]{1,2}\d/.test(q)) {
+          const compact = q.replace(/\s+/g, '').toUpperCase();
+          const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(compact)}/autocomplete?limit=6`, { signal: ctl.signal });
+          const j: any = await r.json();
+          setSugs(((j.result || []) as string[]).map((pc) => ({ label: pc, sub: 'Postcode', value: pc })));
+        } else {
+          const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(q)}&limit=12`, { signal: ctl.signal });
+          const j: any = await r.json();
+          const rank: Record<string, number> = { City: 0, Town: 1, 'Suburban Area': 2, Village: 3 };
+          const seen = new Set<string>();
+          const out: Suggestion[] = [];
+          for (const x of (j.result || []).filter((x: any) => x.local_type in rank).sort((a: any, b: any) => rank[a.local_type] - rank[b.local_type])) {
+            const key = `${x.name_1}|${x.county_unitary || x.region}`.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const place = String(x.county_unitary || x.region || '').split(' - ')[0].replace(/^None$/, '') || x.region || '';
+            out.push({ label: x.name_1, sub: [x.local_type, place].filter(Boolean).join(' · '), value: x.name_1, lat: x.latitude, lng: x.longitude });
+            if (out.length >= 6) break;
+          }
+          setSugs(out);
+        }
+        setActive(-1);
+      } catch {
+        /* aborted or offline */
+      }
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [location, sugOpen, picked]);
+
+  useEffect(() => {
+    if (!sugOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setSugOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [sugOpen]);
+
+  const search = (loc: string, pick: Suggestion | null) => {
     if (mode === 'sold') {
-      const q = location.trim();
+      const q = loc.trim();
       router.push(q ? `/sold-prices?q=${encodeURIComponent(q)}` : '/sold-prices');
       return;
     }
     const p = new URLSearchParams({ listing_type: mode });
-    if (location.trim()) p.set('location', location.trim());
+    if (loc.trim()) p.set('location', loc.trim());
+    if (pick?.lat && pick?.lng && pick.value === loc.trim()) {
+      p.set('lat', pick.lat.toFixed(4));
+      p.set('lng', pick.lng.toFixed(4));
+    }
     if (beds) p.set('bedrooms', beds);
     if (max) p.set('max_price', max);
     router.push(`/properties?${p.toString()}`);
+  };
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSugOpen(false);
+    search(location, picked);
+  };
+  const choose = (x: Suggestion) => {
+    setLocation(x.value);
+    setPicked(x);
+    setSugOpen(false);
+    setSugs([]);
+    search(x.value, x);
   };
   const prices = mode === 'sale' ? [150000, 250000, 400000, 600000, 1000000] : [750, 1000, 1500, 2000, 3000];
   const tab = (m: 'sale' | 'rent' | 'sold', l: string) => (
@@ -33,9 +106,44 @@ export function HeroSearch() {
     <div className="mx-auto mt-8 max-w-3xl text-left">
       <div className="flex gap-1">{tab('sale', 'Buy')}{tab('rent', 'Rent')}{tab('sold', 'Sold prices')}</div>
       <form onSubmit={go} className="flex flex-col gap-3 rounded-b-2xl rounded-tr-2xl bg-white p-3 shadow-xl shadow-slate-900/20 sm:flex-row sm:flex-wrap">
-        <div className="relative min-w-[12rem] flex-1">
+        <div ref={wrapRef} className="relative min-w-[12rem] flex-1">
           <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={mode === 'sold' ? 'Postcode, street or town, e.g. BL4 7NS' : "Town, postcode, or '3 bed house in Leeds under £350k'"} aria-label="Location" className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10" />
+          <input
+            value={location}
+            onChange={(e) => { setLocation(e.target.value); setPicked(null); setSugOpen(true); }}
+            onFocus={() => setSugOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown' && sugs.length) { e.preventDefault(); setActive((a) => (a + 1) % sugs.length); }
+              else if (e.key === 'ArrowUp' && sugs.length) { e.preventDefault(); setActive((a) => (a <= 0 ? sugs.length - 1 : a - 1)); }
+              else if (e.key === 'Enter' && sugOpen && active >= 0 && sugs[active]) { e.preventDefault(); choose(sugs[active]); }
+              else if (e.key === 'Escape') setSugOpen(false);
+            }}
+            role="combobox"
+            aria-expanded={sugOpen && sugs.length > 0}
+            aria-autocomplete="list"
+            autoComplete="off"
+            placeholder={mode === 'sold' ? 'Postcode, street or town, e.g. BL4 7NS' : "Town, postcode, or '3 bed house in Leeds under £350k'"}
+            aria-label="Location"
+            className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10"
+          />
+          {sugOpen && sugs.length > 0 && (
+            <ul role="listbox" className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
+              {sugs.map((x, i) => (
+                <li key={`${x.label}-${x.sub}`} role="option" aria-selected={i === active}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => choose(x)}
+                    onMouseEnter={() => setActive(i)}
+                    className={`flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left text-sm ${i === active ? 'bg-teal-50' : ''}`}
+                  >
+                    <span className="font-medium text-slate-900">{x.label}</span>
+                    <span className="truncate text-xs text-slate-500">{x.sub}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         {mode !== 'sold' && (
           <>
