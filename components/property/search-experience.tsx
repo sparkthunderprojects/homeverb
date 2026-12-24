@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, X, Map as MapIcon } from 'lucide-react';
+import { Building2, X, Map as MapIcon, Home, ChevronRight } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
 import { SearchBar, type Facets } from '@/components/property/search-bar';
 import { NearbyAgents, type NearbyAgent } from '@/components/property/nearby-agents';
@@ -14,6 +14,7 @@ import { PropertyCard, type PropertyCardData } from '@/components/property/prope
 import { PropertyCardCompact } from '@/components/property/property-card-compact';
 import { SaveSearchButton } from '@/components/property/save-search';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
+import { QuickView } from '@/components/property/quick-view';
 
 const PAGE_SIZE = 20;
 
@@ -51,6 +52,7 @@ export function SearchExperience({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [areaIds, setAreaIds] = useState<string[] | null>(null);
   const [page, setPage] = useState(1);
+  const [quickId, setQuickId] = useState<string | null>(null);
 
   // lock page scroll while the full-screen map is open
   useEffect(() => {
@@ -127,6 +129,22 @@ export function SearchExperience({
       <span>
         {visible.length} {visible.length === 1 ? 'property' : 'properties'} in your drawn area
       </span>
+    </div>
+  );
+
+  const quick = <QuickView properties={visible} openId={quickId} onChange={setQuickId} />;
+
+  const band = (
+    <div className="bg-[#16282C] pb-32 pt-5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-300">
+          <Link href="/" aria-label="Home" className="hover:text-white"><Home className="h-3.5 w-3.5" /></Link>
+          <ChevronRight className="h-3 w-3" />
+          <span>{heading}</span>
+        </nav>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white">{heading}</h1>
+        <p className="mt-1 text-sm text-slate-300">{totalCount} {totalCount === 1 ? 'property' : 'properties'} found</p>
+      </div>
     </div>
   );
 
@@ -214,7 +232,7 @@ export function SearchExperience({
               <div className={`${mobilePane === 'map' ? 'hidden' : 'block'} w-full overflow-y-auto bg-slate-50 p-3 lg:block lg:w-[44%] lg:max-w-[720px] lg:shrink-0 xl:w-[40%]`}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                   {visible.map((property) => (
-                    <PropertyCardCompact key={property.id} property={property} highlighted={hoveredId === property.id} onHover={setHoveredId} />
+                    <PropertyCardCompact key={property.id} property={property} highlighted={hoveredId === property.id} onHover={setHoveredId} onQuickView={setQuickId} />
                   ))}
                 </div>
               </div>
@@ -231,6 +249,7 @@ export function SearchExperience({
             </div>
           )}
         </div>
+        {quick}
         <CompareBarWrapper />
       </>
     );
@@ -241,9 +260,9 @@ export function SearchExperience({
     return (
       <>
         <SearchBar facets={facets} resultCount={totalCount} />
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
-          <div className="mb-4">{listToolbar}{notices}</div>
+        {band}
+        <main className="relative mx-auto -mt-28 max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+          <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">{listToolbar}{notices}</div>
           {areaBanner}
           {visible.length === 0 ? (
             empty
@@ -251,7 +270,7 @@ export function SearchExperience({
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {pageItems.map((property) => (
-                  <PropertyCardCompact key={property.id} property={property} />
+                  <PropertyCardCompact key={property.id} property={property} onQuickView={setQuickId} />
                 ))}
               </div>
               {totalPages > 1 && (
@@ -272,6 +291,7 @@ export function SearchExperience({
             </div>
           )}
         </main>
+        {quick}
         <CompareBarWrapper />
       </>
     );
@@ -281,9 +301,9 @@ export function SearchExperience({
   return (
     <>
       <SearchBar facets={facets} resultCount={totalCount} />
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{heading}</h1>
-        <div className="mb-4">{listToolbar}{notices}</div>
+      {band}
+      <main className="relative mx-auto -mt-28 max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+        <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">{listToolbar}{notices}</div>
         {areaBanner}
 
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -294,7 +314,7 @@ export function SearchExperience({
               <>
                 <div className="flex flex-col gap-4">
                   {pageItems.map((property) => (
-                    <PropertyCard key={property.id} property={property} />
+                    <PropertyCard key={property.id} property={property} onQuickView={setQuickId} />
                   ))}
                 </div>
                 {totalPages > 1 && (
@@ -353,6 +373,7 @@ export function SearchExperience({
         </div>
 
       </main>
+      {quick}
       <CompareBarWrapper />
     </>
   );

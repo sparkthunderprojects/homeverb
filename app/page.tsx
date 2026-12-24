@@ -81,7 +81,7 @@ export default async function HomePage() {
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">Just added</h2>
             <Link href="/properties" className="text-sm font-semibold text-teal-700 hover:underline">See all homes</Link>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">{latest.map((p) => <PropertyCard key={p.id} property={p} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{latest.map((p) => <PropertyCard key={p.id} property={p} stacked />)}</div>
         </section>
       )}
 

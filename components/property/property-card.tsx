@@ -3,12 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { StatusBadge } from '@/components/property/status-badge';
-import { Bed, Bath, Maximize, MapPin, Sofa, Phone, Mail } from 'lucide-react';
+import { Bed, Bath, Maximize, MapPin, Sofa, Phone, Mail, Eye } from 'lucide-react';
 import { SaveButton } from '@/components/property/saved-provider';
-import { CardGallery, ListingBadges, MediaIcons, ReducedFrom } from '@/components/property/listing-bits';
+import { ResultGallery, ResultPrice, cardTone, ListingBadges, MediaIcons } from '@/components/property/listing-bits';
 import { estimateMonthly, formatPrice, shortDate } from '@/lib/property-utils';
 import { ContactAgentButton } from '@/components/property/contact-agent-sheet';
-import { usePriceMode } from '@/components/property/price-mode';
 import { CompareButton } from '@/components/property/compare-button';
 
 export type PropertyCardData = {
@@ -52,52 +51,43 @@ export type PropertyCardData = {
   open_house_end?: string | null;
 };
 
-export function PropertyCard({ property }: { property: PropertyCardData }) {
+export function PropertyCard({
+  property,
+  onQuickView,
+  stacked = false,
+}: {
+  property: PropertyCardData;
+  onQuickView?: (id: string) => void;
+  /** Photo above the details even on wide screens (for narrow columns). */
+  stacked?: boolean;
+}) {
   const router = useRouter();
-  const mode = usePriceMode();
   const isInactive = ['sold', 'let', 'withdrawn'].includes(property.status);
   const fullLocation = [property.address_line_1, property.town, property.postcode].filter(Boolean).join(', ');
   const go = () => router.push(`/properties/${property.id}`);
   const monthly = property.listing_type === 'sale' ? estimateMonthly(property.price) : null;
   const sqft = property.floor_area_sqm ? Math.round(property.floor_area_sqm * 10.764) : null;
+  const tone = cardTone(property);
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md sm:flex-row">
-      <CardGallery images={property.images || []} alt={property.title || 'Property'} grayscale={isInactive} className="aspect-[4/3] shrink-0 sm:aspect-auto sm:w-80 sm:min-w-[20rem]">
-        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          <StatusBadge status={property.status} />
-          <ListingBadges p={property} />
-        </div>
-      </CardGallery>
+    <div className={`group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md ${stacked ? '' : 'md:flex-row'}`}>
+      <ResultGallery
+        images={property.images || []}
+        alt={property.title || 'Property'}
+        grayscale={isInactive}
+        className={`h-72 shrink-0 ${stacked ? '' : 'md:h-auto md:min-h-[19.5rem] md:w-[27.5rem]'}`}
+        badges={<ListingBadges p={property} className="min-w-0" />}
+        topRight={<StatusBadge status={property.status} />}
+        bar={<ResultPrice p={property} />}
+        barCls={tone.bar}
+        tag={tone.tag}
+        tagCls={tone.tagBg}
+        onMore={onQuickView ? () => onQuickView(property.id) : undefined}
+      />
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            {property.price_qualifier && (
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{property.price_qualifier}</p>
-            )}
-            {mode === 'monthly' && monthly != null ? (
-              <p className="text-2xl font-bold text-slate-900">
-                £{monthly.toLocaleString()}<span className="text-base font-semibold text-slate-500"> /month</span>
-                <span className="block text-xs font-medium text-slate-500">Asking {formatPrice(property)} · est. 10% deposit, 5%, 25 yrs</span>
-              </p>
-            ) : (
-              <p className="text-2xl font-bold text-slate-900">
-                {formatPrice(property)}
-                <ReducedFrom p={property} />
-              </p>
-            )}
-            {monthly != null && (
-              <Link href={`/mortgage-calculator?price=${property.price}`} className="text-xs font-medium text-teal-700 hover:underline" title="Illustrative: 10% deposit, 5% interest, 25 years">
-                See monthly cost · est. £{monthly.toLocaleString()}/mo
-              </Link>
-            )}
-          </div>
-          <SaveButton id={property.id} />
-        </div>
-
-        <button type="button" onClick={go} className="mt-2 text-left" aria-label={`View ${property.title || 'property'}`}>
-          <h3 className="line-clamp-1 text-base font-semibold text-slate-900 group-hover:text-teal-700">{property.title || 'Untitled Property'}</h3>
+      <div className="flex min-w-0 flex-1 flex-col p-4 md:px-5">
+        <button type="button" onClick={go} className="text-left" aria-label={`View ${property.title || 'property'}`}>
+          <h3 className="line-clamp-1 text-lg font-bold text-slate-900 group-hover:text-teal-700">{property.title || 'Untitled Property'}</h3>
           <div className="mt-0.5 flex items-start gap-1 text-sm text-slate-500">
             <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
             <span className="line-clamp-1">{fullLocation || 'Location not specified'}</span>
@@ -117,12 +107,23 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
 
         <div className="mt-2"><MediaIcons p={property} /></div>
 
+        {monthly != null && (
+          <Link href={`/mortgage-calculator?price=${property.price}`} className="mt-2 text-xs font-semibold text-teal-700 hover:underline" title="Illustrative: 10% deposit, 5% interest, 25 years">
+            See monthly cost · est. £{monthly.toLocaleString()}/mo
+          </Link>
+        )}
+
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
           <div className="min-w-0 text-xs text-slate-500">
-            {property.agency_name && <span className="font-medium text-slate-600">{property.agency_name}</span>}
+            {property.agency_name && <span className="font-semibold text-slate-700">{property.agency_name}</span>}
             {property.created_at && <span className="ml-2 text-slate-400">Listed on {shortDate(property.created_at)}</span>}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onQuickView && (
+              <button type="button" onClick={() => onQuickView(property.id)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700">
+                <Eye className="h-3.5 w-3.5" /> Quick view
+              </button>
+            )}
             <CompareButton property={property} />
             {property.agency_phone && (
               <a href={`tel:${property.agency_phone}`} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700">
@@ -130,8 +131,13 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
               </a>
             )}
             <ContactAgentButton property={property} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#124E50] px-2.5 text-xs font-semibold text-white hover:opacity-90">
-              <Mail className="h-3.5 w-3.5" /> Email agent
+              <Mail className="h-3.5 w-3.5" /> Contact
             </ContactAgentButton>
+            <SaveButton
+              id={property.id}
+              withLabel
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 hover:border-red-300 hover:text-red-600"
+            />
           </div>
         </div>
       </div>
