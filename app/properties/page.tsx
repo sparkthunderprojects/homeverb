@@ -8,7 +8,7 @@ import type { PropertyCardData } from '@/components/property/property-card';
 import { geocodeUK, haversineMiles, parsePoly, pointInPoly, polyBounds } from '@/lib/property-utils';
 import { AGENCY_COLS } from '@/lib/agency-utils';
 import { redirect } from 'next/navigation';
-import { looksNatural, parseNatural } from '@/lib/nl-search';
+import { isPlainPlace, NL_KEYS, parseSearch } from '@/lib/nl-search';
 
 const FACET_CAP = 2000;
 type SP = { [key: string]: string | string[] | undefined };
@@ -16,10 +16,15 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default async function PropertiesSearchPage({ searchParams }: { searchParams: SP }) {
   const rawLoc = one(searchParams.location);
-  if (rawLoc && looksNatural(rawLoc)) {
-    const nl = parseNatural(rawLoc);
-    if (nl.understood) {
-      const u = new URLSearchParams(nl.params);
+  // a sentence in the location box (from a link or bookmark): read it, then show the normal filtered page
+  if (rawLoc && rawLoc.trim().split(/\s+/).length >= 3) {
+    const nl = parseSearch(rawLoc, one(searchParams.listing_type) === 'rent' ? 'rent' : 'sale');
+    if (!isPlainPlace(rawLoc, nl)) {
+      const u = new URLSearchParams();
+      for (const k of NL_KEYS) if (nl.params[k]) u.set(k, String(nl.params[k]));
+      if (!u.get('listing_type') && one(searchParams.listing_type)) u.set('listing_type', one(searchParams.listing_type));
+      u.set('nl', rawLoc.trim().slice(0, 200));
+      if (nl.notice) u.set('nln', '1');
       redirect(`/properties?${u.toString()}`);
     }
   }

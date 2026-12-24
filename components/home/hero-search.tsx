@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
+import { NL_KEYS, smartParams, type NLParams } from '@/lib/nl-search';
 
 export function HeroSearch() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export function HeroSearch() {
   const [active, setActive] = useState(-1);
   const [picked, setPicked] = useState<Suggestion | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const q = location.trim();
@@ -85,9 +87,26 @@ export function HeroSearch() {
     if (max) p.set('max_price', max);
     router.push(`/properties?${p.toString()}`);
   };
-  const go = (e: React.FormEvent) => {
+  const go = async (e: React.FormEvent) => {
     e.preventDefault();
     setSugOpen(false);
+    if (mode !== 'sold' && !picked) {
+      setBusy(true);
+      const r = await smartParams(location, mode === 'rent' ? 'rent' : 'sale');
+      setBusy(false);
+      if (r) {
+        // a plain-English sentence: what it says wins over the drop-downs
+        const np: NLParams = r.params;
+        const p = new URLSearchParams({ listing_type: np.listing_type || mode });
+        for (const k of NL_KEYS) if (k !== 'listing_type' && np[k]) p.set(k, String(np[k]));
+        if (!np.bedrooms && beds) p.set('bedrooms', beds);
+        if (!np.max_price && max) p.set('max_price', max);
+        p.set('nl', location.trim().slice(0, 200));
+        if (r.notice) p.set('nln', '1');
+        router.push(`/properties?${p.toString()}`);
+        return;
+      }
+    }
     search(location, picked);
   };
   const choose = (x: Suggestion) => {
@@ -157,7 +176,7 @@ export function HeroSearch() {
             </select>
           </>
         )}
-        <button className="rounded-xl bg-teal-600 px-8 py-3 font-semibold text-white shadow-md transition hover:bg-teal-700 active:scale-[0.99]">{mode === 'sold' ? 'Search sold prices' : 'Search'}</button>
+        <button disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-8 py-3 font-semibold text-white shadow-md transition hover:bg-teal-700 active:scale-[0.99] disabled:opacity-80">{busy && <Loader2 className="h-4 w-4 animate-spin" />}{mode === 'sold' ? 'Search sold prices' : 'Search'}</button>
       </form>
     </div>
   );

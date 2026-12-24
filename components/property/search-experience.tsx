@@ -15,6 +15,7 @@ import { PropertyCardCompact } from '@/components/property/property-card-compact
 import { SaveSearchButton } from '@/components/property/save-search';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 import { QuickView } from '@/components/property/quick-view';
+import { chipsFor, NL_KEYS, STEER_NOTICE, type NLParams } from '@/lib/nl-search';
 
 const PAGE_SIZE = 20;
 
@@ -198,8 +199,21 @@ export function SearchExperience({
 
   const listToolbar = makeToolbar(false);
 
+  const nlText = searchParams.get('nl');
+  const nlChips = (() => {
+    if (!nlText) return [] as string[];
+    const np: Record<string, string> = {};
+    for (const k of NL_KEYS) { const v = searchParams.get(k); if (v) np[k] = v; }
+    return chipsFor(np as NLParams, searchParams.get('listing_type') === 'rent' ? 'rent' : 'sale');
+  })();
   const notices = (
     <>
+      {nlText && (
+        <div className="mt-2 rounded-lg bg-teal-50 px-3 py-2 text-xs text-teal-900">
+          <p><span className="font-semibold">You searched:</span> “{nlText}”{nlChips.length ? <> — we set: {nlChips.join(' · ')}.</> : null} Change any filter above to refine.</p>
+          {searchParams.get('nln') && <p className="mt-1 text-slate-600">{STEER_NOTICE}</p>}
+        </div>
+      )}
       {polygon && (
         <p className="mt-2 text-xs text-violet-800">
           Showing homes inside the area you drew on the map.{' '}

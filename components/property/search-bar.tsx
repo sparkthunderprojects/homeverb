@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
+import { NL_KEYS, smartParams } from '@/lib/nl-search';
 
 export type Facets = { rows: [number, number, string][]; truncated: boolean };
 
@@ -45,6 +46,8 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
 
   const go = (changes: Record<string, string>) => {
     const p = new URLSearchParams(sp.toString());
+    // the "we understood" line only belongs to the sentence it came from
+    if (!('nl' in changes)) { p.delete('nl'); p.delete('nln'); }
     for (const [k, v] of Object.entries(changes)) {
       if (v) p.set(k, v);
       else p.delete(k);
@@ -190,7 +193,17 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
             e.preventDefault();
             if (sugOpen && active >= 0 && sugs[active]) return pick(sugs[active]);
             setSugOpen(false);
-            go({ poly: '', location: loc.trim(), lat: '', lng: '' });
+            void (async () => {
+              const r = await smartParams(loc, isRent ? 'rent' : 'sale');
+              if (!r) return go({ poly: '', location: loc.trim(), lat: '', lng: '' });
+              // a plain-English sentence replaces the current search
+              const next: Record<string, string> = { poly: '', lat: '', lng: '' };
+              for (const k of NL_KEYS) if (k !== 'listing_type') next[k] = String((r.params as any)[k] || '');
+              if (r.params.listing_type) next.listing_type = r.params.listing_type;
+              next.nl = loc.trim().slice(0, 200);
+              next.nln = r.notice ? '1' : '';
+              go(next);
+            })();
           }}
         >
           <div className="relative flex h-10 w-full items-center rounded-md bg-white">
