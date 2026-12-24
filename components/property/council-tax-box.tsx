@@ -43,7 +43,7 @@ export function CouncilTaxBox({ postcode, band }: { postcode: string | null | un
       <h2 className="text-lg font-bold text-slate-900">Council tax</h2>
       {yours != null ? (
         <p className="mt-2 text-slate-800">
-          <span className="text-2xl font-bold text-slate-900">{gbp(yours)}</span> a year, about {gbp(yours / 12)} a month, for Band {letter} in {rec.n}, {rec.p.replace('-', '/')}.
+          <span className="text-2xl font-bold text-slate-900">around {gbp(yours)}</span> a year, around {gbp(yours / 12)} a month, for Band {letter} in {rec.n}, {rec.p.replace('-', '/')}.
         </p>
       ) : (
         <p className="mt-2 text-sm text-slate-700">
@@ -73,7 +73,7 @@ export function CouncilTaxBox({ postcode, band }: { postcode: string | null | un
 
       <p className="mt-3 text-[11px] leading-snug text-slate-500">
         {rec.inc}
-        {rec.note ? ` Note: ${rec.note}` : ''} Your bill can differ if the home is in a parish or town council area with its own charge, or gets a discount or exemption.
+        {rec.note ? ` Note: ${rec.note}` : ''} Figures are averages for the council area, so treat them as a guide. Your bill can differ if the home is in a parish or town council area with its own charge, or gets a discount or exemption.
       </p>
       <p className="mt-1 text-[11px] text-slate-500">
         Verified {rec.v}. Source: {rec.src[1] ? <a href={rec.src[1]} target="_blank" rel="noopener noreferrer" className="underline">{rec.src[0] || 'official figures'}</a> : rec.src[0]}.{' '}
