@@ -43,6 +43,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
       { count: 'exact' },
     )
     .neq('status', 'withdrawn')
+    .eq('market', 'residential')
     .eq('agents.status', 'approved');
 
   const listingType = one(searchParams.listing_type);
@@ -106,6 +107,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     .from('properties')
     .select('price, bedrooms, property_type, latitude, longitude, agents:agency_id!inner(status)')
     .neq('status', 'withdrawn')
+    .eq('market', 'residential')
     .eq('agents.status', 'approved');
   facetQ = applyBase(facetQ).limit(FACET_CAP);
   const [{ data, count }, facetRes] = await Promise.all([q.limit(200), facetQ]);
@@ -138,7 +140,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     branch_name: p.branches?.name ?? null,
   }));
 
-  const { data: townRows } = await supabase.from('properties').select('town').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
+  const { data: townRows } = await supabase.from('properties').select('town').eq('market', 'residential').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
   const nearbyAreas = Array.from(new Set((townRows || []).map((r: any) => r.town as string))).sort().slice(0, 24);
 
   // Estate agents in the area: nearest directory agencies to the middle of what was searched

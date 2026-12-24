@@ -25,6 +25,7 @@ export function MatchQuiz() {
       .from('properties')
       .select('id,title,description,listing_type,price,display_price,bedrooms,bathrooms,property_type,town,postcode,floor_area_sqm,chain_free,new_home,previous_price,created_at,features,property_images(url,position),agents:agency_id!inner(status)')
       .eq('agents.status', 'approved')
+      .eq('market', 'residential')
       .neq('status', 'withdrawn')
       .limit(300);
     setResults(scoreListings((data || []) as unknown as MatchRow[], p).slice(0, 12));

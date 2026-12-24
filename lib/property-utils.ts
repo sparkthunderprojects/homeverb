@@ -3,6 +3,7 @@ export type PriceFields = {
   display_price: string | null;
   listing_type: string;
   price_qualifier?: string | null;
+  property_type?: string | null;
 };
 
 export function formatMoney(n: number) {
@@ -11,7 +12,8 @@ export function formatMoney(n: number) {
 
 export function formatPrice(p: PriceFields) {
   if (p.display_price) return p.display_price;
-  if (p.price) return formatMoney(p.price) + (p.listing_type === 'rent' ? ' pcm' : '');
+  // commercial lettings are quoted per year, homes per month
+  if (p.price) return formatMoney(p.price) + (p.listing_type === 'rent' ? (p.property_type === 'commercial' ? ' per year' : ' pcm') : '');
   return 'Price on application';
 }
 

@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { EditListingForm } from '@/components/agents/edit-listing-form';
+import { CommercialListingForm } from '@/components/commercial/commercial-listing-form';
 import Link from 'next/link';
 import { matchesAlert } from '@/lib/alert-match';
 
@@ -14,6 +15,19 @@ export default async function EditListingPage({ params }: { params: { id: string
   if (!au) redirect('/dashboard/claim');
   const { data: p } = await supabase.from('properties').select('*, property_images(id,url,position)').eq('id', params.id).eq('agency_id', au.agent_id).maybeSingle();
   if (!p) notFound();
+  if (p.market === 'commercial') {
+    const { data: cprofiles } = await supabase.from('agent_profiles').select('id, full_name').eq('agency_id', au.agent_id).order('full_name');
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <AgentNav userEmail={user.email || ''} />
+        <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+          <h1 className="mb-1 text-2xl font-bold tracking-tight text-slate-900">Edit commercial listing</h1>
+          <p className="mb-6 text-sm text-slate-600">{p.address_line_1}, {p.town} {p.postcode}</p>
+          <CommercialListingForm property={p} images={(p.property_images || []).slice().sort((a: any, b: any) => a.position - b.position)} agencyId={au.agent_id} profiles={cprofiles || []} />
+        </main>
+      </div>
+    );
+  }
   const { data: alerts } = p.status === 'available' ? await supabase.rpc('alert_match_params') : { data: [] as any[] };
   const waiting = ((alerts as { params: string }[]) || []).filter((a) => matchesAlert(p, a.params || '')).length;
   const { data: profiles } = await supabase.from('agent_profiles').select('id, full_name').eq('agency_id', au.agent_id).order('full_name');

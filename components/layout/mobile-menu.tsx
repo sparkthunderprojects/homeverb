@@ -7,6 +7,8 @@ import { Menu, X } from 'lucide-react';
 const LINKS: [string, string][] = [
   ['Homes for sale', '/properties?listing_type=sale'],
   ['Homes to rent', '/properties?listing_type=rent'],
+  ['Commercial property', '/commercial'],
+  ['Commercial agents', '/commercial/agents'],
   ['Match quiz', '/match'],
   ['House prices by area', '/house-prices'],
   ['Sold house prices', '/sold-prices'],

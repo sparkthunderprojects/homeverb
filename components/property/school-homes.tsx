@@ -14,6 +14,7 @@ export function SchoolHomes({ outward, title }: { outward: string; title: string
       .from('properties')
       .select('id')
       .eq('listing_type', 'sale')
+      .eq('market', 'residential')
       .eq('status', 'available')
       .ilike('postcode', `${outward} %`)
       .order('created_at', { ascending: false })

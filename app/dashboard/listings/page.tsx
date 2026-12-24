@@ -103,6 +103,8 @@ export default async function DashboardListingsPage() {
         )}
         <div className="mb-6 flex flex-wrap gap-2">
           <Link href="/dashboard/listings/new" className="rounded-lg bg-[#124E50] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Add listing</Link>
+          <Link href="/dashboard/listings/new-commercial" className="rounded-lg border border-[#124E50] bg-white px-4 py-2 text-sm font-semibold text-[#124E50] hover:bg-teal-50">+ Add commercial listing</Link>
+          <Link href="/dashboard/commercial" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Commercial agent profile</Link>
           {agent?.slug && <Link href="/estate-agents" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Agent directory</Link>}
         </div>
 

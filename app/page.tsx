@@ -15,10 +15,11 @@ export default async function HomePage() {
     .from('properties')
     .select(`id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)
     .eq('agents.status', 'approved')
+    .eq('market', 'residential')
     .neq('status', 'withdrawn')
     .order('created_at', { ascending: false })
     .limit(6);
-  const townsQ = supabase.from('properties').select('town, agents:agency_id!inner(status)').eq('agents.status', 'approved').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
+  const townsQ = supabase.from('properties').select('town, agents:agency_id!inner(status)').eq('market', 'residential').eq('agents.status', 'approved').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
   const countQ = supabase.from('agency_directory_public').select('id', { count: 'exact', head: true });
   const [{ data }, { data: towns }, { count: agencyCount }] = await Promise.all([latestQ, townsQ, countQ]);
   const latest: PropertyCardData[] = (data || []).map((p: any) => ({ ...p, images: p.property_images || [], agency_name: p.agents?.name, agency_phone: p.agents?.phone, agency_email: p.agents?.email }));

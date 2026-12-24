@@ -2,7 +2,7 @@ export const runtime = 'edge';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { StatusBadge } from '@/components/property/status-badge';
@@ -67,6 +67,7 @@ const Row = ({ label, value, Icon }: { label: string; value: React.ReactNode; Ic
 export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
   const { supabase, property } = await load(params.id);
   if (!property) notFound();
+  if (property.market === 'commercial') redirect(`/commercial/properties/${property.id}`);
 
   const [{ data: history }, ratioRes, compRes] = await Promise.all([
     supabase.from('property_price_history').select('kind, price, status, recorded_at').eq('property_id', property.id).order('recorded_at', { ascending: true }),
@@ -90,7 +91,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
   const [insights, mortgageData] = await Promise.all([loadInsights(property), isSale ? loadMortgageData() : Promise.resolve(null as any)]);
 
   // similar homes: same listing type & town (fallback any), close in price
-  let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('listing_type', property.listing_type);
+  let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('market', 'residential').eq('listing_type', property.listing_type);
   // a feed listing can arrive without a town: fall back to its postcode district so we never show homes from another part of the country
   const outward = (property.postcode || '').trim().split(/\s+/)[0];
   const canMatch = Boolean(property.town || outward);
