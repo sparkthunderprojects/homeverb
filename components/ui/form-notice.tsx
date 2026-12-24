@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-type Kind = 'enquiry' | 'alert' | 'review' | 'ask' | 'signup' | 'pro' | 'lead';
+type Kind = 'enquiry' | 'alert' | 'review' | 'ask' | 'signup' | 'pro' | 'lead' | 'school';
 
 const L = 'font-semibold underline underline-offset-2 hover:text-slate-900';
 
@@ -16,6 +16,7 @@ export function FormNotice({ kind, className = '' }: { kind: Kind; className?: s
       {kind === 'review' && <>Your rating, review and the name you give are shown publicly on the agent&apos;s page. See our {privacy} and {terms}.</>}
       {kind === 'ask' && <>Please don&apos;t include personal details. Questions are answered by an AI from the listing details and can be wrong. They are kept without your name. See our {privacy}.</>}
       {kind === 'signup' && <>By creating an account you agree to our {terms} and {privacy}.</>}
+      {kind === 'school' && <>By requesting a school page you agree to our <Link href="/terms/schools" className={L}>Terms for schools</Link>, {terms} and {privacy}.</>}
       {kind === 'pro' && <>By continuing you agree to our <Link href="/terms/professionals" className={L}>Terms for agents and brokers</Link>, {terms} and {privacy}.</>}
     </p>
   );

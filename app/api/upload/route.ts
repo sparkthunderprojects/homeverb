@@ -8,13 +8,15 @@ const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png',
 const MAX = 8_000_000;
 
 /** The folder an agent or broker may write to: their own agency/firm id. Platform admins may write anywhere. */
-async function allowedOwner(supabase: any, userId: string): Promise<{ owner: string | null; admin: boolean }> {
-  const [{ data: au }, { data: bu }, { data: pa }] = await Promise.all([
+async function allowedOwner(supabase: any, userId: string): Promise<{ owner: string | null; admin: boolean; schools: string[] }> {
+  const [{ data: au }, { data: bu }, { data: pa }, { data: sc }] = await Promise.all([
     supabase.from('agent_users').select('agent_id').eq('id', userId).maybeSingle(),
     supabase.from('broker_users').select('broker_id').eq('id', userId).maybeSingle(),
     supabase.from('platform_admins').select('id').eq('id', userId).maybeSingle(),
+    supabase.from('school_claims').select('school_id').eq('user_id', userId).eq('status', 'approved'),
   ]);
-  return { owner: au?.agent_id || bu?.broker_id || null, admin: !!pa };
+  // a school with an approved claim may write to its own folder, school-<id>
+  return { owner: au?.agent_id || bu?.broker_id || null, admin: !!pa, schools: (sc || []).map((r: any) => `school-${r.school_id}`) };
 }
 
 export async function POST(req: Request) {
@@ -33,8 +35,9 @@ export async function POST(req: Request) {
   if (file.size > MAX) return NextResponse.json({ error: 'That image is over 8 MB.' }, { status: 400 });
   if (!/^[a-z0-9-]+(\/[a-z0-9-]+){0,3}$/i.test(folder)) return NextResponse.json({ error: 'Bad folder.' }, { status: 400 });
 
-  const { owner, admin } = await allowedOwner(supabase, user.id);
-  if (!admin && folder.split('/')[0] !== owner) return NextResponse.json({ error: 'You cannot upload there.' }, { status: 403 });
+  const { owner, admin, schools } = await allowedOwner(supabase, user.id);
+  const top = folder.split('/')[0];
+  if (!admin && top !== owner && !schools.includes(top)) return NextResponse.json({ error: 'You cannot upload there.' }, { status: 403 });
 
   const key = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   await bucket.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type, cacheControl: 'public, max-age=31536000, immutable' } });
@@ -50,8 +53,9 @@ export async function DELETE(req: Request) {
   const { url } = (await req.json().catch(() => ({}))) as { url?: string };
   if (!url || !url.startsWith(`${IMAGES_URL}/`)) return NextResponse.json({ ok: true }); // not ours (e.g. demo photo): nothing to delete
   const key = url.slice(IMAGES_URL.length + 1);
-  const { owner, admin } = await allowedOwner(supabase, user.id);
-  if (!admin && key.split('/')[0] !== owner) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });
+  const { owner, admin, schools } = await allowedOwner(supabase, user.id);
+  const top = key.split('/')[0];
+  if (!admin && top !== owner && !schools.includes(top)) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });
   await bucket.delete(key);
   return NextResponse.json({ ok: true });
 }

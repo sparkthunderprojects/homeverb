@@ -6,7 +6,8 @@ import { ExternalLink, Globe, MapPin, Phone } from 'lucide-react';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { SchoolHomes } from '@/components/property/school-homes';
-import { NATIONS, SCHOOLS_SNAPSHOT, idFromSlug, inspectionLink, loadNearbySchools, loadSchool, schoolPath, type SchoolRecord } from '@/lib/schools';
+import { createPublicClient } from '@/lib/supabase/public';
+import { NATIONS, SCHOOLS_SNAPSHOT, idFromSlug, inspectionLink, loadNearbySchools, loadSchool, safeUrl, schoolPath, upcomingEvents, type SchoolImage, type SchoolProfile, type SchoolRecord } from '@/lib/schools';
 
 async function load(slug: string) {
   const id = idFromSlug(slug);
@@ -38,7 +39,18 @@ export default async function SchoolPage({ params }: { params: { slug: string } 
   const canonical = schoolPath(s.n, id);
   if (`/schools/${params.slug}` !== canonical) permanentRedirect(canonical);
 
-  const nearby = await loadNearbySchools(s.lat, s.lng, id);
+  const [nearby, claimed] = await Promise.all([
+    loadNearbySchools(s.lat, s.lng, id),
+    createPublicClient().from('school_public').select('profile, images').eq('school_id', id).maybeSingle(),
+  ]);
+  const prof = (claimed.data?.profile || null) as SchoolProfile | null;
+  const imgs = ((claimed.data?.images || []) as SchoolImage[]).filter((i) => i.url.startsWith('https://'));
+  const logo = imgs.find((i) => i.kind === 'logo');
+  const photos = imgs.filter((i) => i.kind === 'photo');
+  const events = upcomingEvents(prof?.events);
+  const admUrl = safeUrl(prof?.admissions_url);
+  const prosUrl = safeUrl(prof?.prospectus_url);
+  const hasSchoolContent = !!(prof && (prof.about || prof.clubs || prof.facilities || prof.admissions_email || prof.admissions_phone || admUrl || prosUrl || events.length)) || photos.length > 0;
   const ins = inspectionLink(id);
   const nation = NATIONS[s.k];
   const outward = s.pc.split(/\s+/)[0] || '';
@@ -80,7 +92,13 @@ export default async function SchoolPage({ params }: { params: { slug: string } 
         <p className="text-sm text-slate-500">
           <Link href="/" className="hover:underline">Home</Link> / School in {nation.name}
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{s.n}</h1>
+        <div className="mt-2 flex items-center gap-4">
+          {logo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo.url} alt={`${s.n} logo`} className="h-16 w-16 shrink-0 object-contain" />
+          )}
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">{s.n}</h1>
+        </div>
         <p className="mt-1 flex items-start gap-1.5 text-slate-600">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>{address}</span>
@@ -133,6 +151,60 @@ export default async function SchoolPage({ params }: { params: { slug: string } 
           </aside>
         </div>
 
+        {hasSchoolContent && (
+          <section className="mt-8 border border-slate-200 bg-white p-5" aria-label="From the school">
+            <h2 className="text-lg font-bold text-slate-900">From the school</h2>
+            <p className="mt-0.5 text-xs text-slate-500">Written by the school and checked by Homeverb before it was published. The government details above are separate.</p>
+            {prof?.about && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-800">{prof.about}</p>}
+            {events.length > 0 && (
+              <div className="mt-4">
+                <h3 className="text-sm font-semibold text-slate-900">Open days and events</h3>
+                <ul className="mt-1 space-y-2 text-sm text-slate-800">
+                  {events.map((e, i) => {
+                    const link = safeUrl(e.link);
+                    return (
+                      <li key={i}>
+                        <b>{e.title}</b>, {new Date(`${e.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+                        {e.time ? `, ${e.time}` : ''}
+                        {e.note ? <span className="block text-xs text-slate-600">{e.note}</span> : null}
+                        {link && <a href={link} target="_blank" rel="noopener noreferrer nofollow" className="block text-xs font-semibold text-teal-800 hover:underline">Book or find out more</a>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {(admUrl || prosUrl || prof?.admissions_email || prof?.admissions_phone) && (
+              <div className="mt-4">
+                <h3 className="text-sm font-semibold text-slate-900">Admissions</h3>
+                <ul className="mt-1 space-y-1 text-sm text-slate-800">
+                  {admUrl && <li><a href={admUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-teal-800 hover:underline">Admissions information</a></li>}
+                  {prosUrl && <li><a href={prosUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-teal-800 hover:underline">Prospectus</a></li>}
+                  {prof?.admissions_email && <li><a href={`mailto:${prof.admissions_email}`} className="font-semibold text-teal-800 hover:underline">{prof.admissions_email}</a></li>}
+                  {prof?.admissions_phone && <li>{prof.admissions_phone}</li>}
+                </ul>
+              </div>
+            )}
+            {prof?.clubs && (
+              <div className="mt-4"><h3 className="text-sm font-semibold text-slate-900">Clubs and activities</h3><p className="mt-1 whitespace-pre-line text-sm text-slate-800">{prof.clubs}</p></div>
+            )}
+            {prof?.facilities && (
+              <div className="mt-4"><h3 className="text-sm font-semibold text-slate-900">Facilities</h3><p className="mt-1 whitespace-pre-line text-sm text-slate-800">{prof.facilities}</p></div>
+            )}
+            {photos.length > 0 && (
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {photos.map((p) => (
+                  <li key={p.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt={p.caption || `${s.n} building`} loading="lazy" className="h-56 w-full object-cover" />
+                    {p.caption && <p className="mt-1 text-xs text-slate-600">{p.caption}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
         {outward && <SchoolHomes outward={outward} title={`Homes for sale in ${outward}`} />}
 
         {nearby.length > 0 && (
@@ -154,7 +226,8 @@ export default async function SchoolPage({ params }: { params: { slug: string } 
 
         <p className="mt-6 text-xs leading-relaxed text-slate-500">
           Being near a school does not mean a place there. Admissions rules differ by school and area, so check with the school or the council. Homeverb does not show catchment areas.
-          Distances are in a straight line. See <Link href="/data-sources" className="font-semibold text-teal-800 hover:underline">data sources and licences</Link>.
+          Distances are in a straight line.
+          {!claimed.data && <> Work at this school? <Link href={`/for-schools/${id}`} className="font-semibold text-teal-800 hover:underline">Manage this page</Link>.</>} See <Link href="/data-sources" className="font-semibold text-teal-800 hover:underline">data sources and licences</Link>.
         </p>
       </main>
       <PublicFooter />

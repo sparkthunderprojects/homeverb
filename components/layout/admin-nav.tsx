@@ -13,6 +13,7 @@ const navLinks = [
   { href: '/admin/properties', label: 'Properties' },
   { href: '/admin/feeds', label: 'Feeds' },
   { href: '/admin/brokers', label: 'Brokers' },
+  { href: '/admin/schools', label: 'Schools' },
   { href: '/admin/users', label: 'Users' },
 ];
 

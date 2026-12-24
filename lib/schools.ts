@@ -78,3 +78,34 @@ export async function loadNearbySchools(lat: number, lng: number, selfId: string
     .sort((a, b) => a.miles - b.miles)
     .slice(0, n);
 }
+
+// ---------- school profiles (claimed pages) ----------
+export type SchoolEvent = { title: string; date: string; time?: string; note?: string; link?: string };
+export type SchoolProfile = {
+  about?: string; clubs?: string; facilities?: string;
+  admissions_email?: string; admissions_phone?: string; admissions_url?: string; prospectus_url?: string;
+  events?: SchoolEvent[];
+};
+export type SchoolImage = { id: string; url: string; kind: 'logo' | 'photo'; caption: string | null; status?: 'pending' | 'approved' | 'rejected' };
+
+/** Only ever put http(s) links in an href. */
+export const safeUrl = (u?: string | null) => (u && /^https?:\/\/[^\s<>"]+$/i.test(u) ? u : null);
+
+/** The domain of an address, ignoring a leading www. */
+export const domainOf = (s?: string | null) => {
+  if (!s) return '';
+  try { return new URL(/^https?:\/\//i.test(s) ? s : `http://${s}`).hostname.replace(/^www\./i, '').toLowerCase(); } catch { return ''; }
+};
+
+/** Does the email's domain belong to the school's website? (a subdomain of the school's site counts too) */
+export function emailMatchesSchool(email: string, website?: string | null) {
+  const e = (email.split('@')[1] || '').toLowerCase();
+  const w = domainOf(website);
+  if (!e || !w) return false;
+  return e === w || e.endsWith(`.${w}`);
+}
+
+export const upcomingEvents = (events?: SchoolEvent[]) => {
+  const today = new Date().toISOString().slice(0, 10);
+  return (events || []).filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+};

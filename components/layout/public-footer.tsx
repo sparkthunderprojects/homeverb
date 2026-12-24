@@ -72,6 +72,8 @@ const COLUMNS: Col[] = [
       ['Agent sign in', '/dashboard/login'],
       ['Broker sign in', '/broker/login'],
       ['Terms for agents and brokers', '/terms/professionals'],
+      ['Schools: manage your page', '/for-schools'],
+      ['Terms for schools', '/terms/schools'],
     ],
   },
 ];

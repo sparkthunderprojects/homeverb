@@ -39,6 +39,7 @@ export default function Privacy() {
           <tr><td>Ask a question about a home</td><td>The question you type, the answer given, the home, and a scrambled form of your IP address.</td><td>To answer you, to limit how many questions one person can ask, and to improve the feature.</td><td>Legitimate interests.</td></tr>
           <tr><td>Review an agent</td><td>The name you give and your review.</td><td>To publish your review of that agent.</td><td>Contract; legitimate interests.</td></tr>
           <tr><td>Agents and brokers sign up</td><td>Business and contact details, names and work emails of team members, listing data and feed logs.</td><td>To run their account and show their listings and profile.</td><td>Contract.</td></tr>
+          <tr><td>Ask to manage a school&apos;s page</td><td>Your account email, your role if you tell us, the school, and the text, links, contact details and images you add.</td><td>To check your request, run the page and show approved content.</td><td>Contract; legitimate interests.</td></tr>
           <tr><td>Contact us or complain</td><td>Whatever you send us.</td><td>To reply and keep a record.</td><td>Legitimate interests; legal obligation.</td></tr>
           <tr><td>View or save a home</td><td>A count against the listing. No name, email or other identifier.</td><td>So agents can see how a listing performs.</td><td>Not personal information as recorded.</td></tr>
         </tbody>
@@ -71,6 +72,7 @@ export default function Privacy() {
         <li><b>Scrambled IP addresses</b> on questions about a home and broker requests: removed after 30 days.</li>
         <li><b>Accounts and saved items:</b> until you delete your account or ask us to. We then delete them within 30 days, except where the law requires us to keep something.</li>
         <li><b>Saved searches:</b> until you press the stop link in an alert email or ask us to delete them.</li>
+        <li><b>School page managers:</b> while the school page is managed through your account, then deleted when you or the school ask us to remove access. Approved content stays on the school&apos;s page until the school or we remove it.</li>
         <li><b>Agent and broker accounts:</b> while the account is open, then up to 6 years where needed for legal or accounting reasons, then deleted.</li>
         <li><b>Complaints and data requests:</b> 6 years after we close them.</li>
         <li><b>Server and security logs kept by our hosting provider:</b> for the short period they keep them under their own terms.</li>
