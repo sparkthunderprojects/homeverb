@@ -204,10 +204,7 @@ function QuickBody({
 
           {p.description && <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{p.description}</p>}
 
-          <div className="rounded-xl border border-slate-200 p-4">
-            <h3 className="mb-2 text-sm font-bold text-slate-900">Nearby</h3>
-            <NearbyPlaces lat={p.latitude} lng={p.longitude} postcode={p.postcode} />
-          </div>
+          <NearbyPlaces lat={p.latitude} lng={p.longitude} postcode={p.postcode} />
 
           <div className="rounded-xl border border-slate-200 p-4 text-sm">
             <p className="font-semibold text-slate-900">{p.agency_name || 'Estate agent'}{p.branch_name ? `, ${p.branch_name}` : ''}</p>
