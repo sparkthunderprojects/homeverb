@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { ReedJob } from '@/lib/reed';
+import type { ReedJob, ReedJobDetail } from '@/lib/reed';
 
 function pay(j: ReedJob) {
   const f = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
@@ -23,6 +23,23 @@ export function JobsList({ place, initial, total: initialTotal, compact }: { pla
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const seq = useRef(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const [detail, setDetail] = useState<Record<number, ReedJobDetail | 'loading' | 'error'>>({});
+
+  const toggle = async (id: number) => {
+    if (open === id) return setOpen(null);
+    setOpen(id);
+    if (detail[id] && detail[id] !== 'error') return;
+    setDetail((d) => ({ ...d, [id]: 'loading' }));
+    try {
+      const r = await fetch(`/api/jobs/${id}`);
+      if (!r.ok) throw new Error();
+      const j: ReedJobDetail = await r.json();
+      setDetail((d) => ({ ...d, [id]: j }));
+    } catch {
+      setDetail((d) => ({ ...d, [id]: 'error' }));
+    }
+  };
 
   const load = async (f: { type: string; min: string; q: string }, skip: number) => {
     const my = ++seq.current;
@@ -80,14 +97,37 @@ export function JobsList({ place, initial, total: initialTotal, compact }: { pla
           const p = pay(j);
           return (
             <li key={j.id} className="py-2 first:pt-0">
-              <a href={j.url} target="_blank" rel="noopener noreferrer nofollow" className="text-sm font-semibold text-slate-900 hover:underline">
-                {j.title}
-              </a>
-              <p className="text-xs text-slate-600">
-                {j.employer}
-                {j.location ? ` · ${j.location}` : ''}
-                {p ? ` · ${p}` : ''}
-              </p>
+              <button type="button" onClick={() => toggle(j.id)} aria-expanded={open === j.id} className="block w-full text-left">
+                <span className="text-sm font-semibold text-slate-900 hover:underline">{j.title}</span>
+                <span className="block text-xs text-slate-600">
+                  {j.employer}
+                  {j.location ? ` · ${j.location}` : ''}
+                  {p ? ` · ${p}` : ''}
+                </span>
+              </button>
+              {open === j.id && (
+                <div className="mt-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+                  {detail[j.id] === 'loading' || !detail[j.id] ? (
+                    <p>Loading the job description…</p>
+                  ) : detail[j.id] === 'error' ? (
+                    <p>The description could not be loaded just now.</p>
+                  ) : (
+                    (() => {
+                      const d = detail[j.id] as ReedJobDetail;
+                      const facts = [d.type, d.salary, d.expires ? `closes ${d.expires}` : ''].filter(Boolean).join(' · ');
+                      return (
+                        <>
+                          {facts && <p className="mb-2 font-semibold text-slate-900">{facts}</p>}
+                          <div className="max-h-64 overflow-y-auto whitespace-pre-line pr-1">{d.description}</div>
+                        </>
+                      );
+                    })()
+                  )}
+                  <a href={j.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-block rounded-lg bg-[#124E50] px-3 py-1.5 text-xs font-semibold text-white">
+                    Apply on Reed
+                  </a>
+                </div>
+              )}
             </li>
           );
         })}

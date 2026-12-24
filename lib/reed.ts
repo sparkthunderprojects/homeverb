@@ -85,3 +85,50 @@ export function summarise(jobs: ReedJob[]) {
   const employers = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4).filter(([, n]) => n >= 2);
   return { median, withPay: pays.length, sample: jobs.length, employers };
 }
+
+export type ReedJobDetail = { description: string; type: string; expires: string; salary: string | null; applications: number | null };
+
+const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', pound: '£', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', bull: '•', hellip: '…' };
+/** Reed descriptions are HTML. Turn them into plain paragraphs so nothing from Reed is ever rendered as markup. */
+export function htmlToText(html: string): string {
+  return String(html || '')
+    .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*li[^>]*>/gi, '\n• ')
+    .replace(/<\s*(br|\/p|\/div|\/h[1-6]|\/ul|\/ol|\/tr)\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m)
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export async function getReedJob(id: number): Promise<ReedJobDetail | null> {
+  const key = process.env.REED_API_KEY;
+  if (!key || !Number.isInteger(id) || id <= 0) return null;
+  try {
+    const r = await fetch(`https://www.reed.co.uk/api/1.0/jobs/${id}`, {
+      headers: { Authorization: `Basic ${btoa(`${key}:`)}`, Accept: 'application/json' },
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(4000),
+    } as RequestInit);
+    if (!r.ok) return null;
+    const x: any = await r.json();
+    if (!x || !x.jobDescription) return null;
+    const mn = x.minimumSalary ?? null;
+    const mx = x.maximumSalary ?? null;
+    const per = String(x.salaryType || '').toLowerCase();
+    const f = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
+    const salary = mn || mx ? `${mn && mx && mn !== mx ? `${f(mn)} to ${f(mx)}` : f(mx || mn)}${per ? ` per ${per.replace(/^per\s*/, '')}` : ''}` : null;
+    return {
+      description: htmlToText(x.jobDescription).slice(0, 12000),
+      type: [x.jobType, x.contractType].filter(Boolean).join(', '),
+      expires: String(x.expirationDate || ''),
+      salary,
+      applications: typeof x.applicationCount === 'number' ? x.applicationCount : null,
+    };
+  } catch {
+    return null;
+  }
+}
