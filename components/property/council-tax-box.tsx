@@ -52,6 +52,8 @@ export function CouncilTaxBox({ postcode, band }: { postcode: string | null | un
         </p>
       )}
 
+      {yours != null && <p className="mt-1 text-xs text-slate-500">The band is as stated by the agent in this listing. Check it with the council before you rely on it.</p>}
+
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[420px] text-center text-sm">
           <thead>
