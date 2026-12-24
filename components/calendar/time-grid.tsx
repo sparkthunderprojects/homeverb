@@ -63,7 +63,7 @@ function Card({ it, people, clash, now, selected, onSelect, top, height, lane, l
       ) : (
         <>
           <div className="flex items-start justify-between gap-1 text-[12px]"><b className="truncate font-semibold">{itemLabel(it)}</b>{check}</div>
-          <div className="text-[11px] opacity-85">{fmtTime(it.start)}{height > 40 ? ` to ${fmtTime(it.end)}` : ''}</div>
+          <div className="text-[11px] opacity-85">{fmtTime(it.start)}{height > 40 ? ` to ${fmtTime(it.end)}` : ''}{it.needsTwo ? <b className="ml-1.5">Two people{it.secondAssignedTo ? '' : ' needed'}</b> : null}{it.keyOutAt && !it.keyBackAt ? <b className="ml-1.5">Key out</b> : null}</div>
           {height >= 56 && (it.address || who) && (
             <div className="mt-0.5 flex items-center gap-1 text-[10.5px] opacity-90">
               {who && <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[9px] font-bold" style={{ color: who.colour }}>{initials(who.name)}</span>}

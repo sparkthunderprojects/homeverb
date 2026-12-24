@@ -17,8 +17,21 @@ export function OffersManager({ agencyId, rows, accepting }: { agencyId: string;
   const sb = () => createSupabaseBrowserClient();
 
   const setStatus = async (id: string, status: string) => {
+    const row = rows.find((r) => r.id === id);
+    if (row && (status === 'passed_on' || status === 'accepted')) {
+      // Soft check only: it asks, it never blocks. Your firm decides its own rules.
+      const { data: chk } = await sb().from('aml_checks').select('id_seen, address_seen, funds_checked, aml_done').eq('role', 'buyer').ilike('client_email', row.email).limit(1);
+      const c: any = chk?.[0];
+      if (!c || !(c.id_seen && c.address_seen && c.funds_checked && c.aml_done)) {
+        if (!confirm(`${row.name}'s ID and AML checklist is ${c ? 'not finished' : 'not started'}. Continue anyway?`)) { router.refresh(); return; }
+      }
+    }
     const { error } = await sb().from('offers').update({ status }).eq('id', id);
     if (error) return setErr('Could not update that offer.');
+    if (row && status === 'accepted') {
+      // Start tracking the sale. If it is already tracked, leave it alone.
+      await sb().from('sales_progress').upsert({ property_id: row.property_id, agency_id: agencyId, buyer_name: row.name, agreed_price: row.amount }, { onConflict: 'property_id', ignoreDuplicates: true });
+    }
     router.refresh();
   };
   const setDeadline = async (id: string, v: string) => {

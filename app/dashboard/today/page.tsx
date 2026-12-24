@@ -32,6 +32,16 @@ export default async function TodayPage() {
     supabase.from('enquiries').select('id, name, created_at, property_id').eq('agency_id', au.agent_id).is('responded_at', null).order('created_at').limit(20),
     supabase.from('properties').select('id, address_line_1, town').eq('agency_id', au.agent_id).limit(400),
   ]);
+  // Quiet listings: live for sale or rent with no viewing booked and no enquiry in the last 14 days. Private to the agency.
+  const QUIET_DAYS = 14;
+  const since = new Date(now.getTime() - QUIET_DAYS * 86400000).toISOString();
+  const [{ data: live }, { data: recentV }, { data: recentE }] = await Promise.all([
+    supabase.from('properties').select('id, address_line_1, town, created_at, updated_at').eq('agency_id', au.agent_id).eq('status', 'available').lt('created_at', since).limit(400),
+    supabase.from('viewings').select('property_id').eq('agency_id', au.agent_id).gte('created_at', since).limit(1000),
+    supabase.from('enquiries').select('property_id').eq('agency_id', au.agent_id).gte('created_at', since).limit(1000),
+  ]);
+  const active = new Set([...(recentV || []), ...(recentE || [])].map((r: any) => r.property_id));
+  const quiet = (live || []).filter((p: any) => !active.has(p.id)).map((p: any) => ({ id: p.id, text: [p.address_line_1, p.town].filter(Boolean).join(', ') || 'Listing', days: Math.floor((now.getTime() - new Date(p.created_at).getTime()) / 86400000) })).sort((a: any, b: any) => b.days - a.days).slice(0, 15);
   const addr = new Map((ps || []).map((p: any) => [p.id, [p.address_line_1, p.town].filter(Boolean).join(', ')]));
   const appts = [
     ...(vs || []).map((v: any) => ({ id: 'v' + v.id, at: v.starts_at, text: `Viewing: ${v.visitor_name || 'Visitor'}${addr.get(v.property_id) ? ' · ' + addr.get(v.property_id) : ''}`, unconfirmed: v.status === 'requested' })),
@@ -71,6 +81,15 @@ export default async function TodayPage() {
             </li>
           ))}
         </Block>
+        <Block title={`Quiet listings (no viewing or enquiry in ${QUIET_DAYS} days)`} empty="Every listing has had some interest lately." cta={{ href: '/dashboard/listings', label: 'Open listings' }}>
+          {quiet.map((q: any) => (
+            <li key={q.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+              <span className="min-w-0 flex-1">{q.text}</span>
+              <span className="text-xs text-slate-500">Listed {q.days} days ago</span>
+            </li>
+          ))}
+        </Block>
+        <p className="text-xs text-slate-500">Only you see this. Ring the vendor before they ask you why it is quiet.</p>
       </main>
     </div>
   );

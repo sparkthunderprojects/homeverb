@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { X } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { sendVisitorText } from '@/lib/sms-client';
+import { ViewingTools } from './viewing-tools';
 import { REPEAT_LABEL, fmtTime, mins, moveItem, toLocalInput, type CalItem, type Notice, type Profile, type TravelHop } from '@/lib/agent-calendar';
 
 const W = 320;
@@ -32,7 +33,7 @@ export function ItemPopover({ item, rect, profiles, clashWith, hop, onClose, onC
   let left = rect.right + 10;
   if (left + W > vw - 8) left = Math.max(8, rect.left - W - 10);
   if (left < 8) left = Math.max(8, Math.min(vw - W - 8, rect.left));
-  const top = Math.max(8, Math.min(rect.top - 8, vh - 440));
+  const top = Math.max(8, Math.min(rect.top - 8, vh - 520));
 
   const run = async (patch: Record<string, unknown> | null, del = false, n?: Notice) => {
     setBusy(true); setErr('');
@@ -57,7 +58,7 @@ export function ItemPopover({ item, rect, profiles, clashWith, hop, onClose, onC
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div role="dialog" aria-label={item.title} className="fixed z-50 rounded-2xl border border-[var(--ag-rule)] bg-[var(--ag-field)] p-4 text-[var(--ag-ink)] shadow-2xl" style={{ left, top, width: W }}>
+      <div role="dialog" aria-label={item.title} className="fixed z-50 rounded-2xl border border-[var(--ag-rule)] bg-[var(--ag-field)] p-4 text-[var(--ag-ink)] shadow-2xl" style={{ left, top, width: W, maxHeight: vh - 16, overflowY: 'auto' }}>
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded p-1 text-[var(--ag-muted)] hover:bg-[var(--ag-wash)]"><X className="h-4 w-4" /></button>
         <h3 className="pr-6 text-[16px] font-semibold leading-snug">{item.title}</h3>
         <p className="mt-0.5 text-xs text-[var(--ag-muted)]">
@@ -88,7 +89,8 @@ export function ItemPopover({ item, rect, profiles, clashWith, hop, onClose, onC
           {item.notes && (<><dt className="text-[var(--ag-muted)]">Notes</dt><dd className="whitespace-pre-wrap">{item.notes}</dd></>)}
         </dl>
         {isOffer && <p className="mt-2 text-xs text-[var(--ag-muted)]">Set on the Offers page. Answer the buyer before this time.</p>}
-        {hop && <p className="mt-2 text-[11px] text-[var(--ag-muted)]">About {hop.minutes} min from the last stop{hop.minutes > hop.gap ? `, but there is only ${hop.gap} min between them` : ''}. This is an estimate from the distance between the two addresses.</p>}
+        {isViewing && <ViewingTools item={item} profiles={profiles} hop={hop} onChanged={() => onChanged()} />}
+        {!isViewing && hop && <p className="mt-2 text-[11px] text-[var(--ag-muted)]">About {hop.minutes} min from the last stop{hop.minutes > hop.gap ? `, but there is only ${hop.gap} min between them` : ''}. This is an estimate from the distance between the two addresses.</p>}
         {isOffer ? (
           <div className="mt-3 flex gap-2"><Link href="/dashboard/offers" className={primary}>Open offers</Link></div>
         ) : moving ? (

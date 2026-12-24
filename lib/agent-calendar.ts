@@ -29,7 +29,15 @@ export type CalItem = {
   /** Events that repeat: the row's own id and rule. Each occurrence has an id like e:<uuid>@2027-01-04. */
   seriesId: string | null;
   recurrence: Recurrence | null;
+  /** Viewings: keys, second negotiator, and what the buyer told us when they enquired. */
+  keyOutAt: Date | null;
+  keyBackAt: Date | null;
+  needsTwo: boolean;
+  secondAssignedTo: string | null;
+  valuationRequestId: string | null;
+  buyer: { position: string | null; mortgage: string | null; timeframe: string | null } | null;
 };
+const NO_VIEWING = { keyOutAt: null, keyBackAt: null, needsTwo: false, secondAssignedTo: null, valuationRequestId: null, buyer: null };
 
 export type CalTask = { id: string; title: string; due_date: string | null; assigned_to: string | null };
 export type Profile = { id: string; name: string };
@@ -97,9 +105,10 @@ export function findClashes(items: CalItem[]): Set<string> {
   const bad = new Set<string>();
   const by = new Map<string, CalItem[]>();
   for (const it of items) {
-    if (it.allDay || !it.assignedTo || it.status === 'cancelled') continue;
-    const k = it.assignedTo;
-    (by.get(k) || by.set(k, []).get(k)!).push(it);
+    if (it.allDay || it.status === 'cancelled') continue;
+    for (const k of [it.assignedTo, it.needsTwo ? it.secondAssignedTo : null]) {
+      if (k) (by.get(k) || by.set(k, []).get(k)!).push(it);
+    }
   }
   for (const list of Array.from(by.values())) {
     list.sort((a, b) => a.start.getTime() - b.start.getTime());
@@ -176,7 +185,7 @@ const OPEN_OFFER = ['new', 'passed_on', 'countered'];
 export async function loadCalendarRange(sb: any, agencyId: string, from: Date, to: Date, slotMinutes: number) {
   const f = from.toISOString(), t = to.toISOString();
   const [v, e, rec, tk, of] = await Promise.all([
-    sb.from('viewings').select('id, visitor_name, visitor_phone, visitor_email, starts_at, status, notes, property_id, enquiry_id, assigned_to, duration_minutes').eq('agency_id', agencyId).gte('starts_at', f).lt('starts_at', t).neq('status', 'cancelled').limit(1500),
+    sb.from('viewings').select('id, visitor_name, visitor_phone, visitor_email, starts_at, status, notes, property_id, enquiry_id, assigned_to, duration_minutes, key_out_at, key_back_at, needs_two, second_assigned_to, valuation_request_id').eq('agency_id', agencyId).gte('starts_at', f).lt('starts_at', t).neq('status', 'cancelled').limit(1500),
     sb.from('agent_events').select('id, kind, title, starts_at, ends_at, all_day, address, notes, assigned_to, property_id, valuation_id, recurrence').eq('agency_id', agencyId).is('recurrence', null).lt('starts_at', t).gte('ends_at', f).limit(1500),
     sb.from('agent_events').select('id, kind, title, starts_at, ends_at, all_day, address, notes, assigned_to, property_id, valuation_id, recurrence').eq('agency_id', agencyId).not('recurrence', 'is', null).lt('starts_at', t).limit(300),
     sb.from('agent_tasks').select('id, title, due_date, assigned_to').eq('agency_id', agencyId).is('done_at', null).gte('due_date', dateKey(from)).lt('due_date', dateKey(to)).limit(1500),
@@ -184,13 +193,13 @@ export async function loadCalendarRange(sb: any, agencyId: string, from: Date, t
   ]);
   const vs: any[] = v.data || [], es: any[] = [...(e.data || []), ...(rec.data || [])], os: any[] = of.data || [];
   const pids = Array.from(new Set([...vs.map((x) => x.property_id), ...es.map((x) => x.property_id), ...os.map((x) => x.property_id)].filter(Boolean)));
-  const eids = Array.from(new Set(vs.filter((x) => !x.visitor_email && x.enquiry_id).map((x) => x.enquiry_id)));
+  const eids = Array.from(new Set(vs.filter((x) => x.enquiry_id).map((x) => x.enquiry_id)));
   const [{ data: ps }, { data: enq }] = await Promise.all([
     pids.length ? sb.from('properties').select('id, address_line_1, town, postcode, latitude, longitude').in('id', pids) : { data: [] as any[] },
-    eids.length ? sb.from('enquiries').select('id, email').in('id', eids) : { data: [] as any[] },
+    eids.length ? sb.from('enquiries').select('id, email, buyer_position, mortgage_status, move_timeframe').in('id', eids) : { data: [] as any[] },
   ]);
   const pm = new Map<string, any>((ps || []).map((p: any) => [p.id, p]));
-  const em = new Map<string, string>((enq || []).filter((x: any) => x.email).map((x: any) => [x.id, x.email]));
+  const em = new Map<string, any>((enq || []).map((x: any) => [x.id, x]));
   const items: CalItem[] = [];
   for (const x of vs) {
     const p = pm.get(x.property_id);
@@ -200,14 +209,17 @@ export async function loadCalendarRange(sb: any, agencyId: string, from: Date, t
       start, end: new Date(start.getTime() + (x.duration_minutes || slotMinutes || 30) * 60000), allDay: false, status: x.status,
       assignedTo: x.assigned_to, address: label(p), lat: p?.latitude ?? null, lng: p?.longitude ?? null, who: x.visitor_name || null,
       phone: x.visitor_phone || null, notes: x.notes || null, propertyId: x.property_id, enquiryId: x.enquiry_id, valuationId: null,
-      email: x.visitor_email || em.get(x.enquiry_id) || null, seriesId: null, recurrence: null,
+      email: x.visitor_email || em.get(x.enquiry_id)?.email || null, seriesId: null, recurrence: null,
+      keyOutAt: x.key_out_at ? new Date(x.key_out_at) : null, keyBackAt: x.key_back_at ? new Date(x.key_back_at) : null, needsTwo: !!x.needs_two,
+      secondAssignedTo: x.second_assigned_to || null, valuationRequestId: x.valuation_request_id || null,
+      buyer: em.get(x.enquiry_id) ? { position: em.get(x.enquiry_id).buyer_position || null, mortgage: em.get(x.enquiry_id).mortgage_status || null, timeframe: em.get(x.enquiry_id).move_timeframe || null } : null,
     });
   }
   for (const x of es) {
     const p = pm.get(x.property_id);
     const base = {
       src: 'event' as const, kind: x.kind as CalKind, title: x.title, allDay: !!x.all_day, status: null, assignedTo: x.assigned_to, address: x.address || label(p),
-      lat: p?.latitude ?? null, lng: p?.longitude ?? null, who: null, phone: null, notes: x.notes || null, propertyId: x.property_id, enquiryId: null, valuationId: x.valuation_id, email: null,
+      lat: p?.latitude ?? null, lng: p?.longitude ?? null, who: null, phone: null, notes: x.notes || null, propertyId: x.property_id, enquiryId: null, valuationId: x.valuation_id, email: null, ...NO_VIEWING,
     };
     const s0 = new Date(x.starts_at), e0 = new Date(x.ends_at);
     if (x.recurrence) {
@@ -220,7 +232,7 @@ export async function loadCalendarRange(sb: any, agencyId: string, from: Date, t
     items.push({
       id: `o:${x.id}`, src: 'offer', kind: 'deadline', title: `Reply due: £${Number(x.amount).toLocaleString('en-GB')} offer${label(p) ? ' · ' + label(p) : ''}`,
       start, end: new Date(start.getTime() + 15 * 60000), allDay: false, status: x.status, assignedTo: null, address: label(p), lat: null, lng: null,
-      who: x.name || null, phone: null, notes: null, propertyId: x.property_id, enquiryId: null, valuationId: null, email: null, seriesId: null, recurrence: null,
+      who: x.name || null, phone: null, notes: null, propertyId: x.property_id, enquiryId: null, valuationId: null, email: null, seriesId: null, recurrence: null, ...NO_VIEWING,
     });
   }
   return { items, tasks: (tk.data || []) as CalTask[] };

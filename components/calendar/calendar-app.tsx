@@ -120,6 +120,8 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
   }, [inView]);
 
   const unconfirmed = useMemo(() => (now ? items.filter((i) => i.src === 'viewing' && i.status === 'requested' && i.start >= now).sort((a, b) => a.start.getTime() - b.start.getTime()) : []), [items, now]);
+  const keysOut = useMemo(() => items.filter((i) => i.src === 'viewing' && i.keyOutAt && !i.keyBackAt).sort((a, b) => a.start.getTime() - b.start.getTime()), [items]);
+  const needSecond = useMemo(() => (now ? items.filter((i) => i.src === 'viewing' && i.needsTwo && !i.secondAssignedTo && i.start >= now).sort((a, b) => a.start.getTime() - b.start.getTime()) : []), [items, now]);
   const clashList = useMemo(() => (now ? visible.filter((i) => clashes.has(i.id) && i.end >= now).sort((a, b) => a.start.getTime() - b.start.getTime()) : []), [visible, clashes, now]);
 
   const flashMsg = (m: string) => { setFlash(m); setTimeout(() => setFlash(''), 4000); };
@@ -221,6 +223,8 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
           <h2 className="mb-1.5 text-xs font-semibold text-[var(--ag-muted)]">Needs attention</h2>
           <Row n={unconfirmed.length} tone="amber" text="Unconfirmed viewings" action="Review" onClick={() => unconfirmed[0] && openById(unconfirmed[0].id)} />
           <Row n={clashList.length} tone="red" text="Clashes coming up" action="Fix" onClick={() => clashList[0] && openById(clashList[0].id)} />
+          <Row n={needSecond.length} tone="amber" text="Need a second negotiator" action="Assign" onClick={() => needSecond[0] && openById(needSecond[0].id)} />
+          <Row n={keysOut.length} tone="red" text="Keys not returned" action="Check" onClick={() => keysOut[0] && openById(keysOut[0].id)} />
           <Row n={valuations.length} tone="teal" text="Valuations to book" action="Book" onClick={() => setNd({ start: roundedNow, kind: 'valuation' })} />
         </section>
         <section aria-label="Team">
