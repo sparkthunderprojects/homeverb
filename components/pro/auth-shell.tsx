@@ -2,9 +2,14 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
 
-export type Audience = 'agents' | 'brokers';
+export type Audience = 'agents' | 'brokers' | 'general';
 
 const COPY: Record<Audience, { kicker: string; headline: string; points: string[] }> = {
+  general: {
+    kicker: 'Your Homeverb account',
+    headline: 'Get back to your account.',
+    points: [],
+  },
   agents: {
     kicker: 'Homeverb 360 for estate agents',
     headline: 'Every enquiry, viewing and offer in one place.',
@@ -42,22 +47,22 @@ export function AuthShell({ audience, title, subtitle, children, footer }: { aud
     <div className="grid min-h-screen bg-white lg:grid-cols-[5fr_6fr]">
       <aside className="relative flex flex-col overflow-hidden bg-[#0d3a3c] px-6 py-8 text-white sm:px-10 lg:px-14 lg:py-14">
         <Rings />
-        <Link href={`/360/${audience}`} className="relative flex w-fit items-center gap-3" aria-label="Homeverb 360">
+        <Link href={audience === 'general' ? '/' : `/360/${audience}`} className="relative flex w-fit items-center gap-3" aria-label={audience === 'general' ? 'Homeverb home' : 'Homeverb 360'}>
           <HomeverbLogo tone="light" height={28} />
-          <span className="rounded-md border border-white/30 px-2 py-0.5 text-sm font-semibold tracking-wide text-white">360</span>
+          {audience !== 'general' && <span className="rounded-md border border-white/30 px-2 py-0.5 text-sm font-semibold tracking-wide text-white">360</span>}
         </Link>
         <div className="relative my-8 max-w-md lg:my-auto lg:py-16">
           <p className="text-sm font-medium text-teal-200">{c.kicker}</p>
           <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{c.headline}</h2>
-          <ul className="mt-8 hidden space-y-4 lg:block">
+          {c.points.length > 0 && <ul className="mt-8 hidden space-y-4 lg:block">
             {c.points.map((p) => (
               <li key={p} className="flex gap-3 text-[15px] leading-snug text-slate-200">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" aria-hidden />{p}
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
-        <p className="relative hidden text-xs text-slate-400 lg:block">Looking for a home? <Link href="/" className="underline underline-offset-2 hover:text-white">Go to Homeverb</Link></p>
+        <p className="relative hidden text-xs text-slate-400 lg:block">{audience === 'general' ? 'Back to' : 'Looking for a home? Go to'} <Link href="/" className="underline underline-offset-2 hover:text-white">Homeverb</Link></p>
       </aside>
 
       <main className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
