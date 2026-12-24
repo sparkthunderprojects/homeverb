@@ -47,8 +47,8 @@ export function CouncilTaxBox({ postcode, band }: { postcode: string | null | un
         </p>
       ) : (
         <p className="mt-2 text-sm text-slate-700">
-          This listing doesn&apos;t say which band the home is in. Here is what each band pays in {rec.n} for {rec.p.replace('-', '/')}. You can check a home&apos;s band on{' '}
-          <a href="https://www.gov.uk/council-tax-bands" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">GOV.UK</a>.
+          This listing doesn&apos;t say which band the home is in. Here is what each band pays in {rec.n} for {rec.p.replace('-', '/')}. Ask the agent, or look the address up on the{' '}
+          <a href="https://www.tax.service.gov.uk/check-council-tax-band/search" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">government&apos;s council tax band checker</a>.
         </p>
       )}
 
