@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
 
-const link = 'rounded-md px-3 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white';
+const link = 'whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white';
 
 /** Slim header for the Homeverb 360 pages. Sign-in lives here, not in the main site header. */
 export function ProNav() {
@@ -20,7 +20,7 @@ export function ProNav() {
           <Link href="/360/housebuilders" className={link}>Housebuilders</Link>
           <Link href="/360/brokers" className={link}>Mortgage brokers</Link>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <Link href="/" className={`${link} hidden xl:block`}>Back to Homeverb</Link>
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-[#0d3a3c] transition hover:bg-teal-50 [&::-webkit-details-marker]:hidden">
