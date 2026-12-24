@@ -107,11 +107,15 @@ def england(path):
 
 def scotland(path):
     n = 0
+    seen = set()   # a few SEED codes are shared by two schools; the second gets its own number so each has its own page
     for a in json.load(open(path)):
         lat, lng = a.get('latitude'), a.get('longitude')
         if not lat or not lng or not a.get('schoolname'): continue
         pr = a.get('pupilroll')
-        add_school('s', int(a['seedcode']), lat, lng, dict(
+        code = int(a['seedcode'])
+        if code in seen: code = 90000000 + int(a['objectid'])
+        seen.add(code)
+        add_school('s', code, lat, lng, dict(
             name=a['schoolname'], type=('Grant-aided school' if a.get('centretype') == 'Grant Aided' else 'Local authority school'),
             phase=a['schooltype'] if a['schooltype'] in ('Primary', 'Secondary') else '',
             pupils=int(pr) if pr else 0, religion=a.get('denomination') or '', la=a.get('laname'),
