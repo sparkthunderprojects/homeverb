@@ -27,7 +27,7 @@ import { PriceHistory, LeaseBox, OpenHouse, RentVsArea } from '@/components/prop
 import { SITE_URL } from '@/lib/site';
 import { loadInsights } from '@/lib/insights';
 import { FileText as ReportIcon } from 'lucide-react';
-import { PropertyMortgageCalculator } from '@/components/property/property-mortgage-calculator';
+import { MortgageCheck } from '@/components/property/mortgage-check';
 import { loadMortgageData } from '@/lib/mortgage-data';
 import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
@@ -238,10 +238,10 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               <AddToShortlist propertyId={property.id} />
               <Link href={`/report/${property.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"><ReportIcon className="h-4 w-4" /> Buyer report</Link>
             </div>
-            {isSale && property.price && <PropertyMortgageCalculator propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
           </div>
         </div>
 
+        {isSale && property.price && <MortgageCheck propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} where={[property.town, property.postcode].filter(Boolean).join(', ') || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
         <PriceInsights p={property} ins={insights} />
         {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
         {isSale && property.price && <CostToBuy price={property.price} />}
