@@ -43,6 +43,9 @@ export default function DataSources() {
         <li><b>GP surgeries and hospitals:</b> NHS England Organisation Data Service, under the {OGL}. A snapshot taken on 23 December 2026.</li>
       </ul>
 
+      <h3>Broadband</h3>
+      <p>Broadband coverage and speeds come from Ofcom&apos;s Connected Nations open data, under the {OGL}. Postcode figures are Ofcom&apos;s September 2022 coverage snapshot and May 2022 measured speeds, so newer networks may not be included. Council-area figures are Ofcom data for January 2026, published by the Office for National Statistics through Explore Local Statistics, under the {OGL}. Ofcom builds its coverage figures on Ordnance Survey&apos;s AddressBase data. Figures describe availability in an area, not what any one home can get; use Ofcom&apos;s broadband checker for an exact address. Fixed-line broadband only.</p>
+
       <h2>Jobs</h2>
       <p>Job listings are provided by <a href="https://www.reed.co.uk" rel="noopener noreferrer">Reed</a> through its jobseeker API. Each job links to its page on reed.co.uk, where you apply. We do not check, endorse or store these jobs, and Reed is responsible for their content.</p>
 
