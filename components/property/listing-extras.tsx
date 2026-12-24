@@ -57,7 +57,7 @@ export function LeaseBox({ p }: { p: any }) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6">
       <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Leasehold costs</h3>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {p.lease_years != null && <div><dt className="text-xs text-slate-500">Years left</dt><dd className="text-lg font-bold text-slate-900">{p.lease_years}</dd></div>}
         {p.ground_rent_pa != null && <div><dt className="text-xs text-slate-500">Ground rent</dt><dd className="text-lg font-bold text-slate-900">{p.ground_rent_pa === 0 ? 'None' : `${formatMoney(p.ground_rent_pa)} a year`}</dd></div>}
         {p.service_charge_pa != null && <div><dt className="text-xs text-slate-500">Service charge</dt><dd className="text-lg font-bold text-slate-900">{formatMoney(p.service_charge_pa)} a year</dd></div>}

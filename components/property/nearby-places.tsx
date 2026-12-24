@@ -105,7 +105,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
   return (
     <section className="mt-8 rounded-xl border border-slate-200 bg-white p-5" aria-label="Nearby">
       <h2 className="text-lg font-bold text-slate-900">Nearby</h2>
-      <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
         <Group title="Stations" rows={data.stations} />
         <Group title="Primary schools" rows={data.primary} note="Each school's page links to its inspection reports." />
         <Group title="Secondary schools" rows={data.secondary} />

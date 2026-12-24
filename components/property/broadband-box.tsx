@@ -96,7 +96,7 @@ export function BroadbandBox({ postcode }: { postcode: string | null | undefined
   return (
     <section className="mt-8 rounded-xl border border-slate-200 bg-white p-5" aria-label="Broadband">
       <h2 className="text-lg font-bold text-slate-900">Broadband</h2>
-      <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
         {pc && (
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-slate-900">In this postcode</h3>
