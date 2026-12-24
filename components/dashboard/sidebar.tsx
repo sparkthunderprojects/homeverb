@@ -7,6 +7,9 @@ import { useState } from 'react';
 const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: 'Day to day', items: [
     { href: '/dashboard', label: 'Overview' },
+    { href: '/dashboard/today', label: 'Today' },
+    { href: '/dashboard/calendar', label: 'Calendar' },
+    { href: '/dashboard/tasks', label: 'Tasks' },
     { href: '/dashboard/enquiries', label: 'Enquiries' },
     { href: '/dashboard/viewings', label: 'Viewings' },
     { href: '/dashboard/offers', label: 'Offers' },
