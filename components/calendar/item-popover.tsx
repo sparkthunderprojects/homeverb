@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { sendVisitorText } from '@/lib/sms-client';
 import { REPEAT_LABEL, fmtTime, mins, moveItem, toLocalInput, type CalItem, type Notice, type Profile, type TravelHop } from '@/lib/agent-calendar';
 
 const W = 320;
@@ -20,7 +21,10 @@ export function ItemPopover({ item, rect, profiles, clashWith, hop, onClose, onC
   const raw = item.id.slice(2).split('@')[0];
   const isViewing = item.src === 'viewing';
   const isOffer = item.src === 'offer';
-  const notice = (action: Notice['action'], when?: Date): Notice | undefined => (isViewing && item.email ? { viewingId: raw, action, name: item.who, email: item.email, when } : undefined);
+  const notice = (action: Notice['action'], when?: Date): Notice | undefined => (isViewing && (item.email || item.phone) ? { viewingId: raw, action, name: item.who, email: item.email, phone: item.phone, when } : undefined);
+  const [late, setLate] = useState(15);
+  const [txt, setTxt] = useState<{ ok: boolean; message: string } | null>(null);
+  const text = async () => { setBusy(true); setTxt(null); setTxt(await sendVisitorText(createSupabaseBrowserClient(), raw, 'late', late)); setBusy(false); };
   const table = isViewing ? 'viewings' : 'agent_events';
 
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
@@ -102,6 +106,15 @@ export function ItemPopover({ item, rect, profiles, clashWith, hop, onClose, onC
             {isViewing && (item.status === 'booked' || item.status === 'requested') && <button type="button" className={btn} disabled={busy} onClick={() => run({ status: 'no_show' })}>No show</button>}
             {isViewing ? <button type="button" className={btn} disabled={busy} onClick={() => { if (confirm('Cancel this viewing? It will leave your calendar.')) run({ status: 'cancelled' }, false, notice('cancelled')); }}>Cancel viewing</button>
               : <button type="button" className={btn} disabled={busy} onClick={() => { if (confirm(item.seriesId ? 'Delete this event and every repeat of it?' : 'Delete this event?')) run(null, true); }}>Delete</button>}
+          </div>
+        )}
+        {isViewing && item.phone && (item.status === 'booked' || item.status === 'requested') && !moving && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--ag-rule)] pt-3">
+            <span className="text-[13px] font-semibold">Running late?</span>
+            <select value={late} onChange={(e) => setLate(Number(e.target.value))} aria-label="Minutes late" className="rounded-md border border-[var(--ag-rule)] bg-[var(--ag-field)] px-2 py-1 text-[13px]">{[10, 15, 20, 30, 45].map((m) => <option key={m} value={m}>{m} min</option>)}</select>
+            <button type="button" className={btn} disabled={busy} onClick={text}>Text them</button>
+            <Link href="/dashboard/sms" className="text-[11px] underline text-[var(--ag-muted)]">SMS credits</Link>
+            {txt && <p role="status" className={`w-full text-xs font-semibold ${txt.ok ? 'text-[var(--ag-ok)]' : 'text-[var(--ag-alert)]'}`}>{txt.message}</p>}
           </div>
         )}
         {isViewing && <p className="mt-2 text-[11px] text-[var(--ag-muted)]">{item.email ? 'After you confirm, move or cancel, you can email the visitor from here.' : 'There is no email address for this visitor, so phone them about any change.'}</p>}

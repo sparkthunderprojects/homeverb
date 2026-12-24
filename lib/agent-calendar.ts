@@ -227,7 +227,7 @@ export async function loadCalendarRange(sb: any, agencyId: string, from: Date, t
 }
 
 // ---------- changes ----------
-export type Notice = { viewingId: string; action: 'confirmed' | 'moved' | 'cancelled'; name: string | null; email: string | null; when?: Date };
+export type Notice = { viewingId: string; action: 'confirmed' | 'moved' | 'cancelled'; name: string | null; email: string | null; phone?: string | null; when?: Date };
 
 /** Save a new start and end for a viewing or an event. For a repeating event the whole series moves by the same amount. Returns true on success. */
 export async function moveItem(sb: any, it: CalItem, ns: Date, ne: Date): Promise<boolean> {

@@ -23,6 +23,7 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: 'Agency', items: [
     { href: '/dashboard/profile', label: 'Agency profile' },
     { href: '/dashboard/team', label: 'Team' },
+    { href: '/dashboard/sms', label: 'SMS credits' },
     { href: '/dashboard/feeds', label: 'Property feed' },
   ] },
 ];

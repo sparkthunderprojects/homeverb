@@ -12,6 +12,7 @@ import { AgendaView, MonthGrid, PERSON_COLOURS, TimeGrid, initials, monthDays, t
 import { ItemPopover } from './item-popover';
 import { NewEventDialog, type Opt } from './new-event-dialog';
 import { SubscribeDialog } from './subscribe-dialog';
+import { sendVisitorText } from '@/lib/sms-client';
 
 type View = 'day' | 'week' | 'month' | 'agenda';
 type TypeKey = 'viewing' | 'valuation' | 'other';
@@ -128,13 +129,20 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
     const ok = await moveItem(sb, it, ns, ne);
     if (!ok) { flashMsg('That move did not save, so it went back.'); }
     reload();
-    if (ok && it.src === 'viewing' && it.email && ns.getTime() !== it.start.getTime()) setNotice({ viewingId: it.id.slice(2), action: 'moved', name: it.who, email: it.email, when: ns });
+    if (ok && it.src === 'viewing' && (it.email || it.phone) && ns.getTime() !== it.start.getTime()) setNotice({ viewingId: it.id.slice(2), action: 'moved', name: it.who, email: it.email, phone: it.phone, when: ns });
   }, [sb, reload]);
   const onToggleTask = useCallback(async (t: CalTask) => {
     setTasks((cur) => cur.filter((x) => x.id !== t.id));
     const { error } = await sb.from('agent_tasks').update({ done_at: new Date().toISOString() }).eq('id', t.id);
     if (error) { flashMsg('That did not save.'); reload(); }
   }, [sb, reload]);
+  const sendText = async () => {
+    if (!notice) return;
+    setSending(true);
+    const r = await sendVisitorText(sb, notice.viewingId, notice.action);
+    flashMsg(r.ok ? `Text sent to ${notice.name || 'the visitor'}.` : r.message);
+    setSending(false); setNotice(null);
+  };
   const sendNotice = async () => {
     if (!notice) return;
     setSending(true);
@@ -286,8 +294,9 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
         <div role="status" className="fixed bottom-4 left-1/2 z-[60] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#12171C] px-4 py-3 text-sm text-white shadow-2xl">
           {notice ? (
             <>
-              <span>{notice.action === 'moved' ? `Moved${notice.when ? ' to ' + notice.when.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}.` : notice.action === 'confirmed' ? 'Confirmed.' : 'Cancelled.'} Email {notice.name || 'the visitor'} about it?</span>
-              <button type="button" disabled={sending} onClick={sendNotice} className="rounded-md bg-white px-3 py-1 font-semibold text-[#12171C] disabled:opacity-60">{sending ? 'Sending…' : 'Send email'}</button>
+              <span>{notice.action === 'moved' ? `Moved${notice.when ? ' to ' + notice.when.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}.` : notice.action === 'confirmed' ? 'Confirmed.' : 'Cancelled.'} Tell {notice.name || 'the visitor'}?</span>
+              {notice.email && <button type="button" disabled={sending} onClick={sendNotice} className="rounded-md bg-white px-3 py-1 font-semibold text-[#12171C] disabled:opacity-60">{sending ? 'Sending…' : 'Send email'}</button>}
+              {notice.phone && <button type="button" disabled={sending} onClick={sendText} className="rounded-md bg-white px-3 py-1 font-semibold text-[#12171C] disabled:opacity-60">Send text</button>}
               <button type="button" onClick={() => setNotice(null)} className="font-semibold underline">No thanks</button>
             </>
           ) : <span>{flash}</span>}
