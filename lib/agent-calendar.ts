@@ -1,10 +1,12 @@
 // Pure helpers and the data loader for the agent calendar. No React in here.
 
-export type CalKind = 'viewing' | 'valuation' | 'meeting' | 'photos' | 'other';
+export type CalKind = 'viewing' | 'valuation' | 'meeting' | 'photos' | 'other' | 'deadline';
+export type Recurrence = { freq: 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly'; until?: string | null };
+export const REPEAT_LABEL: Record<Recurrence['freq'], string> = { daily: 'Every day', weekdays: 'Every weekday', weekly: 'Every week', fortnightly: 'Every two weeks', monthly: 'Every month' };
 
 export type CalItem = {
   id: string;
-  src: 'viewing' | 'event';
+  src: 'viewing' | 'event' | 'offer';
   kind: CalKind;
   title: string;
   start: Date;
@@ -22,6 +24,11 @@ export type CalItem = {
   propertyId: string | null;
   enquiryId: string | null;
   valuationId: string | null;
+  /** Where to send an update about this viewing (the visitor's own address), if we have one. */
+  email: string | null;
+  /** Events that repeat: the row's own id and rule. Each occurrence has an id like e:<uuid>@2027-01-04. */
+  seriesId: string | null;
+  recurrence: Recurrence | null;
 };
 
 export type CalTask = { id: string; title: string; due_date: string | null; assigned_to: string | null };
@@ -136,21 +143,54 @@ export function travelHops(items: CalItem[]): TravelHop[] {
   return hops;
 }
 
+// ---------- repeating events ----------
+function nextOccurrence(d: Date, freq: Recurrence['freq']): Date {
+  const h = d.getHours(), m = d.getMinutes();
+  let n: Date;
+  if (freq === 'daily') n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, h, m);
+  else if (freq === 'weekdays') { n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, h, m); while (n.getDay() === 0 || n.getDay() === 6) n = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, h, m); }
+  else if (freq === 'weekly') n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7, h, m);
+  else if (freq === 'fortnightly') n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 14, h, m);
+  else n = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate(), h, m);
+  return n;
+}
+/** Every occurrence of a repeating event that starts between from and to. Stops at the end date, and after 800 steps. */
+export function expandSeries(start: Date, end: Date, r: Recurrence, from: Date, to: Date): { start: Date; end: Date }[] {
+  const out: { start: Date; end: Date }[] = [];
+  const len = end.getTime() - start.getTime();
+  const until = r.until ? new Date(`${r.until}T23:59:59`) : null;
+  let cur = start;
+  for (let i = 0; i < 800 && cur < to; i++) {
+    if (until && cur > until) break;
+    if (new Date(cur.getTime() + len) >= from) out.push({ start: cur, end: new Date(cur.getTime() + len) });
+    cur = nextOccurrence(cur, r.freq);
+  }
+  return out;
+}
+
 // ---------- data ----------
 const label = (p: any) => [p?.address_line_1, p?.town].filter(Boolean).join(', ') || null;
+const OPEN_OFFER = ['new', 'passed_on', 'countered'];
 
 /** One round of queries for a date range. Works with the server or the browser Supabase client. */
 export async function loadCalendarRange(sb: any, agencyId: string, from: Date, to: Date, slotMinutes: number) {
   const f = from.toISOString(), t = to.toISOString();
-  const [v, e, tk] = await Promise.all([
-    sb.from('viewings').select('id, visitor_name, visitor_phone, starts_at, status, notes, property_id, enquiry_id, assigned_to, duration_minutes').eq('agency_id', agencyId).gte('starts_at', f).lt('starts_at', t).neq('status', 'cancelled').limit(1500),
-    sb.from('agent_events').select('id, kind, title, starts_at, ends_at, all_day, address, notes, assigned_to, property_id, valuation_id').eq('agency_id', agencyId).lt('starts_at', t).gte('ends_at', f).limit(1500),
+  const [v, e, rec, tk, of] = await Promise.all([
+    sb.from('viewings').select('id, visitor_name, visitor_phone, visitor_email, starts_at, status, notes, property_id, enquiry_id, assigned_to, duration_minutes').eq('agency_id', agencyId).gte('starts_at', f).lt('starts_at', t).neq('status', 'cancelled').limit(1500),
+    sb.from('agent_events').select('id, kind, title, starts_at, ends_at, all_day, address, notes, assigned_to, property_id, valuation_id, recurrence').eq('agency_id', agencyId).is('recurrence', null).lt('starts_at', t).gte('ends_at', f).limit(1500),
+    sb.from('agent_events').select('id, kind, title, starts_at, ends_at, all_day, address, notes, assigned_to, property_id, valuation_id, recurrence').eq('agency_id', agencyId).not('recurrence', 'is', null).lt('starts_at', t).limit(300),
     sb.from('agent_tasks').select('id, title, due_date, assigned_to').eq('agency_id', agencyId).is('done_at', null).gte('due_date', dateKey(from)).lt('due_date', dateKey(to)).limit(1500),
+    sb.from('offers').select('id, name, amount, status, property_id, response_deadline').eq('agency_id', agencyId).in('status', OPEN_OFFER).gte('response_deadline', f).lt('response_deadline', t).limit(500),
   ]);
-  const vs: any[] = v.data || [], es: any[] = e.data || [];
-  const pids = Array.from(new Set([...vs.map((x) => x.property_id), ...es.map((x) => x.property_id)].filter(Boolean)));
-  const { data: ps } = pids.length ? await sb.from('properties').select('id, address_line_1, town, postcode, latitude, longitude').in('id', pids) : { data: [] as any[] };
+  const vs: any[] = v.data || [], es: any[] = [...(e.data || []), ...(rec.data || [])], os: any[] = of.data || [];
+  const pids = Array.from(new Set([...vs.map((x) => x.property_id), ...es.map((x) => x.property_id), ...os.map((x) => x.property_id)].filter(Boolean)));
+  const eids = Array.from(new Set(vs.filter((x) => !x.visitor_email && x.enquiry_id).map((x) => x.enquiry_id)));
+  const [{ data: ps }, { data: enq }] = await Promise.all([
+    pids.length ? sb.from('properties').select('id, address_line_1, town, postcode, latitude, longitude').in('id', pids) : { data: [] as any[] },
+    eids.length ? sb.from('enquiries').select('id, email').in('id', eids) : { data: [] as any[] },
+  ]);
   const pm = new Map<string, any>((ps || []).map((p: any) => [p.id, p]));
+  const em = new Map<string, string>((enq || []).filter((x: any) => x.email).map((x: any) => [x.id, x.email]));
   const items: CalItem[] = [];
   for (const x of vs) {
     const p = pm.get(x.property_id);
@@ -160,15 +200,54 @@ export async function loadCalendarRange(sb: any, agencyId: string, from: Date, t
       start, end: new Date(start.getTime() + (x.duration_minutes || slotMinutes || 30) * 60000), allDay: false, status: x.status,
       assignedTo: x.assigned_to, address: label(p), lat: p?.latitude ?? null, lng: p?.longitude ?? null, who: x.visitor_name || null,
       phone: x.visitor_phone || null, notes: x.notes || null, propertyId: x.property_id, enquiryId: x.enquiry_id, valuationId: null,
+      email: x.visitor_email || em.get(x.enquiry_id) || null, seriesId: null, recurrence: null,
     });
   }
   for (const x of es) {
     const p = pm.get(x.property_id);
+    const base = {
+      src: 'event' as const, kind: x.kind as CalKind, title: x.title, allDay: !!x.all_day, status: null, assignedTo: x.assigned_to, address: x.address || label(p),
+      lat: p?.latitude ?? null, lng: p?.longitude ?? null, who: null, phone: null, notes: x.notes || null, propertyId: x.property_id, enquiryId: null, valuationId: x.valuation_id, email: null,
+    };
+    const s0 = new Date(x.starts_at), e0 = new Date(x.ends_at);
+    if (x.recurrence) {
+      for (const o of expandSeries(s0, e0, x.recurrence as Recurrence, from, to)) items.push({ ...base, id: `e:${x.id}@${dateKey(o.start)}`, start: o.start, end: o.end, seriesId: x.id, recurrence: x.recurrence });
+    } else items.push({ ...base, id: `e:${x.id}`, start: s0, end: e0, seriesId: null, recurrence: null });
+  }
+  for (const x of os) {
+    const p = pm.get(x.property_id);
+    const start = new Date(x.response_deadline);
     items.push({
-      id: `e:${x.id}`, src: 'event', kind: x.kind, title: x.title, start: new Date(x.starts_at), end: new Date(x.ends_at), allDay: !!x.all_day, status: null,
-      assignedTo: x.assigned_to, address: x.address || label(p), lat: p?.latitude ?? null, lng: p?.longitude ?? null, who: null, phone: null,
-      notes: x.notes || null, propertyId: x.property_id, enquiryId: null, valuationId: x.valuation_id,
+      id: `o:${x.id}`, src: 'offer', kind: 'deadline', title: `Reply due: £${Number(x.amount).toLocaleString('en-GB')} offer${label(p) ? ' · ' + label(p) : ''}`,
+      start, end: new Date(start.getTime() + 15 * 60000), allDay: false, status: x.status, assignedTo: null, address: label(p), lat: null, lng: null,
+      who: x.name || null, phone: null, notes: null, propertyId: x.property_id, enquiryId: null, valuationId: null, email: null, seriesId: null, recurrence: null,
     });
   }
   return { items, tasks: (tk.data || []) as CalTask[] };
+}
+
+// ---------- changes ----------
+export type Notice = { viewingId: string; action: 'confirmed' | 'moved' | 'cancelled'; name: string | null; email: string | null; when?: Date };
+
+/** Save a new start and end for a viewing or an event. For a repeating event the whole series moves by the same amount. Returns true on success. */
+export async function moveItem(sb: any, it: CalItem, ns: Date, ne: Date): Promise<boolean> {
+  if (it.src === 'viewing') {
+    const patch: Record<string, unknown> = { starts_at: ns.toISOString() };
+    if (mins(ns, ne) !== mins(it.start, it.end)) patch.duration_minutes = Math.max(5, Math.min(480, mins(ns, ne)));
+    const { error } = await sb.from('viewings').update(patch).eq('id', it.id.slice(2));
+    return !error;
+  }
+  if (it.src === 'event') {
+    const id = (it.seriesId || it.id.slice(2)).split('@')[0];
+    if (it.seriesId) {
+      const { data } = await sb.from('agent_events').select('starts_at').eq('id', id).maybeSingle();
+      if (!data) return false;
+      const shifted = new Date(new Date(data.starts_at).getTime() + (ns.getTime() - it.start.getTime()));
+      const { error } = await sb.from('agent_events').update({ starts_at: shifted.toISOString(), ends_at: new Date(shifted.getTime() + (ne.getTime() - ns.getTime())).toISOString() }).eq('id', id);
+      return !error;
+    }
+    const { error } = await sb.from('agent_events').update({ starts_at: ns.toISOString(), ends_at: ne.toISOString() }).eq('id', id);
+    return !error;
+  }
+  return false;
 }

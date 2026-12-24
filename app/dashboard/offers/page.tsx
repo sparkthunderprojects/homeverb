@@ -12,7 +12,7 @@ export default async function OffersPage() {
   if (!au) redirect('/dashboard/claim');
 
   const [{ data: os }, { data: ag }] = await Promise.all([
-    supabase.from('offers').select('id, property_id, name, email, phone, amount, buyer_position, mortgage_status, conditions, status, agent_note, created_at').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(200),
+    supabase.from('offers').select('id, property_id, name, email, phone, amount, buyer_position, mortgage_status, conditions, status, agent_note, created_at, response_deadline').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(200),
     supabase.from('agents').select('accepts_online_offers').eq('id', au.agent_id).maybeSingle(),
   ]);
   const ids = Array.from(new Set((os || []).map((o: any) => o.property_id)));

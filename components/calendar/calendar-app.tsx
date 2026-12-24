@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { CalendarDays, CheckSquare, ChevronLeft, ChevronRight, Home, LayoutDashboard, Mail, Search, Sun, Users } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import {
-  addDays, addMonths, dateKey, findClashes, isoWeek, loadCalendarRange, sameDay, startOfDay, startOfWeek, travelHops,
-  type CalItem, type CalTask, type Profile,
+  addDays, addMonths, dateKey, findClashes, isoWeek, loadCalendarRange, moveItem, sameDay, startOfDay, startOfWeek, travelHops,
+  type CalItem, type CalTask, type Notice, type Profile,
 } from '@/lib/agent-calendar';
-import { MonthGrid, PERSON_COLOURS, TimeGrid, initials, monthDays, type PersonMap } from './time-grid';
+import { AgendaView, MonthGrid, PERSON_COLOURS, TimeGrid, initials, monthDays, type PersonMap } from './time-grid';
 import { ItemPopover } from './item-popover';
 import { NewEventDialog, type Opt } from './new-event-dialog';
 import { SubscribeDialog } from './subscribe-dialog';
 
-type View = 'day' | 'week' | 'month';
+type View = 'day' | 'week' | 'month' | 'agenda';
 type TypeKey = 'viewing' | 'valuation' | 'other';
 const typeOf = (i: CalItem): TypeKey => (i.kind === 'viewing' ? 'viewing' : i.kind === 'valuation' ? 'valuation' : 'other');
 const TYPES: { key: TypeKey; label: string; colour: string }[] = [
@@ -46,6 +46,9 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
   const [subscribe, setSubscribe] = useState(false);
   const [miniMonth, setMiniMonth] = useState<Date | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [flash, setFlash] = useState('');
+  const [sending, setSending] = useState(false);
   const reqId = useRef(0);
 
   useEffect(() => {
@@ -64,6 +67,7 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
   const days = useMemo(() => {
     if (!anchor) return [] as Date[];
     if (view === 'day') return [anchor];
+    if (view === 'agenda') return Array.from({ length: 31 }, (_, i) => addDays(anchor, i));
     if (view === 'week') { const s = startOfWeek(anchor); return Array.from({ length: 7 }, (_, i) => addDays(s, i)); }
     return monthDays(anchor);
   }, [anchor, view]);
@@ -117,6 +121,31 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
   const unconfirmed = useMemo(() => (now ? items.filter((i) => i.src === 'viewing' && i.status === 'requested' && i.start >= now).sort((a, b) => a.start.getTime() - b.start.getTime()) : []), [items, now]);
   const clashList = useMemo(() => (now ? visible.filter((i) => clashes.has(i.id) && i.end >= now).sort((a, b) => a.start.getTime() - b.start.getTime()) : []), [visible, clashes, now]);
 
+  const flashMsg = (m: string) => { setFlash(m); setTimeout(() => setFlash(''), 4000); };
+  const onChanged = useCallback((n?: Notice) => { reload(); if (n) setNotice(n); }, [reload]);
+  const onMoveItem = useCallback(async (it: CalItem, ns: Date, ne: Date) => {
+    setItems((cur) => cur.map((x) => (x.id === it.id ? { ...x, start: ns, end: ne } : x))); // show it straight away
+    const ok = await moveItem(sb, it, ns, ne);
+    if (!ok) { flashMsg('That move did not save, so it went back.'); }
+    reload();
+    if (ok && it.src === 'viewing' && it.email && ns.getTime() !== it.start.getTime()) setNotice({ viewingId: it.id.slice(2), action: 'moved', name: it.who, email: it.email, when: ns });
+  }, [sb, reload]);
+  const onToggleTask = useCallback(async (t: CalTask) => {
+    setTasks((cur) => cur.filter((x) => x.id !== t.id));
+    const { error } = await sb.from('agent_tasks').update({ done_at: new Date().toISOString() }).eq('id', t.id);
+    if (error) { flashMsg('That did not save.'); reload(); }
+  }, [sb, reload]);
+  const sendNotice = async () => {
+    if (!notice) return;
+    setSending(true);
+    try {
+      const r = await fetch('/api/calendar/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ viewingId: notice.viewingId, action: notice.action }) });
+      const j = await r.json().catch(() => ({}));
+      flashMsg(r.ok ? `Email sent to ${notice.name || 'the visitor'}.` : j.error === 'not_configured' ? 'Email sending is not switched on yet. Please phone or email them yourself.' : j.error === 'no_email' ? 'There is no email address for this visitor.' : 'The email did not send. Please try again or contact them yourself.');
+    } catch { flashMsg('The email did not send. Please check your connection.'); }
+    setSending(false); setNotice(null);
+  };
+
   const openById = (id: string) => { const it = byId.get(id); if (!it) return; setAnchor(startOfDay(it.start)); if (view === 'month') setView('week'); setPending(id); };
   useEffect(() => {
     if (!pending) return;
@@ -131,9 +160,9 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
 
   if (!now || !anchor || !miniMonth) return <div className="flex h-[100dvh] items-center justify-center text-sm text-[var(--ag-muted)]">Loading your calendar…</div>;
 
-  const step = (dir: 1 | -1) => setAnchor(view === 'month' ? addMonths(anchor, dir) : addDays(anchor, dir * (view === 'week' ? 7 : 1)));
+  const step = (dir: 1 | -1) => setAnchor(view === 'month' ? addMonths(anchor, dir) : addDays(anchor, dir * (view === 'week' ? 7 : view === 'agenda' ? 30 : 1)));
   const first = days[0], last = days[days.length - 1];
-  const title = view === 'day' ? anchor.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const title = view === 'agenda' ? `From ${anchor.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : view === 'day' ? anchor.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     : view === 'month' ? anchor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
     : first.getMonth() === last.getMonth() ? `${first.getDate()} to ${last.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
     : `${first.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} to ${last.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
@@ -219,7 +248,7 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
           <button type="button" onClick={() => { setAnchor(startOfDay(now)); setMiniMonth(new Date(now.getFullYear(), now.getMonth(), 1)); }} className={ghost}>Today</button>
           <button type="button" aria-label="Next" onClick={() => step(1)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--ag-rule)] hover:bg-[var(--ag-wash)]"><ChevronRight className="h-4 w-4" /></button>
           <div className="ml-1 flex rounded-lg bg-[var(--ag-wash)] p-0.5" role="group" aria-label="View">
-            {(['day', 'week', 'month'] as View[]).map((v) => (
+            {(['day', 'week', 'month', 'agenda'] as View[]).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`${seg} capitalize ${view === v ? 'bg-[var(--ag-field)] font-semibold shadow-sm' : 'text-[var(--ag-muted)]'}`}>{v}</button>
             ))}
           </div>
@@ -233,12 +262,14 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
         {loadErr && <div role="alert" className="flex items-center justify-between bg-[#FBE6E2] px-3 py-2 text-sm text-[#8d2a1a]"><span>{loadErr}</span><button type="button" className="font-semibold underline" onClick={() => range ? load(range.from, range.to) : setRange(null)}>Try again</button></div>}
         <div className={`flex min-h-0 flex-1 flex-col overflow-x-auto ${loading ? 'opacity-70' : ''}`}>
           <div className={`flex min-h-0 flex-1 flex-col ${view === 'week' ? 'min-w-[760px]' : ''}`}>
-            {view === 'month' ? (
+            {view === 'agenda' ? (
+              <AgendaView days={days} items={visible.filter((i) => i.start >= startOfDay(anchor) && i.start < addDays(startOfDay(anchor), 31))} tasks={tasks} now={now} people={people} clashes={clashes} onSelect={(it, rect) => setSel({ item: it, rect })} onToggleTask={onToggleTask} />
+            ) : view === 'month' ? (
               <MonthGrid anchor={anchor} days={days} items={visible} now={now} people={people} onDay={(d) => { setAnchor(startOfDay(d)); setView('day'); }} onSelect={(it, rect) => setSel({ item: it, rect })} />
             ) : (
               <TimeGrid
                 days={days} items={inView} tasks={tasks} startHour={startHour} endHour={endHour} hops={hops} people={people} clashes={clashes} now={now}
-                selectedId={sel?.item.id || null} onSelect={(it, rect) => setSel({ item: it, rect })} onSlot={(d) => setNd({ start: d, kind: 'viewing' })} onOpenTasks={() => { window.location.href = '/dashboard/tasks'; }}
+                selectedId={sel?.item.id || null} onSelect={(it, rect) => setSel({ item: it, rect })} onSlot={(d) => setNd({ start: d, kind: 'viewing' })} onOpenTasks={() => { window.location.href = '/dashboard/tasks'; }} onToggleTask={onToggleTask} onMoveItem={onMoveItem}
               />
             )}
           </div>
@@ -248,8 +279,19 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
       {sel && (
         <ItemPopover
           item={sel.item} rect={sel.rect} profiles={profiles} clashWith={selClash} hop={hops.find((h) => h.toId === sel.item.id) || null}
-          onClose={() => setSel(null)} onChanged={reload}
+          onClose={() => setSel(null)} onChanged={onChanged}
         />
+      )}
+      {(notice || flash) && (
+        <div role="status" className="fixed bottom-4 left-1/2 z-[60] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#12171C] px-4 py-3 text-sm text-white shadow-2xl">
+          {notice ? (
+            <>
+              <span>{notice.action === 'moved' ? `Moved${notice.when ? ' to ' + notice.when.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}.` : notice.action === 'confirmed' ? 'Confirmed.' : 'Cancelled.'} Email {notice.name || 'the visitor'} about it?</span>
+              <button type="button" disabled={sending} onClick={sendNotice} className="rounded-md bg-white px-3 py-1 font-semibold text-[#12171C] disabled:opacity-60">{sending ? 'Sending…' : 'Send email'}</button>
+              <button type="button" onClick={() => setNotice(null)} className="font-semibold underline">No thanks</button>
+            </>
+          ) : <span>{flash}</span>}
+        </div>
       )}
       {nd && <NewEventDialog agencyId={agencyId} profiles={profiles} properties={properties} valuations={valuations} slotMinutes={slotMinutes} start={nd.start} kind={nd.kind} onClose={() => setNd(null)} onSaved={reload} />}
       {subscribe && <SubscribeDialog agencyId={agencyId} initial={calendarToken} onClose={() => setSubscribe(false)} />}

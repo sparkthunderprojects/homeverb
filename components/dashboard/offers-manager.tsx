@@ -6,7 +6,7 @@ import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { MORTGAGES, POSITIONS, labelOf } from '@/lib/buyer-profile';
 
-export type OfferRow = { id: string; property_id: string; name: string; email: string; phone: string | null; amount: number; buyer_position: string | null; mortgage_status: string | null; conditions: string | null; status: string; agent_note: string | null; created_at: string; propertyLabel: string; asking: number | null };
+export type OfferRow = { id: string; property_id: string; name: string; email: string; phone: string | null; amount: number; buyer_position: string | null; mortgage_status: string | null; conditions: string | null; status: string; agent_note: string | null; created_at: string; response_deadline: string | null; propertyLabel: string; asking: number | null };
 const STATUS = [['new', 'New'], ['passed_on', 'Passed to seller'], ['countered', 'Countered'], ['accepted', 'Accepted'], ['rejected', 'Refused'], ['withdrawn', 'Withdrawn']] as const;
 const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
@@ -21,6 +21,11 @@ export function OffersManager({ agencyId, rows, accepting }: { agencyId: string;
     if (error) return setErr('Could not update that offer.');
     router.refresh();
   };
+  const setDeadline = async (id: string, v: string) => {
+    const { error } = await sb().from('offers').update({ response_deadline: v ? new Date(v).toISOString() : null }).eq('id', id);
+    if (error) setErr('Could not save the reply-by time.');
+  };
+  const localInput = (iso: string | null) => { if (!iso) return ''; const d = new Date(iso); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
   const note = async (id: string, v: string) => { await sb().from('offers').update({ agent_note: v.trim() || null }).eq('id', id); };
   const flip = async () => {
     const { error } = await sb().from('agents').update({ accepts_online_offers: !on }).eq('id', agencyId);
@@ -66,6 +71,10 @@ export function OffersManager({ agencyId, rows, accepting }: { agencyId: string;
                     <a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your offer on ${o.propertyLabel}`)}`} className="inline-flex items-center gap-1.5 rounded-lg ag-btn px-3 py-1.5 text-xs font-semibold"><Mail className="h-3.5 w-3.5" /> Reply</a>
                     {o.phone && <a href={`tel:${o.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"><Phone className="h-3.5 w-3.5" /> {o.phone}</a>}
                   </div>
+                  <label className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">Reply to the buyer by
+                    <input type="datetime-local" defaultValue={localInput(o.response_deadline)} onBlur={(e) => setDeadline(o.id, e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-normal" />
+                    <span className="font-normal text-slate-500">Shows on your calendar.</span>
+                  </label>
                   <textarea defaultValue={o.agent_note || ''} onBlur={(e) => note(o.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
                 </li>
               ))}

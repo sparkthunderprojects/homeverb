@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
-import { dateKey, toLocalInput, type Profile } from '@/lib/agent-calendar';
+import { REPEAT_LABEL, dateKey, toLocalInput, type Profile, type Recurrence } from '@/lib/agent-calendar';
 
 export type Opt = { id: string; label: string };
 type Kind = 'viewing' | 'valuation' | 'meeting' | 'photos' | 'other' | 'task';
@@ -20,6 +20,9 @@ export function NewEventDialog({ agencyId, profiles, properties, valuations, slo
   const [dur, setDur] = useState(kind === 'viewing' ? slotMinutes : 60);
   const [who, setWho] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [repeat, setRepeat] = useState<'' | Recurrence['freq']>('');
+  const [until, setUntil] = useState('');
   const [prop, setProp] = useState('');
   const [val, setVal] = useState('');
   const [addr, setAddr] = useState('');
@@ -46,7 +49,7 @@ export function NewEventDialog({ agencyId, profiles, properties, valuations, slo
     if (kind === 'viewing') {
       if (!who.trim()) { setBusy(false); return setErr('Add the visitor’s name.'); }
       ({ error } = await sb.from('viewings').insert({
-        agency_id: agencyId, visitor_name: who.trim(), visitor_phone: phone.trim() || null, property_id: prop || null, starts_at: d.toISOString(),
+        agency_id: agencyId, visitor_name: who.trim(), visitor_phone: phone.trim() || null, visitor_email: email.trim() || null, property_id: prop || null, starts_at: d.toISOString(),
         duration_minutes: dur, assigned_to: person || null, notes: notes.trim() || null, status: 'booked',
       }));
     } else if (kind === 'task') {
@@ -58,6 +61,7 @@ export function NewEventDialog({ agencyId, profiles, properties, valuations, slo
       ({ error } = await sb.from('agent_events').insert({
         agency_id: agencyId, kind, title: t, starts_at: d.toISOString(), ends_at: new Date(d.getTime() + dur * 60000).toISOString(),
         address: addr.trim() || null, notes: notes.trim() || null, assigned_to: person || null, property_id: kind === 'valuation' ? null : prop || null, valuation_id: val || null,
+        recurrence: repeat ? { freq: repeat, until: until || null } : null,
       }));
     }
     setBusy(false);
@@ -86,6 +90,7 @@ export function NewEventDialog({ agencyId, profiles, properties, valuations, slo
                 <div><label className={lab} htmlFor="ne-who">Visitor name</label><input id="ne-who" className={field} value={who} onChange={(e) => setWho(e.target.value)} /></div>
                 <div><label className={lab} htmlFor="ne-ph">Phone</label><input id="ne-ph" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" /></div>
               </div>
+              <div><label className={lab} htmlFor="ne-em">Email (so you can confirm or move it by email)</label><input id="ne-em" type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
             </>
           ) : (
             <>
@@ -109,6 +114,13 @@ export function NewEventDialog({ agencyId, profiles, properties, valuations, slo
                 <select id="ne-dur" className={field} value={dur} onChange={(e) => setDur(Number(e.target.value))}>{[15, 20, 30, 45, 60, 90, 120, 180, 240].map((m) => <option key={m} value={m}>{m < 60 ? `${m} min` : `${m / 60} hr`}</option>)}</select></div>
             )}
           </div>
+          {kind !== 'task' && kind !== 'viewing' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className={lab} htmlFor="ne-rep">Repeats</label>
+                <select id="ne-rep" className={field} value={repeat} onChange={(e) => setRepeat(e.target.value as any)}><option value="">Does not repeat</option>{(Object.keys(REPEAT_LABEL) as Recurrence['freq'][]).map((f) => <option key={f} value={f}>{REPEAT_LABEL[f]}</option>)}</select></div>
+              {repeat && <div><label className={lab} htmlFor="ne-until">Until (optional)</label><input id="ne-until" type="date" className={field} value={until} onChange={(e) => setUntil(e.target.value)} /></div>}
+            </div>
+          )}
           <div><label className={lab} htmlFor="ne-with">{kind === 'task' ? 'Assigned to' : 'With'}</label>
             <select id="ne-with" className={field} value={person} onChange={(e) => setPerson(e.target.value)}><option value="">Nobody yet</option>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
           <div><label className={lab} htmlFor="ne-notes">Notes (only your team sees these)</label><textarea id="ne-notes" rows={2} className={field} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
