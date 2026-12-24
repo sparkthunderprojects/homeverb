@@ -88,8 +88,12 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
   // similar homes: same listing type & town (fallback any), close in price
   let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('listing_type', property.listing_type);
+  // a feed listing can arrive without a town: fall back to its postcode district so we never show homes from another part of the country
+  const outward = (property.postcode || '').trim().split(/\s+/)[0];
+  const canMatch = Boolean(property.town || outward);
   if (property.town) sim = sim.eq('town', property.town);
-  const { data: similar } = await sim.limit(8);
+  else if (outward) sim = sim.ilike('postcode', `${outward} %`);
+  const { data: similar } = canMatch ? await sim.limit(8) : { data: [] as { id: string }[] };
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -248,7 +252,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         <BroadbandBox postcode={property.postcode} />
         <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
 
-        <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : 'Similar homes'} exclude={property.id} />
+        <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : outward ? `Similar homes in ${outward}` : 'Similar homes'} exclude={property.id} />
       </div>
       <script
         type="application/ld+json"

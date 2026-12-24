@@ -227,7 +227,12 @@ export default function LeafletMap({
   // Init map once
   useEffect(() => {
     if (!elRef.current || mapRef.current) return;
-    const map = L.map(elRef.current, { zoomControl: false, center: [53.48, -2.24], zoom: 11 });
+    const map = L.map(elRef.current, { zoomControl: false, center: [53.48, -2.24], zoom: 11, scrollWheelZoom: !minimal });
+    if (minimal) {
+      // on a listing page the wheel scrolls the page; it only zooms the map after you click into it
+      map.on('click', () => map.scrollWheelZoom.enable());
+      map.on('mouseout', () => map.scrollWheelZoom.disable());
+    }
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
     agentLayerRef.current = L.layerGroup().addTo(map);
