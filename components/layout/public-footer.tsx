@@ -68,9 +68,9 @@ const COLUMNS: Col[] = [
   {
     title: 'For professionals',
     links: [
-      ['Claim your agency', '/dashboard/signup'],
-      ['Agent sign in', '/dashboard/login'],
-      ['Broker sign in', '/broker/login'],
+      ['Homeverb 360', '/360'],
+      ['For estate agents', '/360/agents'],
+      ['For mortgage brokers', '/360/brokers'],
       ['Terms for agents and brokers', '/terms/professionals'],
       ['Schools: manage your page', '/for-schools'],
       ['Terms for schools', '/terms/schools'],

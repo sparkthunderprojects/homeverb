@@ -32,7 +32,6 @@ export function PublicNav() {
           <Link href="/mortgage-calculator" className={`${link} hidden lg:inline-block`}>Mortgages</Link>
           <NavDrawerButtons className="ml-1" />
           <AccountLink className={link} />
-          <Link href="/dashboard/login" className={`${link} ml-1 border border-white/25`}>For agents</Link>
         </nav>
         <div className="ml-auto flex items-center sm:ml-0 md:hidden"><NavDrawerButtons /><MobileMenu /></div>
       </div>

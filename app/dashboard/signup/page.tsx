@@ -2,6 +2,7 @@ export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { AgentSignupForm } from '@/components/auth/agent-signup-form';
+import { AuthShell, authLink } from '@/components/pro/auth-shell';
 
 export default async function AgentSignupPage({
   searchParams,
@@ -32,27 +33,13 @@ export default async function AgentSignupPage({
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 px-4 py-8">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Agent Sign Up
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Create an account, then find your agency and claim it, or add it if it isn't listed.
-          </p>
-        </div>
-        <AgentSignupForm error={searchParams.error} agency={searchParams.agency} />
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Already an agent?{' '}
-          <a
-            href="/dashboard/login"
-            className="font-medium text-slate-900 underline underline-offset-4 hover:text-slate-700"
-          >
-            Sign in
-          </a>
-        </p>
-      </div>
-    </div>
+    <AuthShell
+      audience="agents"
+      title="Create your account"
+      subtitle="Next, find your agency and claim it, or add it if it isn't listed."
+      footer={<p>Already registered? <a href="/dashboard/login" className={authLink}>Sign in</a></p>}
+    >
+      <AgentSignupForm error={searchParams.error} agency={searchParams.agency} />
+    </AuthShell>
   );
 }

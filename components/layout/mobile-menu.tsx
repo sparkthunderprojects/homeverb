@@ -14,7 +14,6 @@ const LINKS: [string, string][] = [
   ['Mortgage calculator', '/mortgage-calculator'],
   ['Stamp duty calculator', '/stamp-duty-calculator'],
   ['My account', '/account'],
-  ['For agents', '/dashboard/login'],
   ['For brokers', '/broker/login'],
 ];
 

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { AuthShell, authInput, authLabel, authButton, authError, authLink } from '@/components/pro/auth-shell';
 
 export default function BrokerLoginPage() {
   const router = useRouter();
@@ -39,65 +40,27 @@ export default function BrokerLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-emerald-100 bg-white p-8 shadow-xl shadow-emerald-100/40">
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
-          <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Homeverb Broker Portal</h2>
-          <p className="mt-1.5 text-sm text-emerald-700 font-medium">Sign in to your financial partner account</p>
+    <AuthShell
+      audience="brokers"
+      title="Sign in"
+      subtitle="Manage your firm's profile and the leads buyers send you."
+      footer={<>
+        <p>New to Homeverb? <Link href="/broker/signup" className={authLink}>Register your firm</Link></p>
+        <p>Estate agent? <Link href="/dashboard/login" className={authLink}>Sign in here</Link></p>
+      </>}
+    >
+      {errorMessage && <div role="alert" className={authError}>{errorMessage}</div>}
+      <form onSubmit={executeLogin} className="space-y-5">
+        <div>
+          <label htmlFor="email" className={authLabel}>Work email</label>
+          <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourfirm.co.uk" className={authInput} />
         </div>
-
-        {errorMessage && (
-          <div className="mt-6 rounded-xl bg-red-50 p-4 text-xs font-semibold text-red-600 border border-red-100">
-            ⚠️ {errorMessage}
-          </div>
-        )}
-
-        <form onSubmit={executeLogin} className="mt-6 space-y-5">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500">Email Address</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="broker@homeverb.com"
-              required
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              required
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
-          >
-            {isSubmitting ? 'Verifying Account...' : 'Sign In As Broker'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Want to register your brokerage?{' '}
-          <Link href="/broker/signup" className="font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">
-            Register Here
-          </Link>
-        </p>
-      </div>
-    </div>
+        <div>
+          <label htmlFor="password" className={authLabel}>Password</label>
+          <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={authInput} />
+        </div>
+        <button type="submit" disabled={isSubmitting} className={authButton}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button>
+      </form>
+    </AuthShell>
   );
 }
