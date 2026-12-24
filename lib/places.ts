@@ -1,6 +1,8 @@
 // Client-side access to the static "places" data (public/places) and the live supermarket lookup.
 // Static data is built by scripts/build-places.py from open government data.
 
+import { inspectionLink, schoolPath } from '@/lib/schools';
+
 export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals';
 
 export type Place = {
@@ -13,6 +15,8 @@ export type Place = {
   /** station type, school phase, etc. */
   sub?: string;
   link?: { label: string; href: string }[];
+  /** internal page for this place, where there is one (schools) */
+  href?: string;
 };
 
 type Index = { cell: number; kinds: Record<PlaceKind, string[]> };
@@ -44,13 +48,17 @@ async function loadCell(kind: PlaceKind, key: string): Promise<any[][]> {
 function toPlace(kind: PlaceKind, r: any[]): Place {
   const [lat, lng] = r;
   if (kind === 'schools') {
-    const [, , name, phase, type, pupils, gender, ages, urn] = r;
-    const bits = [phase, type, pupils ? `${pupils} pupils` : '', gender ? `${gender} only` : '', ages ? `ages ${ages}` : ''].filter(Boolean);
+    const [, , name, phase, type, pupils, gender, ages, id, religion, flags] = r;
+    const tags = [
+      flags?.includes('S') ? 'Selective' : '', flags?.includes('6') ? 'Sixth form' : '', flags?.includes('N') ? 'Nursery' : '', flags?.includes('B') ? 'Boarding' : '',
+    ].filter(Boolean);
+    const bits = [phase, type, pupils ? `${pupils} pupils` : '', gender ? `${gender} only` : '', ages ? `ages ${ages}` : '', religion, ...tags].filter(Boolean);
+    const ins = inspectionLink(id);
     return {
-      kind, lat, lng, name, sub: phase, detail: bits.join(' · '),
+      kind, lat, lng, name, sub: phase, detail: bits.join(' · '), href: schoolPath(name, id),
       link: [
-        { label: 'Ofsted reports', href: `https://reports.ofsted.gov.uk/provider/21/${urn}` },
-        { label: 'School details', href: `https://get-information-schools.service.gov.uk/Establishments/Establishment/Details/${urn}` },
+        { label: 'School page', href: schoolPath(name, id) },
+        ...(ins ? [{ label: ins.label.replace(' (search for this school)', ''), href: ins.href }] : []),
       ],
     };
   }

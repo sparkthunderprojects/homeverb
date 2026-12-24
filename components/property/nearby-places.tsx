@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { nearestPlaces, supermarketsInBounds, milesBetween, walkMinutes, type Place } from '@/lib/places';
 
 type Row = { place: Place; miles: number };
@@ -31,7 +32,11 @@ function Group({ title, rows, note }: { title: string; rows: Row[] | null; note?
         {rows.map(({ place, miles }) => (
           <li key={`${place.name}-${place.lat}-${place.lng}`} className="flex items-start justify-between gap-3 text-sm">
             <span className="min-w-0">
-              <span className="block truncate text-slate-800">{place.name}</span>
+              {place.href ? (
+                <Link href={place.href} className="block truncate font-medium text-teal-800 hover:underline">{place.name}</Link>
+              ) : (
+                <span className="block truncate text-slate-800">{place.name}</span>
+              )}
               {place.detail && <span className="block truncate text-xs text-slate-500">{place.detail}</span>}
             </span>
             <span className="shrink-0 text-xs text-slate-600">{dist(miles)}</span>
@@ -102,7 +107,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
       <h2 className="text-lg font-bold text-slate-900">Nearby</h2>
       <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
         <Group title="Stations" rows={data.stations} />
-        <Group title="Primary schools" rows={data.primary} note="Ratings are on each school's Ofsted page, linked from the map." />
+        <Group title="Primary schools" rows={data.primary} note="Each school's page links to its inspection reports." />
         <Group title="Secondary schools" rows={data.secondary} />
         <Group title="GP surgeries" rows={data.gps} />
         <Group title="Hospital" rows={data.hospitals} />
