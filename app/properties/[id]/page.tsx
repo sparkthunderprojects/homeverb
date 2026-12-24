@@ -117,13 +117,16 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
     images,
   }];
 
+  // One rate for every payment figure on the page: the Bank of England UK average for a 2-year fix at 90% loan to value (the mortgage check's own starting point).
+  const defaultRate: number | undefined = isSale && mortgageData ? mortgageData.boeRates.rates[2][90] : undefined;
+
   return (
     <div className="min-h-screen bg-slate-50">
       <PublicNav />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <TrackView id={property.id} />
 
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center justify-between gap-3 text-sm text-slate-500 print:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/properties" className="hover:text-slate-900">← Back to results</Link>
@@ -134,8 +137,8 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
         <PropertyGallery images={images} title={property.title || 'Property'} />
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="min-w-0 space-y-6">
             <div className="rounded-xl border border-slate-200 bg-white p-5">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <StatusBadge status={property.status} />
@@ -225,13 +228,13 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                 <PriceInsights p={property} ins={insights} />
                 <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
                 <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
-                {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
+                {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} defaultRate={defaultRate} />}
               </>) },
-              { id: 'costs', label: isSale ? 'Costs & mortgage' : 'Costs', content: (<>
-                {isSale && property.price && <MortgageCheck propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} where={[property.town, property.postcode].filter(Boolean).join(', ') || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
-                {isSale && property.price && <CostToBuy price={property.price} />}
-                <CouncilTaxBox postcode={property.postcode} band={property.council_tax_band} />
-                {isSale && property.price && <Suspense fallback={null}><RentalYield price={Number(property.price)} postcode={property.postcode} latitude={property.latitude ?? null} longitude={property.longitude ?? null} bedrooms={property.bedrooms ?? null} propertyType={property.property_type ?? null} /></Suspense>}
+              { id: 'costs', label: isSale ? 'Costs & mortgage' : 'Costs', twoCol: true, content: (<>
+                {isSale && property.price && <div className="xl:col-span-2 empty:hidden"><MortgageCheck propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} where={[property.town, property.postcode].filter(Boolean).join(', ') || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} /></div>}
+                {isSale && property.price && <div className="empty:hidden"><CostToBuy price={property.price} defaultRate={defaultRate} /></div>}
+                {isSale && property.price && <div className="empty:hidden"><Suspense fallback={null}><RentalYield price={Number(property.price)} postcode={property.postcode} latitude={property.latitude ?? null} longitude={property.longitude ?? null} bedrooms={property.bedrooms ?? null} propertyType={property.property_type ?? null} /></Suspense></div>}
+                <div className="xl:col-span-2 empty:hidden"><CouncilTaxBox postcode={property.postcode} band={property.council_tax_band} /></div>
               </>) },
               { id: 'area', label: 'Area & schools', content: (<>
                 <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
-export type ListingTab = { id: string; label: string; content: ReactNode };
+export type ListingTab = { id: string; label: string; content: ReactNode; /** Lay the boxes out two across on wide screens. Each child decides its own span. */ twoCol?: boolean };
 
 /** Tabbed sections on a listing. Every panel is rendered into the page (hidden when not selected) so search engines and print still get all of it; the hash keeps a tab linkable. */
 export function ListingTabs({ tabs }: { tabs: ListingTab[] }) {
@@ -58,7 +58,7 @@ export function ListingTabs({ tabs }: { tabs: ListingTab[] }) {
         </div>
       </div>
       {tabs.map((t) => (
-        <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={active !== t.id} className={`mt-6 gap-6 print:!block [&>*]:!mt-0 print:[&>*]:!mb-6 ${active === t.id ? 'flex flex-col' : 'hidden'}`}>
+        <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={active !== t.id} className={`mt-6 gap-6 print:!block [&>*]:!mt-0 print:[&>*]:!mb-6 ${active !== t.id ? 'hidden' : t.twoCol ? 'grid grid-cols-1 xl:grid-cols-2 xl:[&>div>section]:h-full' : 'flex flex-col'}`}>
           {t.content}
         </div>
       ))}

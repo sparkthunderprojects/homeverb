@@ -165,8 +165,8 @@ export function MortgageCheck({ propertyId, propertyPrice, propertyTitle, postco
         </ul>
       </div>
 
-      <div className="grid grid-cols-1">
-        <div className="space-y-7 p-5 sm:p-8">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-7 p-5 sm:p-8 xl:border-r xl:border-slate-200">
           {/* Step 1 */}
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2.5"><span className="grid h-6 w-6 place-items-center rounded-full bg-teal-700 text-xs font-bold text-white">1</span><h3 className="font-semibold">Your numbers</h3><span className="ml-auto text-xs text-slate-500">{formatMoney(propertyPrice)}{where ? ` · ${where}` : ''}</span></div>

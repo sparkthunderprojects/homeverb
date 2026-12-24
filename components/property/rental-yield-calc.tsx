@@ -26,7 +26,7 @@ export function RentalYieldCalc({ price, est }: { price: number; est: RentEstima
         What this home could return as a rental, based on average rents in {est.area}. An estimate, not a quote.
       </p>
 
-      <div className="mt-4 grid gap-5 md:grid-cols-2">
+      <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-1">
         <div>
           <p className="text-sm text-slate-600">Estimated gross yield at the asking price</p>
           <p className="mt-1 text-3xl font-bold text-slate-900">{headline}</p>

@@ -24,27 +24,33 @@ export function PropertyGallery({ images, title }: { images: { id: string; url: 
   }, [open, step]);
 
   if (!n) return null;
+
+  // On wide screens: one large photo on the left and up to four smaller ones beside it, filling the full width.
+  // With one photo it fills the whole width; with two it is a large and a small; three or four photos stack down the side columns.
+  const thumbs = images.slice(1, 5);
+  const t = thumbs.length;
+  const cols = t === 0 ? 'md:grid-cols-1' : t <= 2 ? 'md:grid-cols-[2fr_1fr]' : 'md:grid-cols-[2fr_1fr_1fr]';
+  // A lone thumbnail in a column, or the third of three, takes both rows so there is never a gap.
+  const spansTwo = (i: number) => t === 1 || (t === 3 && i === 2);
+  const hidden = n - 1 - t;
+
   return (
     <>
-      <div className="grid gap-2 overflow-hidden rounded-xl md:grid-cols-[2fr_1fr]">
-        <button type="button" onClick={() => setOpen(0)} className="relative aspect-[16/10] overflow-hidden bg-slate-200 text-left md:aspect-auto md:min-h-[380px]">
+      <div className={`grid gap-2 overflow-hidden rounded-xl md:h-[440px] md:grid-flow-col md:grid-rows-2 ${cols}`}>
+        <button type="button" onClick={() => setOpen(0)} className="relative aspect-[16/10] overflow-hidden bg-slate-200 text-left md:row-span-2 md:aspect-auto md:h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={images[0].url} alt={title} className="h-full w-full object-cover transition hover:scale-[1.02]" />
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg bg-black/65 px-2.5 py-1 text-xs font-medium text-white">
             <Camera className="h-3.5 w-3.5" /> {n} {n === 1 ? 'photo' : 'photos'}
           </span>
         </button>
-        {n > 1 && (
-          <div className="hidden grid-rows-2 gap-2 md:grid">
-            {images.slice(1, 3).map((img, i) => (
-              <button key={img.id} type="button" onClick={() => setOpen(i + 1)} className="relative overflow-hidden bg-slate-200">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt={img.caption || title} className="h-full w-full object-cover transition hover:scale-[1.03]" loading="lazy" />
-                {i === 1 && n > 3 && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-lg font-bold text-white">+{n - 3}</span>}
-              </button>
-            ))}
-          </div>
-        )}
+        {thumbs.map((img, i) => (
+          <button key={img.id} type="button" onClick={() => setOpen(i + 1)} className={`relative hidden overflow-hidden bg-slate-200 md:block ${spansTwo(i) ? 'md:row-span-2' : ''}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img.url} alt={img.caption || title} className="h-full w-full object-cover transition hover:scale-[1.03]" loading="lazy" />
+            {i === t - 1 && hidden > 0 && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-lg font-bold text-white">View all {n} photos</span>}
+          </button>
+        ))}
       </div>
 
       {open != null && (

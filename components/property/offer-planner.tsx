@@ -5,12 +5,13 @@ import { buyCosts } from '@/lib/insights';
 import { formatMoney } from '@/lib/property-utils';
 
 /** Try an offer and see how it compares with the asking price and local sold prices, and what it costs. */
-export function OfferPlanner({ asking, median }: { asking: number; median: number | null }) {
+export function OfferPlanner({ asking, median, defaultRate }: { asking: number; median: number | null; defaultRate?: number }) {
+  const rate = defaultRate ?? 5;
   const [offer, setOffer] = useState(asking);
   const [ftb, setFtb] = useState(false);
   const vsAsking = ((offer - asking) / asking) * 100;
   const vsMedian = median ? ((offer - median) / median) * 100 : null;
-  const c = buyCosts(offer, { depositPct: 10, firstTime: ftb, additional: false, rate: 5, years: 25, legal: 1800, survey: 600, moving: 700 });
+  const c = buyCosts(offer, { depositPct: 10, firstTime: ftb, additional: false, rate, years: 25, legal: 1800, survey: 600, moving: 700 });
   const pct = (n: number) => `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`;
   return (
     <section className="mt-8 rounded-xl border border-slate-200 bg-white p-5">
@@ -29,7 +30,7 @@ export function OfferPlanner({ asking, median }: { asking: number; median: numbe
           {vsMedian != null && <div className="flex justify-between border-b border-slate-100 pb-1"><dt className="text-slate-600">Against local median sold price</dt><dd className="font-semibold text-slate-900">{pct(vsMedian)}</dd></div>}
           <div className="flex justify-between border-b border-slate-100 pb-1"><dt className="text-slate-600">Stamp duty (England)</dt><dd className="font-semibold text-slate-900">{formatMoney(c.sdlt)}</dd></div>
           <div className="flex justify-between border-b border-slate-100 pb-1"><dt className="text-slate-600">Cash needed up front</dt><dd className="font-semibold text-slate-900">{formatMoney(c.upfront)}</dd></div>
-          <div className="flex justify-between"><dt className="text-slate-600">Monthly (10% deposit, 5%, 25 yrs)</dt><dd className="font-semibold text-teal-700">{formatMoney(c.monthly)}</dd></div>
+          <div className="flex justify-between"><dt className="text-slate-600">Monthly (10% deposit, {rate.toFixed(2).replace(/\.?0+$/, '')}%, 25 yrs)</dt><dd className="font-semibold text-teal-700">{formatMoney(c.monthly)}</dd></div>
         </dl>
       </div>
     </section>
