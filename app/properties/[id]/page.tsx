@@ -29,6 +29,7 @@ import { loadInsights } from '@/lib/insights';
 import { FileText as ReportIcon } from 'lucide-react';
 import { MortgageCheck } from '@/components/property/mortgage-check';
 import { RentalYield } from '@/components/property/rental-yield';
+import { ListingTabs } from '@/components/property/listing-tabs';
 import { loadMortgageData } from '@/lib/mortgage-data';
 import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
@@ -171,6 +172,8 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </div>
             )}
 
+            <ListingTabs tabs={[
+              { id: 'overview', label: 'Overview', content: (<>
             {features.length > 0 && (
               <div className="rounded-xl border border-slate-200 bg-white p-6">
                 <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Key features</h3>
@@ -207,9 +210,6 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
             </div>
 
             <AskProperty propertyId={property.id} listingType={property.listing_type} tenure={property.tenure ?? null} />
-            <PriceHistory history={history || []} listingType={property.listing_type} price={property.price} achieved={property.achieved_price ?? null} achievedOn={property.achieved_on ?? null} ratio={ratio} />
-            {property.listing_type === 'rent' && property.price && property.town && <RentVsArea rent={Number(property.price)} beds={property.bedrooms} town={property.town} comps={comps} />}
-
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <h3 className="px-6 pt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">Location</h3>
               <p className="px-6 pb-3 text-sm text-slate-600">{fullAddress}</p>
@@ -217,6 +217,29 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                 <MapView properties={mapProps} minimal />
               </div>
             </div>
+              </>) },
+              { id: 'price', label: 'Price & value', content: (<>
+            <PriceHistory history={history || []} listingType={property.listing_type} price={property.price} achieved={property.achieved_price ?? null} achievedOn={property.achieved_on ?? null} ratio={ratio} />
+            {property.listing_type === 'rent' && property.price && property.town && <RentVsArea rent={Number(property.price)} beds={property.bedrooms} town={property.town} comps={comps} />}
+
+                <PriceInsights p={property} ins={insights} />
+                <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
+                <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
+                {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
+              </>) },
+              { id: 'costs', label: isSale ? 'Costs & mortgage' : 'Costs', content: (<>
+                {isSale && property.price && <MortgageCheck propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} where={[property.town, property.postcode].filter(Boolean).join(', ') || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
+                {isSale && property.price && <CostToBuy price={property.price} />}
+                <CouncilTaxBox postcode={property.postcode} band={property.council_tax_band} />
+                {isSale && property.price && <Suspense fallback={null}><RentalYield price={Number(property.price)} postcode={property.postcode} latitude={property.latitude ?? null} longitude={property.longitude ?? null} bedrooms={property.bedrooms ?? null} propertyType={property.property_type ?? null} /></Suspense>}
+              </>) },
+              { id: 'area', label: 'Area & schools', content: (<>
+                <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
+                <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
+                <BroadbandBox postcode={property.postcode} />
+                <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
+              </>) },
+            ]} />
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
@@ -241,19 +264,6 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
             </div>
           </div>
         </div>
-
-        {isSale && property.price && <MortgageCheck propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} where={[property.town, property.postcode].filter(Boolean).join(', ') || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
-        {isSale && property.price && <Suspense fallback={null}><RentalYield price={Number(property.price)} postcode={property.postcode} latitude={property.latitude ?? null} longitude={property.longitude ?? null} bedrooms={property.bedrooms ?? null} propertyType={property.property_type ?? null} /></Suspense>}
-        <PriceInsights p={property} ins={insights} />
-        {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
-        {isSale && property.price && <CostToBuy price={property.price} />}
-        <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
-        <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
-        <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
-        <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
-        <CouncilTaxBox postcode={property.postcode} band={property.council_tax_band} />
-        <BroadbandBox postcode={property.postcode} />
-        <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
 
         <PropertyStrip ids={(similar || []).map((s: any) => s.id)} title={property.town ? `Similar homes in ${property.town}` : outward ? `Similar homes in ${outward}` : 'Similar homes'} exclude={property.id} />
       </div>
