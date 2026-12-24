@@ -28,6 +28,7 @@ import { SITE_URL } from '@/lib/site';
 import { loadInsights } from '@/lib/insights';
 import { FileText as ReportIcon } from 'lucide-react';
 import { MortgageCheck } from '@/components/property/mortgage-check';
+import { RentalYield } from '@/components/property/rental-yield';
 import { loadMortgageData } from '@/lib/mortgage-data';
 import { ShareBar } from '@/components/property/share-bar';
 import { MapView } from '@/components/property/map-view';
@@ -242,6 +243,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         </div>
 
         {isSale && property.price && <MortgageCheck propertyId={property.id} propertyPrice={property.price} propertyTitle={property.title || undefined} postcode={property.postcode || undefined} where={[property.town, property.postcode].filter(Boolean).join(', ') || undefined} boeRates={mortgageData!.boeRates} lenderCriteria={mortgageData!.lenderCriteria} />}
+        {isSale && property.price && <Suspense fallback={null}><RentalYield price={Number(property.price)} postcode={property.postcode} latitude={property.latitude ?? null} longitude={property.longitude ?? null} bedrooms={property.bedrooms ?? null} propertyType={property.property_type ?? null} /></Suspense>}
         <PriceInsights p={property} ins={insights} />
         {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} />}
         {isSale && property.price && <CostToBuy price={property.price} />}

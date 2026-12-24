@@ -5,8 +5,8 @@ import { formatMoney, stampDuty } from '@/lib/property-utils';
 
 const field = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600';
 
-export function BuyToLet() {
-  const [o, setO] = useState({ price: 200000, depositPct: 25, rate: 5.5, rent: 1000, voidWeeks: 3, mgmtPct: 10, maintPct: 5, insurance: 400, other: 300, fees: 3000 });
+export function BuyToLet({ initialPrice, initialRent }: { initialPrice?: number; initialRent?: number } = {}) {
+  const [o, setO] = useState({ price: initialPrice || 200000, depositPct: 25, rate: 5.5, rent: initialRent || 1000, voidWeeks: 3, mgmtPct: 10, maintPct: 5, insurance: 400, other: 300, fees: 3000 });
   const set = (k: keyof typeof o) => (e: React.ChangeEvent<HTMLInputElement>) => setO({ ...o, [k]: Number(e.target.value) || 0 });
   const deposit = o.price * (o.depositPct / 100);
   const loan = o.price - deposit;
