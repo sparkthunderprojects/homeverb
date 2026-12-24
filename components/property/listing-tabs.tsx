@@ -37,7 +37,7 @@ export function ListingTabs({ tabs }: { tabs: ListingTab[] }) {
 
   return (
     <div>
-      <div ref={bar} className="sticky top-14 z-30 -mx-1 scroll-mt-16 print:hidden">
+      <div ref={bar} className="sticky top-14 z-30 scroll-mt-16 print:hidden">
         <div role="tablist" aria-label="Listing sections" className="flex overflow-x-auto rounded-xl border border-slate-200 bg-white px-2 shadow-sm [scrollbar-width:none]">
           {tabs.map((t, i) => (
             <button
