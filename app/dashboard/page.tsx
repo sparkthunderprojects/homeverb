@@ -7,6 +7,8 @@ import { formatMoney } from '@/lib/property-utils';
 import { missingFields, STAGES } from '@/lib/completeness';
 import { PerfChart } from '@/components/dashboard/perf-chart';
 import { PriceLine } from '@/components/dashboard/price-line';
+import { GetStarted } from '@/components/dashboard/get-started';
+import { SITE_URL } from '@/lib/site';
 
 const hoursAgo = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
 
@@ -30,6 +32,14 @@ export default async function DashboardOverview() {
     supabase.rpc('agent_pricing_signal'),
     supabase.from('valuation_requests').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'new'),
   ]);
+
+  // The agency's private feed address (created for them if it does not exist yet)
+  const feedCols = 'id, upload_token, last_import_at';
+  let { data: feedRow } = await supabase.from('blm_feeds').select(feedCols).eq('agency_id', au.agent_id).order('created_at').limit(1).maybeSingle();
+  if (!feedRow) {
+    await supabase.rpc('ensure_my_feed');
+    ({ data: feedRow } = await supabase.from('blm_feeds').select(feedCols).eq('agency_id', au.agent_id).order('created_at').limit(1).maybeSingle());
+  }
 
   const listings = (props || []) as any[];
   const live = listings.filter((p) => p.status === 'available' || p.status === 'under_offer');
@@ -87,6 +97,16 @@ export default async function DashboardOverview() {
       <main className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10">
         {agent?.status && agent.status !== 'approved' && (
           <p className="mb-6 border-l-2 py-1 pl-3 text-sm text-slate-700" style={{ borderColor: 'var(--ag-alert)' }}>Your agency is awaiting approval, so your listings are not public yet.</p>
+        )}
+
+        {(agent?.status !== 'approved' || !feedRow?.last_import_at || live.length === 0 || profileGaps.length > 0) && (
+          <GetStarted
+            approved={agent?.status === 'approved'}
+            feedUrl={feedRow?.upload_token ? `${SITE_URL}/api/feed/${feedRow.upload_token}` : null}
+            imported={Boolean(feedRow?.last_import_at)}
+            listingCount={live.length}
+            profileGaps={profileGaps}
+          />
         )}
 
         <h1 className="ag-display max-w-3xl text-[34px] font-semibold leading-[1.1] text-slate-900 sm:text-5xl">

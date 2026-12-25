@@ -1,22 +1,38 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
+const ROOT = 'homeverb.co.uk';
+
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
-  // agents.<domain>: the front door of the site is the agent dashboard
-  const host = (request.headers.get('host') || '').toLowerCase();
-  if (host.startsWith('agents.') && path === '/') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
-    return NextResponse.rewrite(url);
-  }
+  // Professional areas live on their own addresses:
+  //   agents.homeverb.co.uk  -> /dashboard (estate agents, universities)
+  //   brokers.homeverb.co.uk -> /broker (mortgage brokers)
+  // The public site (homeverb.co.uk) sends anyone who opens those paths to the right address,
+  // so existing links, emails and payment returns keep working. Preview hosts (pages.dev, localhost) are left alone.
+  const hostname = (request.headers.get('host') || '').toLowerCase().split(':')[0];
+  const search = request.nextUrl.search;
+  const onMain = hostname === ROOT || hostname === `www.${ROOT}`;
+  const sub = hostname.startsWith('agents.') ? 'agents' : hostname.startsWith('brokers.') ? 'brokers' : null;
+  const owner = path === '/dashboard' || path.startsWith('/dashboard/') ? 'agents' : path === '/broker' || path.startsWith('/broker/') ? 'brokers' : null;
 
-  // brokers.<domain>: the front door of the site is the broker dashboard
-  if (host.startsWith('brokers.') && path === '/') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/broker/dashboard';
-    return NextResponse.rewrite(url);
+  if (onMain && owner) return NextResponse.redirect(`https://${owner}.${ROOT}${path}${search}`, 307);
+
+  if (sub) {
+    const home = sub === 'agents' ? '/dashboard' : '/broker/dashboard';
+    const base = sub === 'agents' ? '/dashboard' : '/broker';
+    const rewriteTo = (to: string) => {
+      const url = request.nextUrl.clone();
+      url.pathname = to;
+      return NextResponse.rewrite(url);
+    };
+    if (path === '/') return rewriteTo(home);
+    if (path === '/login') return rewriteTo(`${base}/login`);
+    if (path === '/signup') return rewriteTo(`${base}/signup`);
+    if (owner && owner !== sub) return NextResponse.redirect(`https://${owner}.${ROOT}${path}${search}`, 307);
+    const isFile = /\.[a-z0-9]+$/i.test(path.split('/').pop() || '');
+    if (!owner && !isFile) return NextResponse.redirect(`https://${ROOT}${path}${search}`, 307);
   }
 
   // Only the signed-in areas need a session check (it costs a call to the auth service).
