@@ -50,7 +50,7 @@ export default function FeedGuidePage() {
 
         <main className="min-w-0">
           <div id="overview" className="grid scroll-mt-6 border border-slate-200 bg-white sm:grid-cols-3">
-            <div className="p-4"><p className="mb-1 text-[13px] text-slate-500">Where to send</p><C>POST https://homeverb.co.uk/api/feed/&lt;your private key&gt;</C></div>
+            <div className="p-4"><p className="mb-1 text-[13px] text-slate-500">Where to send</p><span className="break-all"><C>POST https://homeverb.co.uk/api/feed/&lt;your private key&gt;</C></span></div>
             <div className="border-t border-slate-200 p-4 sm:border-l sm:border-t-0"><p className="mb-1 text-[13px] text-slate-500">What to send</p>A <C>.blm</C> file, or a <C>.zip</C> with the .blm and your photos. Up to 90 MB.</div>
             <div className="border-t border-slate-200 p-4 sm:border-l sm:border-t-0"><p className="mb-1 text-[13px] text-slate-500">How often</p>Whenever your listings change. Send the full file each time.</div>
           </div>
