@@ -32,15 +32,20 @@ export default async function CommercialHome({ searchParams }: { searchParams: {
   return (
     <div className="min-h-screen bg-slate-50">
       <PublicNav wide />
-      <section className="bg-[#10302f] text-white">
-        <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-          <div className="inline-flex rounded-xl bg-white/10 p-1 text-sm font-semibold">
+      <section
+        aria-label="Search commercial property"
+        className="relative flex min-h-[520px] items-center justify-center bg-[#124E50] bg-cover bg-center px-4 py-14 text-center text-white sm:min-h-[600px]"
+        style={{ backgroundImage: "url('/commercial-hero.webp')" }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/85 via-[#0d3a3c]/80 to-[#0d3a3c]/90" aria-hidden />
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] pb-8">
+          <div className="inline-flex rounded-xl bg-white/10 p-1 text-sm font-semibold backdrop-blur">
             <Link href="/commercial" className={`rounded-lg px-4 py-2 ${!rent ? 'bg-white text-teal-800' : 'text-white/90'}`}>For sale</Link>
             <Link href="/commercial?listing_type=rent" className={`rounded-lg px-4 py-2 ${rent ? 'bg-white text-teal-800' : 'text-white/90'}`}>To let</Link>
           </div>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">Commercial property for sale and to let</h1>
-          <p className="mt-3 max-w-2xl text-base text-white/80 sm:text-lg">Offices, shops, warehouses and more, listed by agents. Priced the way you compare them: per sq ft.</p>
-          <form action="/commercial/properties" className="mt-6 grid gap-2 rounded-xl bg-white p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1.2fr_1fr_1fr_auto]">
+          <h1 className="mt-5 text-4xl font-extrabold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-5xl md:text-6xl">Commercial property for sale and to let</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-white drop-shadow sm:text-xl">Offices, shops, warehouses and more, listed by agents. Priced the way you compare them: per sq ft.</p>
+          <form action="/commercial/properties" className="mx-auto mt-7 grid max-w-6xl gap-2 rounded-xl bg-white p-3 text-left sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1.2fr_1fr_1fr_auto]">
             <input type="hidden" name="listing_type" value={lt} />
             <input name="location" placeholder="Town, postcode or area" aria-label="Location" className={input} />
             <select name="use" aria-label="Use" className={input}><option value="">Any use</option>{COMMERCIAL_USES.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}</select>
