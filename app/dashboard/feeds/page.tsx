@@ -4,6 +4,9 @@ import { redirect } from 'next/navigation';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { FeedKeyCard, SetUpFeed } from '@/components/dashboard/feed-key';
 import { SITE_URL } from '@/lib/site';
+import { FeedChecker } from '@/components/feeds/feed-checker';
+import { FeedAlerts } from '@/components/dashboard/feed-alerts';
+import { explainMessage, explainAttempt } from '@/lib/feeds/explain';
 import {
   Rss,
   CheckCircle2,
@@ -110,6 +113,13 @@ export default async function DashboardFeedsPage() {
     .eq('agency_id', agentUser.agent_id)
     .order('created_at', { ascending: false });
 
+  const { data: attempts } = await supabase
+    .from('feed_attempts')
+    .select('id, created_at, status, error')
+    .eq('agency_id', agentUser.agent_id)
+    .order('created_at', { ascending: false })
+    .limit(10);
+
   // Get property count for this agency
   const { count: propertyCount } = await supabase
     .from('properties')
@@ -127,6 +137,8 @@ export default async function DashboardFeedsPage() {
             Manage your BLM property feed connection. <a href="https://homeverb.co.uk/feed-guide" className="font-medium text-teal-700 underline">Read the feed guide</a> or ask the Help button.
           </p>
         </div>
+
+        <FeedAlerts lastImportAt={(feeds || [])[0]?.last_import_at ?? null} attempt={(attempts || [])[0] ?? null} />
 
         {(feeds || []).length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-center">
@@ -290,8 +302,12 @@ export default async function DashboardFeedsPage() {
                                 </span>
                               )}
                             </div>
-                            {log.message && log.status !== 'success' && (
-                              <p className="mt-1.5 text-xs text-slate-500">{log.message}</p>
+                            {explainMessage(log.message).length > 0 && (
+                              <ul className="mt-2 space-y-1 text-xs text-slate-600">
+                                {explainMessage(log.message).map((x, i) => (
+                                  <li key={i}><span className="font-medium text-slate-800">{x.what}</span>{x.fix ? <span> {x.fix}</span> : null}</li>
+                                ))}
+                              </ul>
                             )}
                           </div>
                         ))}
@@ -308,6 +324,26 @@ export default async function DashboardFeedsPage() {
             })}
           </div>
         )}
+
+        {(attempts || []).length > 0 && (
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="text-sm font-semibold text-slate-900">Uploads that were rejected</h3>
+            <p className="mt-1 text-sm text-slate-600">Files that reached your feed address but could not be imported. Nothing was changed on Homeverb for these.</p>
+            <ul className="mt-3 divide-y divide-slate-100 text-sm">
+              {(attempts || []).map((a: { id: string; created_at: string; status: number; error: string | null }) => {
+                const x = explainAttempt(a.status, a.error);
+                return (
+                  <li key={a.id} className="py-2.5">
+                    <p className="text-xs text-slate-500">{new Date(a.created_at).toLocaleString('en-GB')}</p>
+                    <p className="text-slate-800">{x.what}{x.fix ? <span className="text-slate-600"> {x.fix}</span> : null}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-6"><FeedChecker /></div>
 
         {/* Help section */}
         <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">

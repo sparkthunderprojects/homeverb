@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { SupportChat } from '@/components/support/support-chat';
+import { FeedChecker } from '@/components/feeds/feed-checker';
 
 export const metadata: Metadata = {
   title: 'Connect your listings to Homeverb: BLM feed guide for agencies and software teams',
@@ -25,7 +26,7 @@ const Table = ({ head, rows, widths }: { head: string[]; rows: React.ReactNode[]
 );
 const Pre = ({ children }: { children: string }) => <pre className="my-3 overflow-x-auto rounded-[3px] bg-[#0f2a2c] p-4 font-mono text-[13px] leading-relaxed text-teal-50">{children}</pre>;
 
-const NAV = [['overview', 'Overview'], ['agency', 'For the agency'], ['software', 'For your software team'], ['photos', 'Photos and floorplans'], ['fields', 'Field reference'], ['replies', 'Replies and errors'], ['sample', 'Test with a sample file'], ['trouble', 'Troubleshooting'], ['help', 'Ask for help']];
+const NAV = [['overview', 'Overview'], ['agency', 'For the agency'], ['software', 'For your software team'], ['photos', 'Photos and floorplans'], ['fields', 'Field reference'], ['replies', 'Replies and errors'], ['check', 'Check your file'], ['sample', 'Test with a sample file'], ['trouble', 'Troubleshooting'], ['help', 'Ask for help']];
 
 export default function FeedGuidePage() {
   return (
@@ -76,7 +77,7 @@ export default function FeedGuidePage() {
             ['Address', <><C>https://homeverb.co.uk/api/feed/&lt;64-character private key&gt;</C>. One key per agency, taken from the agency&apos;s dashboard.</>],
             ['Authentication', 'The key in the address is the only credential. There is no username, password or header to set.'],
             ['Body', <>One of: the raw <C>.blm</C> file; a <C>.zip</C> containing the .blm and photos; or a multipart form upload with the file in a field called <C>file</C>.</>],
-            ['Size limits', '90 MB per upload. Up to 600 photos stored per upload, each up to 8 MB (jpg, png, webp or gif).'],
+            ['Size limits', '90 MB per upload and up to 3,000 properties per file. Up to 600 photos stored per upload, each up to 8 MB (jpg, png, webp or gif).'],
             ['File format', <>BLM version 3 with the usual header (<C>EOF : &apos;^&apos;</C>, <C>EOR : &apos;~&apos;</C>). UTF-8 or Windows-1252 text.</>],
             ['Full file each time', 'Every upload replaces the agency\'s feed. Properties missing from the file are taken off Homeverb. Sold and let properties stay.'],
             ['Map positions', 'Worked out from the postcode. You do not need to send coordinates.'],
@@ -123,10 +124,17 @@ curl -X POST -F "file=@export.zip" \\
             [<b key="3" className="text-red-700">401</b>, 'The key is not valid, or the feed has been switched off or replaced with a new address.'],
             [<b key="4" className="text-red-700">413</b>, 'Over 90 MB.'],
             [<b key="5" className="text-red-700">422</b>, 'The file is not a readable BLM, or has no properties.'],
-            [<b key="6" className="text-red-700">500</b>, 'We could not save it. Try again.'],
+            [<b key="6" className="text-red-700">500</b>, 'We could not save it. Try again. A file with more than 3,000 properties is also refused.'],
           ]} />
           <Pre>{`{ "ok": true, "created": 12, "updated": 31, "withdrawn": 2, "images": 184,
   "notes": ["1 property could not be placed on the map (postcode not recognised)."] }`}</Pre>
+
+          <H2 id="check" lead="Find the problems before you send anything. Nothing is saved or published, and no key is needed.">Check your file</H2>
+          <FeedChecker />
+          <p className="mt-3 text-sm text-slate-600">Software teams can do the same from code. Send the file to the check address and read the JSON report. Up to 20 checks an hour, files up to 25 MB.</p>
+          <Pre>{`curl -X POST --data-binary @properties.blm \\
+  https://homeverb.co.uk/api/feed-check`}</Pre>
+          <p className="text-sm text-slate-600">The report lists <C>properties</C>, <C>sales</C>, <C>lettings</C>, <C>statuses</C>, <C>photos</C>, <C>fieldsRead</C>, <C>fieldsIgnored</C> and <C>issues</C>. Each issue has a <C>level</C> (error, warning or info), a <C>text</C>, and often a <C>fix</C> and some <C>examples</C>. <C>ok</C> is false when there is at least one error.</p>
 
           <H2 id="sample" lead="Four example rows: a house for sale, a flat to let, an under offer house, and an unpublished row.">Test with a sample file</H2>
           <a href="/sample-feed.blm" download className="inline-block rounded-[3px] bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white">Download sample-feed.blm</a>

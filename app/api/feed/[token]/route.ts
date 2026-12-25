@@ -178,6 +178,15 @@ async function handle(req: Request, { params }: { params: { token: string } }) {
 }
 
 export async function POST(req: Request, ctx: { params: { token: string } }) {
-  try { return await handle(req, ctx); } catch (e: any) { return fail(e?.message || 'Something went wrong.', 500); }
+  let res: Response;
+  try { res = await handle(req, ctx); } catch (e: any) { res = fail(e?.message || 'Something went wrong.', 500); }
+  // Remember rejected uploads for a real feed key, so the agency (and support) can see what was received and why it failed
+  if (res.status >= 400 && res.status !== 401 && /^[a-f0-9]{64}$/.test(ctx.params.token)) {
+    try {
+      const j = (await res.clone().json().catch(() => null)) as { error?: string } | null;
+      await createPublicClient().rpc('log_feed_attempt', { p_token: ctx.params.token, p_status: res.status, p_error: String(j?.error || ''), p_bytes: Number(req.headers.get('content-length') || 0) || null, p_filename: null });
+    } catch {}
+  }
+  return res;
 }
 export const PUT = POST;

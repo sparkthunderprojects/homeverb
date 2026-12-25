@@ -2,6 +2,7 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { SUPPORT_RULES, SUPPORT_KNOWLEDGE } from '@/lib/support/knowledge';
+import { explainMessage, explainAttempt, daysSince } from '@/lib/feeds/explain';
 
 const MODEL = 'claude-haiku-5-5';
 const DAILY_LIMIT = 25;
@@ -46,9 +47,10 @@ export async function POST(req: Request) {
       if (user) {
         const { data: au } = await sb.from('agent_users').select('agent_id').eq('id', user.id).maybeSingle();
         if (au) {
-          const [{ data: agent }, { data: feed }] = await Promise.all([
+          const [{ data: agent }, { data: feed }, { data: attempts }] = await Promise.all([
             sb.from('agents').select('name, status').eq('id', au.agent_id).maybeSingle(),
             sb.from('blm_feeds').select('is_active, connection_status, last_import_at, last_import_status, last_import_message, last_property_count, blm_feed_logs(status, message, properties_processed, properties_created, properties_updated, properties_withdrawn, images_processed, created_at)').eq('agency_id', au.agent_id).order('created_at').limit(1).maybeSingle(),
+            sb.from('feed_attempts').select('created_at, status, error').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(3),
           ]);
           const logs = (((feed as any)?.blm_feed_logs as any[]) || []).sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)).slice(0, 3);
           status = [
@@ -57,7 +59,9 @@ export async function POST(req: Request) {
             feed ? `- Feed switched on: ${(feed as any).is_active ? 'yes' : 'no'}; connection: ${(feed as any).connection_status ?? 'unknown'}` : '- No feed address exists for this agency yet.',
             feed ? `- Last import: ${(feed as any).last_import_at ?? 'never'}; result: ${(feed as any).last_import_status ?? 'none'}; properties in last file: ${(feed as any).last_property_count ?? 'unknown'}` : '',
             feed && (feed as any).last_import_message ? `- Last import message: ${String((feed as any).last_import_message).slice(0, 400)}` : '',
-            ...logs.map((l) => `- Import on ${l.created_at}: ${l.status}; processed ${l.properties_processed ?? 0}, created ${l.properties_created ?? 0}, updated ${l.properties_updated ?? 0}, taken off ${l.properties_withdrawn ?? 0}, photos ${l.images_processed ?? 0}${l.message ? `; ${String(l.message).slice(0, 300)}` : ''}`),
+            feed && (feed as any).last_import_at ? `- Days since the last file arrived: ${daysSince((feed as any).last_import_at)}` : '',
+            ...((attempts as any[]) || []).map((a) => { const x = explainAttempt(a.status, a.error); return `- Rejected upload on ${a.created_at} (status ${a.status}): ${x.what}${x.fix ? ' Fix: ' + x.fix : ''}`; }),
+            ...logs.map((l) => `- Import on ${l.created_at}: ${l.status}; processed ${l.properties_processed ?? 0}, created ${l.properties_created ?? 0}, updated ${l.properties_updated ?? 0}, taken off ${l.properties_withdrawn ?? 0}, photos ${l.images_processed ?? 0}${explainMessage(l.message).length ? '; ' + explainMessage(l.message).map((x) => x.what + (x.fix ? ' Fix: ' + x.fix : '')).join(' ').slice(0, 500) : ''}`),
           ].filter(Boolean).join('\n');
         }
       }

@@ -8,6 +8,7 @@ import { missingFields, STAGES } from '@/lib/completeness';
 import { PerfChart } from '@/components/dashboard/perf-chart';
 import { PriceLine } from '@/components/dashboard/price-line';
 import { GetStarted } from '@/components/dashboard/get-started';
+import { FeedAlerts } from '@/components/dashboard/feed-alerts';
 import { SITE_URL } from '@/lib/site';
 
 const hoursAgo = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
@@ -34,12 +35,14 @@ export default async function DashboardOverview() {
   ]);
 
   // The agency's private feed address (created for them if it does not exist yet)
-  const feedCols = 'id, upload_token, last_import_at';
+  const feedCols = 'id, upload_token, last_import_at, last_import_status';
   let { data: feedRow } = await supabase.from('blm_feeds').select(feedCols).eq('agency_id', au.agent_id).order('created_at').limit(1).maybeSingle();
   if (!feedRow) {
     await supabase.rpc('ensure_my_feed');
     ({ data: feedRow } = await supabase.from('blm_feeds').select(feedCols).eq('agency_id', au.agent_id).order('created_at').limit(1).maybeSingle());
   }
+
+  const { data: lastAttempt } = feedRow ? await supabase.from('feed_attempts').select('created_at, status, error').eq('agency_id', au.agent_id).order('created_at', { ascending: false }).limit(1).maybeSingle() : { data: null };
 
   const listings = (props || []) as any[];
   const live = listings.filter((p) => p.status === 'available' || p.status === 'under_offer');
@@ -99,6 +102,7 @@ export default async function DashboardOverview() {
           <p className="mb-6 border-l-2 py-1 pl-3 text-sm text-slate-700" style={{ borderColor: 'var(--ag-alert)' }}>Your agency is awaiting approval, so your listings are not public yet.</p>
         )}
 
+        <FeedAlerts lastImportAt={feedRow?.last_import_at ?? null} attempt={(lastAttempt as any) ?? null} />
         {(agent?.status !== 'approved' || !feedRow?.last_import_at || live.length === 0 || profileGaps.length > 0) && (
           <GetStarted
             approved={agent?.status === 'approved'}
