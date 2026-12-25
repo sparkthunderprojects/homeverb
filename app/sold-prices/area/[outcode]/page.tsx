@@ -32,7 +32,7 @@ export default async function OutcodePage({ params }: { params: { outcode: strin
       <PublicNav />
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-slate-900">Sold house prices in {o}{town ? `, ${titleCase(town)}` : ''}</h1>
-        <p className="mt-2 text-slate-600">{meta.n.toLocaleString()} sales recorded since 1995 in the {o} postcode area.</p>
+        <p className="mt-2 text-slate-600">{meta.n.toLocaleString()} sales recorded since 1995 in the {o} postcode area. <Link href={`/area/${o}`} className="font-medium text-teal-700 hover:underline">{o} area guide: council tax, broadband, stations and schools</Link></p>
 
         <section className="mt-6">
           <h2 className="mb-2 text-lg font-bold text-slate-900">Median price by year</h2>

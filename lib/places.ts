@@ -19,13 +19,16 @@ export type Place = {
   href?: string;
 };
 
+// In the browser the static files are same-origin; on the server they need the full address.
+const BASE = typeof window === 'undefined' ? (process.env.NEXT_PUBLIC_SITE_URL || 'https://homeverb.co.uk').replace(/\/$/, '') : '';
+
 type Index = { cell: number; kinds: Record<PlaceKind, string[]> };
 let indexPromise: Promise<Index | null> | null = null;
 const cellCache = new Map<string, Promise<any[][]>>();
 
 function loadIndex(): Promise<Index | null> {
   if (!indexPromise) {
-    indexPromise = fetch('/places/index.json')
+    indexPromise = fetch(`${BASE}/places/index.json`)
       .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
       .catch(() => null);
   }
@@ -37,7 +40,7 @@ async function loadCell(kind: PlaceKind, key: string): Promise<any[][]> {
   if (!cellCache.has(id)) {
     cellCache.set(
       id,
-      fetch(`/places/${id}.json`)
+      fetch(`${BASE}/places/${id}.json`)
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []),
     );

@@ -19,6 +19,7 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     { href: '/dashboard/student', label: 'Student lets' },
   ] },
   { title: 'Winning instructions', items: [
+    { href: '/dashboard/demand', label: 'Buyer demand' },
     { href: '/dashboard/valuations', label: 'Valuations' },
     { href: '/dashboard/feedback', label: 'Viewing feedback' },
     { href: '/dashboard/reviews', label: 'Reviews' },

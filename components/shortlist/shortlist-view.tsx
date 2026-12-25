@@ -6,10 +6,11 @@ import { Copy, Trash2, Star, Check } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { formatPrice } from '@/lib/property-utils';
 import { rememberShortlist } from '@/components/shortlist/store';
+import { CompareTable, type CompareProp } from '@/components/shortlist/compare-table';
 
 type Vote = { voter: string; score: number | null; comment: string | null };
 type Item = { id: string; property_id: string; added_by: string | null; votes: Vote[] };
-type Prop = { id: string; title: string | null; address_line_1: string | null; town: string | null; postcode: string | null; price: number | null; display_price: string | null; listing_type: string; bedrooms: number | null; property_images: { url: string; position: number }[] };
+type Prop = CompareProp;
 
 export function ShortlistView({ token }: { token: string }) {
   const sb = useMemo(() => createSupabaseBrowserClient(), []);
@@ -19,6 +20,7 @@ export function ShortlistView({ token }: { token: string }) {
   const me = 'Me';
   const [copied, setCopied] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [tab, setTab] = useState<'list' | 'compare'>('list');
 
   const load = useCallback(async () => {
     const { data } = await sb.rpc('shortlist_get', { p_token: token });
@@ -28,7 +30,7 @@ export function ShortlistView({ token }: { token: string }) {
     rememberShortlist(token, d.name);
     const ids = d.items.map((i) => i.property_id);
     if (ids.length) {
-      const { data: ps } = await sb.from('properties').select('id,title,address_line_1,town,postcode,price,display_price,listing_type,bedrooms,property_images(url,position)').in('id', ids);
+      const { data: ps } = await sb.from('properties').select('id,title,address_line_1,town,postcode,price,display_price,listing_type,bedrooms,bathrooms,property_type,tenure,epc_rating,council_tax_band,floor_area_sqm,latitude,longitude,student_let,property_images(url,position)').in('id', ids);
       setProps(Object.fromEntries((ps || []).map((p: any) => [p.id, p as Prop])));
     }
   }, [sb, token]);
@@ -61,9 +63,19 @@ export function ShortlistView({ token }: { token: string }) {
         </div>
       </div>
 
+      {items.length > 1 && (
+        <div className="mt-4 inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-sm font-semibold" role="tablist">
+          {(['list', 'compare'] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-md px-4 py-1.5 ${tab === t ? 'bg-[#124E50] text-white' : 'text-slate-700'}`}>{t === 'list' ? 'List' : 'Compare side by side'}</button>
+          ))}
+        </div>
+      )}
+
+      {items.length > 1 && tab === 'compare' && <CompareTable props={sorted.map((i) => props[i.property_id]).filter(Boolean)} />}
+
       {items.length === 0 && <p className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Nothing here yet. Open a home and choose &ldquo;Add to shortlist&rdquo;. <Link href="/properties" className="font-semibold text-teal-700 hover:underline">Browse homes</Link></p>}
 
-      <ul className="mt-5 space-y-3">
+      <ul className={`mt-5 space-y-3 ${items.length > 1 && tab === 'compare' ? 'hidden' : ''}`}>
         {sorted.map((item) => {
           const p = props[item.property_id];
           const a = avg(item);

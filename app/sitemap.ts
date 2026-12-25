@@ -35,5 +35,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(people.data || []).map((a: any) => ({ url: `${BASE}/agents/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.6 })),
     ...(guides.data || []).map((a: any) => ({ url: `${BASE}/guides/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.7 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/sold-prices/area/${o}`, lastModified: now, priority: 0.5 })),
+    ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/area/${o}`, lastModified: now, priority: 0.5 })),
   ];
 }
