@@ -56,7 +56,7 @@ export default async function CommercialHome({ searchParams }: { searchParams: {
         </div>
       </section>
 
-      <div className="mx-auto -mt-8 max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto -mt-8 max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4 lg:grid-cols-8">
           {COMMERCIAL_USES.map((u) => {
             const Icon = ICONS[u.value] || Boxes;
