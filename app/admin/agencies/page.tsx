@@ -24,7 +24,7 @@ export default async function AdminAgenciesPage() {
   // Get all agencies with their branches and property counts
   const { data: agencies } = await supabase
     .from('agents')
-    .select('id, name, slug, email, phone, branch_name, created_at, status')
+    .select('id, name, slug, email, phone, branch_name, created_at, status, university_id, university_domain_match')
     .order('created_at', { ascending: false });
 
   const { data: branches } = await supabase

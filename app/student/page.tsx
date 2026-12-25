@@ -54,10 +54,14 @@ export default async function StudentHome({ searchParams }: { searchParams: { mo
             Student listings are being added by agents and student accommodation providers now. <Link href="/estate-agents" className="font-semibold text-teal-700 hover:underline">Find a letting agent near your university</Link> to ask what is coming up.
           </div>
         )}
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
           <Link href="/360/agents" className="rounded-xl border border-slate-200 bg-white p-6 hover:border-teal-500">
             <h2 className="font-semibold text-slate-900">Letting to students?</h2>
             <p className="mt-1 text-sm text-slate-600">List whole houses, individual rooms or student halls, and show rent per room per week.</p>
+          </Link>
+          <Link href="/dashboard/university" className="rounded-xl border border-slate-200 bg-white p-6 hover:border-teal-500">
+            <h2 className="font-semibold text-slate-900">A university?</h2>
+            <p className="mt-1 text-sm text-slate-600">List your halls and rooms, get student enquiries and have your own page.</p>
           </Link>
           <Link href="/properties?listing_type=rent" className="rounded-xl border border-slate-200 bg-white p-6 hover:border-teal-500">
             <h2 className="font-semibold text-slate-900">Not a student?</h2>

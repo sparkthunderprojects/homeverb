@@ -79,6 +79,7 @@ export default async function StudentSearchPage({ searchParams }: { searchParams
             {STUDENT_MODES.map((m) => <Link key={m.value} href={tab(m.value)} className={`rounded-lg px-4 py-2 ${mode === m.value ? 'bg-white text-teal-800' : 'text-white/90'}`}>{m.label}</Link>)}
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{heading}</h1>
+          {uni && <p className="mt-1 text-sm"><Link href={`/student/${uni.slug}`} className="font-semibold text-white underline">{uni.name} accommodation page</Link></p>}
           <p className="mt-1 text-sm text-white/75">{list.length} {list.length === 1 ? 'place' : 'places'} found{uni ? `, within ${(within.startsWith('walk') ? 'a ' : 'a ') + within.split('-')[1]} minute ${within.startsWith('walk') ? 'walk' : 'bike ride'} (estimated)` : ''}</p>
           <div className="mt-4"><StudentSearchForm unis={(unis || []) as any} mode={mode} values={values} /></div>
         </div>
