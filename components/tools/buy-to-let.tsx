@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { formatMoney, stampDuty } from '@/lib/property-utils';
 
 const field = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600';
@@ -32,6 +33,10 @@ export function BuyToLet({ initialPrice, initialRent }: { initialPrice?: number;
         {card('Net yield', `${netYield.toFixed(1)}%`, 'After costs, before mortgage')}
         {card('Cash flow a month', formatMoney(Math.round(net / 12)), 'After interest and costs, before tax')}
         {card('Return on cash invested', `${roi.toFixed(1)}%`, `${formatMoney(Math.round(cashIn))} in (deposit, ${formatMoney(sdlt)} stamp duty, fees)`)}
+      </div>
+      <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+        <p>Is that rent realistic? A local letting agent can tell you what they would expect, and what they charge.</p>
+        <Link href={`/valuation?intent=rent&price=${Math.round(o.price)}&rent=${Math.round(o.rent)}`} className="mt-2 inline-block font-semibold text-teal-800 underline">Ask local agents to check these figures</Link>
       </div>
       <p className="mt-4 text-xs leading-relaxed text-slate-500">Stamp duty includes the 5% higher rate for additional properties (England). Income tax, capital gains and any changes in rates or rent are not included. Illustration only, not tax or investment advice.</p>
     </div>

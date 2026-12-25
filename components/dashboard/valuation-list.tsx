@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
-export type ValuationRow = { id: string; name: string; email: string; phone: string | null; address: string; postcode: string | null; property_type: string | null; bedrooms: number | null; message: string | null; status: string; agent_note: string | null; created_at: string; profile_id?: string | null; assignedTo?: string | null };
+export type ValuationRow = { id: string; name: string; email: string; phone: string | null; address: string; postcode: string | null; property_type: string | null; bedrooms: number | null; message: string | null; reason?: string | null; status: string; agent_note: string | null; created_at: string; profile_id?: string | null; assignedTo?: string | null };
 const STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['booked', 'Valuation booked'], ['won', 'Instructed'], ['lost', 'Lost']] as const;
 
 export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
@@ -47,6 +47,7 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
               <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 font-semibold text-teal-700"><Mail className="h-3.5 w-3.5" />{r.email}</a>
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 font-semibold text-teal-700"><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
             </div>
+            {r.reason && <p className="mt-2 text-xs text-slate-600">Reason given: {r.reason}</p>}
             {r.message && <p className="mt-2 rounded-lg bg-slate-50 p-2 text-xs text-slate-600">{r.message}</p>}
             <input defaultValue={r.agent_note || ''} onBlur={(e) => note(r.id, e.target.value)} placeholder="Private note" className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800" />
           </li>

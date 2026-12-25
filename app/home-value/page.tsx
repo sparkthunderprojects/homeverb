@@ -123,7 +123,8 @@ export default async function HomeValuePage({ searchParams }: { searchParams: { 
             <section className="rounded-xl border border-teal-200 bg-teal-50 p-5 text-sm text-teal-900">
               <p className="font-semibold">Want a real valuation?</p>
               <p className="mt-1">This estimate can&apos;t see improvements, condition, extensions or the exact street. An estate agent can value the home properly, usually free.</p>
-              <Link href="/estate-agents" className="mt-3 inline-block font-semibold text-teal-800 underline">Find local estate agents</Link>
+              <Link href="/valuation" className="mt-3 inline-block font-semibold text-teal-800 underline">Ask up to five local agents for a free valuation</Link>
+              <Link href="/estate-agents" className="mt-3 ml-4 inline-block font-semibold text-teal-800 underline">Find local estate agents</Link>
             </section>
             <p className="text-xs leading-relaxed text-slate-500">The ±10% range is a simple allowance, not a statistical interval. {HPI_ATTRIBUTION}</p>
           </div>

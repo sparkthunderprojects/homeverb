@@ -21,6 +21,10 @@ export function matchesAlert(p: any, query: string): boolean {
   if (tenure && p.tenure !== tenure) return false;
   if (q.get('chain_free') === '1' && !p.chain_free) return false;
   if (q.get('new_home') === '1' && !p.new_home) return false;
+  const street = (q.get('street') || '').trim().toLowerCase();
+  if (street && ![p.address_line_1, p.address_line_2].some((x) => norm(x).includes(street))) return false;
+  const oc = compact(q.get('outcode'));
+  if (oc && compact(p.postcode).slice(0, -3) !== oc) return false;
   const loc = (q.get('location') || '').trim();
   if (loc) {
     const code = compact(loc);

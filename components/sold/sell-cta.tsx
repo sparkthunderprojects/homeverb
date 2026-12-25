@@ -41,7 +41,10 @@ export function SellCta({ postcode = '', area }: { postcode?: string; area: stri
           {sent > 0 ? `Thank you. Your request has gone to ${sent} local agent${sent === 1 ? '' : 's'}, who will contact you directly.` : 'Thank you. No estate agents cover this postcode on Homeverb yet, so your request has not been passed on. Try again soon as more agents join.'}
         </p>
       ) : !open ? (
-        <button type="button" onClick={() => setOpen(true)} className="mt-4 rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white">Request a free valuation</button>
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          <button type="button" onClick={() => setOpen(true)} className="rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white">Request a free valuation</button>
+          <a href={`/valuation${postcode.trim().length >= 5 ? `?pc=${encodeURIComponent(postcode.trim())}` : ''}`} className="text-sm font-semibold text-teal-700 hover:underline">Or choose your own agents</a>
+        </div>
       ) : (
         <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />

@@ -26,6 +26,10 @@ function matches(p: any, query: string): boolean {
   const tenure = q.get('tenure'); if (tenure && p.tenure !== tenure) return false;
   if (q.get('chain_free') === '1' && !p.chain_free) return false;
   if (q.get('new_home') === '1' && !p.new_home) return false;
+  const street = (q.get('street') || '').trim().toLowerCase();
+  if (street && ![p.address_line_1, p.address_line_2].some((x) => norm(x).includes(street))) return false;
+  const oc = compact(q.get('outcode'));
+  if (oc && compact(p.postcode).slice(0, -3) !== oc) return false;
   const loc = (q.get('location') || '').trim();
   if (loc) {
     const code = compact(loc);
@@ -75,7 +79,7 @@ Deno.serve(async (req) => {
 
   const { data: props, error: pe } = await sb.from('properties')
     .select('id, listing_type, price, bedrooms, property_type, tenure, chain_free, new_home, title, description, features, town, county, postcode, address_line_1, address_line_2, created_at, reduced_at, property_images(url, position)')
-    .eq('status', 'available').or(`created_at.gte.${floor},reduced_at.gte.${floor}`).limit(400);
+    .eq('status', 'available').eq('market', 'residential').or(`created_at.gte.${floor},reduced_at.gte.${floor}`).limit(400);
   if (pe) return Response.json({ error: pe.message }, { status: 500 });
   if (!props?.length) return Response.json({ sent: 0, note: 'nothing new' });
 
