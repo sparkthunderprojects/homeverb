@@ -1,0 +1,14 @@
+#HEADER#
+Version : 3
+EOF : '^'
+EOR : '~'
+
+#DEFINITION#
+AGENT_REF^BRANCH_ID^ADDRESS_1^ADDRESS_2^TOWN^ADDRESS_4^POSTCODE1^POSTCODE2^DISPLAY_ADDRESS^FEATURE1^FEATURE2^FEATURE3^SUMMARY^DESCRIPTION^STATUS_ID^BEDROOMS^BATHROOMS^LIVING_ROOMS^PRICE^PRICE_QUALIFIER^PROPERTY_SUB_ID^TRANS_TYPE_ID^PUBLISHED_FLAG^TENURE_TYPE_ID^LET_FURN_ID^LET_RENT_FREQUENCY^LET_DATE_AVAILABLE^NEW_HOME_FLAG~
+
+#DATA#
+SAMPLE-001^1^12 Example Road^Exampleton^Manchester^Greater Manchester^M20^1AA^12 Example Road, Didsbury^Three double bedrooms^South facing garden^Off road parking^A well presented three bedroom semi-detached house.^<p>A well presented three bedroom semi-detached house in a popular residential road, close to shops and schools.</p><p>Sample listing for testing only.</p>^0^3^1^2^325000^4^3^1^1^1^^^^N~
+SAMPLE-002^1^Flat 4, Sample Court^High Street^Leeds^West Yorkshire^LS1^4AB^Flat 4, Sample Court, Leeds^Two bedroom apartment^Secure entry^Close to the station^A modern two bedroom apartment to let.^Modern two bedroom apartment, available now. Sample listing for testing only.^0^2^1^1^1100^^8^2^1^^0^1^2027-01-15^N~
+SAMPLE-003^1^3 Test Lane^^Bristol^Bristol^BS1^2CD^3 Test Lane, Bristol^Four bedrooms^Detached^Garage^A detached family home.^Detached family home. Sample listing for testing only.^3^4^2^2^595000^2^4^1^1^1^^^^Y~
+SAMPLE-004^1^8 Withdrawn Close^^York^North Yorkshire^YO1^7EF^8 Withdrawn Close, York^Example of an unpublished row^^^Unpublished rows are taken off the site.^Sample row to show a listing that is no longer published.^0^2^1^1^210000^3^1^1^0^1^^^^N~
+#END#

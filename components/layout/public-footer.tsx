@@ -36,6 +36,7 @@ const COLUMNS: Col[] = [
     links: [
       ["What's my home worth?", '/home-value'],
       ['Ask agents for a valuation', '/valuation'],
+      ['Connect your listings (agents)', '/feed-guide'],
       ['House prices by area', '/house-prices'],
       ['Sold house prices', '/sold-prices'],
       ['Compare two areas', '/compare-areas'],

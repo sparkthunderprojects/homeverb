@@ -34,7 +34,7 @@ export function GetStarted({ approved, feedUrl, imported, listingCount, profileG
       title: connected ? 'Listings connected' : 'Connect your listings',
       body: connected ? <>{listingCount} {listingCount === 1 ? 'listing is' : 'listings are'} on Homeverb. <Link href="/dashboard/feeds" className={linkCls}>Feed settings</Link></> : feedUrl ? (
         <>
-          <span>Your private feed address is ready. Send your software supplier the message below, or <Link href="/dashboard/feeds" className={linkCls}>upload a file yourself</Link>.</span>
+          <span>Your private feed address is ready. Send your software supplier the message below, or <Link href="/dashboard/feeds" className={linkCls}>upload a file yourself</Link>. Your software team can read the <a href="https://homeverb.co.uk/feed-guide" className={linkCls}>feed guide</a>.</span>
           <span className="mt-2 flex flex-wrap items-center gap-3">
             <button type="button" onClick={copy} className="border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50" style={{ borderRadius: 3 }}>{copied ? 'Copied' : 'Copy message for my supplier'}</button>
             <a className={`text-sm ${linkCls}`} href={`mailto:?subject=${encodeURIComponent('Homeverb property feed')}&body=${encodeURIComponent(message)}`}>Open in my email</a>

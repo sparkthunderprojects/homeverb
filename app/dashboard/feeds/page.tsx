@@ -124,7 +124,7 @@ export default async function DashboardFeedsPage() {
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Property Feed</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage your BLM property feed connection
+            Manage your BLM property feed connection. <a href="https://homeverb.co.uk/feed-guide" className="font-medium text-teal-700 underline">Read the feed guide</a> or ask the Help button.
           </p>
         </div>
 
