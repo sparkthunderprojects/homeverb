@@ -38,7 +38,7 @@ export default async function CommercialHome({ searchParams }: { searchParams: {
         style={{ backgroundImage: "url('/commercial-hero.webp')" }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/85 via-[#0d3a3c]/80 to-[#0d3a3c]/90" aria-hidden />
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] pb-8">
+        <div className="relative z-10 mx-auto w-full max-w-[1440px]">
           <div className="inline-flex rounded-xl bg-white/10 p-1 text-sm font-semibold backdrop-blur">
             <Link href="/commercial" className={`rounded-lg px-4 py-2 ${!rent ? 'bg-white text-teal-800' : 'text-white/90'}`}>For sale</Link>
             <Link href="/commercial?listing_type=rent" className={`rounded-lg px-4 py-2 ${rent ? 'bg-white text-teal-800' : 'text-white/90'}`}>To let</Link>
@@ -56,7 +56,7 @@ export default async function CommercialHome({ searchParams }: { searchParams: {
         </div>
       </section>
 
-      <div className="relative z-10 mx-auto -mt-8 max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto mt-6 max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4 lg:grid-cols-8">
           {COMMERCIAL_USES.map((u) => {
             const Icon = ICONS[u.value] || Boxes;
