@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { AdminNav } from '@/components/layout/admin-nav';
+import { RefreshSiteData } from '@/components/admin/refresh-site-data';
 import { Building2, Home, Rss, Users, TrendingUp, CheckCircle2 } from 'lucide-react';
 
 export default async function AdminPage() {
@@ -75,6 +76,7 @@ export default async function AdminPage() {
           <p className="mt-1 text-sm text-slate-600">
             Platform overview — all agencies, properties and feeds
           </p>
+          <RefreshSiteData />
         </div>
 
         <Link
