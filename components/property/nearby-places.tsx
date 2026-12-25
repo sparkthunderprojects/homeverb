@@ -12,6 +12,7 @@ type Data = {
   gps: Row[];
   hospitals: Row[];
   dentists: Row[];
+  mosques: Row[];
   shops: Row[] | null; // null = unavailable
 };
 
@@ -75,16 +76,17 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         if (!cancelled) setFailed(true);
         return;
       }
-      const [stations, primary, secondary, gps, hospitals, dentists] = await Promise.all([
+      const [stations, primary, secondary, gps, hospitals, dentists, mosques] = await Promise.all([
         nearestPlaces('stations', la, ln, 3, 10),
         nearestPlaces('schools', la, ln, 3, 8, (p) => PRIMARY.has(p.sub || '')),
         nearestPlaces('schools', la, ln, 3, 12, (p) => SECONDARY.has(p.sub || '')),
         nearestPlaces('gps', la, ln, 2, 8),
         nearestPlaces('hospitals', la, ln, 1, 25),
         nearestPlaces('dentists', la, ln, 2, 8),
+        nearestPlaces('mosques', la, ln, 2, 5),
       ]);
       if (cancelled) return;
-      setData({ stations, primary, secondary, gps, hospitals, dentists, shops: null });
+      setData({ stations, primary, secondary, gps, hospitals, dentists, mosques, shops: null });
       // supermarkets come from OpenStreetMap live, so they are best effort and arrive a little later
       const d = 0.02;
       supermarketsInBounds({ south: la - d, north: la + d, west: ln - d * 1.6, east: ln + d * 1.6 })
@@ -101,7 +103,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
   }, [lat, lng, postcode]);
 
   if (failed || !data) return null;
-  const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || data.shops?.length;
+  const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || data.mosques.length || data.shops?.length;
   if (!any) return null;
 
   return (
@@ -114,6 +116,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         <Group title="GP surgeries" rows={data.gps} />
         <Group title="Hospital" rows={data.hospitals} />
         <Group title="Dental practices" rows={data.dentists} note="Listed in the NHS directory. It does not say whether a practice is taking new patients or NHS patients. Ask the practice." />
+        <Group title="Mosques" rows={data.mosques} note="From the MuslimsInBritain.org directory. Check with the mosque for prayer times and what it offers." />
         <Group title="Supermarkets" rows={data.shops} />
       </div>
       <p className="mt-4 text-[11px] leading-snug text-slate-500">

@@ -3,7 +3,7 @@
 
 import { inspectionLink, schoolPath } from '@/lib/schools';
 
-export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists';
+export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'mosques';
 
 export type Place = {
   kind: PlaceKind | 'supermarkets';
@@ -68,6 +68,10 @@ function toPlace(kind: PlaceKind, r: any[]): Place {
   if (kind === 'stations') {
     const [, , name, type] = r;
     return { kind, lat, lng, name, sub: type, detail: type === 'rail' ? 'Rail station' : type === 'underground' ? 'Underground station' : 'Tram or metro stop' };
+  }
+  if (kind === 'mosques') {
+    const [, , name, address] = r;
+    return { kind, lat, lng, name, detail: address || 'Mosque' };
   }
   const [, , name, postcode] = r;
   return { kind, lat, lng, name, detail: postcode };
