@@ -12,6 +12,7 @@ import { EnquiryForm } from '@/components/property/enquiry-form';
 import { OfferForm } from '@/components/property/offer-form';
 import { AreaPriceBox } from '@/components/hpi/area-price-box';
 import { SoldNearby } from '@/components/sold/sold-nearby';
+import { SoldHistory } from '@/components/sold/sold-history';
 import { PriceInsights } from '@/components/property/price-insights';
 import { CostToBuy } from '@/components/property/cost-to-buy';
 import { OfferPlanner } from '@/components/property/offer-planner';
@@ -231,6 +232,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
             {property.listing_type === 'rent' && property.price && property.town && <RentVsArea rent={Number(property.price)} beds={property.bedrooms} town={property.town} comps={comps} />}
 
                 <PriceInsights p={property} ins={insights} />
+                <Suspense fallback={null}><SoldHistory address={{ address_line_1: property.address_line_1, address_line_2: property.address_line_2 }} postcode={property.postcode} /></Suspense>
                 <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
                 <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
                 {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} defaultRate={defaultRate} />}
