@@ -3,7 +3,7 @@
 
 import { inspectionLink, schoolPath } from '@/lib/schools';
 
-export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals';
+export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists';
 
 export type Place = {
   kind: PlaceKind | 'supermarkets';

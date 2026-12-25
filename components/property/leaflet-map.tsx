@@ -27,7 +27,7 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; className?: s
   },
 };
 
-type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'supermarkets' | 'flood' | 'listed' | 'conservation' | 'jobs';
+type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'dentists' | 'supermarkets' | 'flood' | 'listed' | 'conservation' | 'jobs';
 const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb: string; colour: string }[] }[] = [
   {
     title: 'Map details',
@@ -45,6 +45,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
       { id: 'schools', label: 'Schools', blurb: 'Primary, secondary and more', colour: '#d97706' },
       { id: 'gps', label: 'GP surgeries', blurb: 'NHS GP practices', colour: '#059669' },
       { id: 'hospitals', label: 'Hospitals', blurb: 'NHS and private hospital sites', colour: '#e11d48' },
+      { id: 'dentists', label: 'Dentists', blurb: 'Dental practices, zoom in', colour: '#0e7490' },
       { id: 'supermarkets', label: 'Supermarkets', blurb: 'From OpenStreetMap, zoom in', colour: '#0891b2' },
       { id: 'jobs', label: 'Jobs', blurb: 'Reed jobs by town', colour: '#7c3aed' },
     ],
@@ -58,13 +59,14 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
     ],
   },
 ];
-const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, supermarkets: false, flood: false, listed: false, conservation: false, jobs: false };
+const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, dentists: false, supermarkets: false, flood: false, listed: false, conservation: false, jobs: false };
 type PlaceKey = PlaceKind | 'supermarkets';
 const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: string; glyph: string }> = {
   stations: { colour: '#2563eb', minZoom: 11, label: 'Stations', glyph: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>' },
   schools: { colour: '#d97706', minZoom: 13, label: 'Schools', glyph: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>' },
   gps: { colour: '#059669', minZoom: 13, label: 'GP surgeries', glyph: '<path d="M12 5v14M5 12h14"/>' },
   hospitals: { colour: '#e11d48', minZoom: 11, label: 'Hospitals', glyph: '<path d="M7 5v14M17 5v14M7 12h10"/>' },
+  dentists: { colour: '#0e7490', minZoom: 13, label: 'Dentists', glyph: '<path d="M7 4c-2 0-3 2-3 4 0 3 2 4 2 8 0 2 1 4 2 4s1-3 4-3 3 3 4 3 2-2 2-4c0-4 2-5 2-8 0-2-1-4-3-4-2 0-3 1-5 1S9 4 7 4z"/>' },
   supermarkets: { colour: '#0891b2', minZoom: 14, label: 'Supermarkets', glyph: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/>' },
 };
 const PLACE_MAX = 250;
@@ -405,7 +407,7 @@ export default function LeafletMap({
     };
   }, [details.crime]);
 
-  // Nearby places: static open data (stations, schools, GPs, hospitals) and live supermarkets
+  // Nearby places: static open data (stations, schools, GPs, hospitals, dentists) and live supermarkets
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -480,7 +482,7 @@ export default function LeafletMap({
       if (timer) clearTimeout(timer);
       ctl?.abort();
     };
-  }, [details.stations, details.schools, details.gps, details.hospitals, details.supermarkets]);
+  }, [details.stations, details.schools, details.gps, details.hospitals, details.dentists, details.supermarkets]);
 
   // Planning and risk: flood zones, listed buildings, conservation areas (planning.data.gov.uk)
   useEffect(() => {

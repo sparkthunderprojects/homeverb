@@ -7,6 +7,7 @@ Sources (all open data):
   stations  DfT NaPTAN (rail, underground, tram/metro)
   gps       NHS Organisation Data Service (GP practices), positions via postcodes.io
   hospitals NHS Organisation Data Service (NHS trust sites with 'hospital' in the name)
+  dentists  NHS Organisation Data Service (general and private dental practices, roles RO110 and RO65), positions via postcodes.io
 
 Output: public/places/<kind>/<cell>.json (0.5 degree cells) and public/places/index.json
 Usage: python3 scripts/build-places.py <gias.csv> <naptan.csv> [--scotland sco.json] [--wales wales.json] [--ni ni.csv]
@@ -17,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'places')
 CELL = 0.5
-cells = {k: collections.defaultdict(list) for k in ('schools', 'stations', 'gps', 'hospitals')}
+cells = {k: collections.defaultdict(list) for k in ('schools', 'stations', 'gps', 'hospitals', 'dentists')}
 
 def put(kind, lat, lng, row):
     if not (49 < lat < 61 and -9 < lng < 2.5): return
@@ -266,6 +267,21 @@ def nhs():
             put(kind, g['latitude'], g['longitude'], [title(o['Name']), o['PostCode'].strip(), o['OrgId']]); n += 1
         print(kind, n)
 
+def dentists():
+    seen, orgs = set(), []
+    for role in ('RO110', 'RO65'):
+        for o in ods(role):
+            if o.get('PostCode') and o['OrgId'] not in seen:
+                seen.add(o['OrgId']); orgs.append(o)
+    print('dental practices', len(orgs))
+    geo = geocode([o['PostCode'] for o in orgs])
+    n = 0
+    for o in orgs:
+        g = geo.get(o['PostCode'])
+        if not g or g['latitude'] is None: continue
+        put('dentists', g['latitude'], g['longitude'], [title(o['Name']), o['PostCode'].strip(), o['OrgId']]); n += 1
+    print('dentists', n)
+
 def write():
     index = {}
     old = os.path.join(OUT, 'index.json')
@@ -283,12 +299,14 @@ def write():
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument('gias'); ap.add_argument('naptan')
-    ap.add_argument('--schools-only', action='store_true', help='leave stations, GPs and hospitals as they are'); ap.add_argument('--scotland'); ap.add_argument('--wales'); ap.add_argument('--ni')
+    ap.add_argument('gias', nargs='?'); ap.add_argument('naptan', nargs='?'); ap.add_argument('--dentists-only', action='store_true', help='rebuild only the dentist layer and leave every other kind as it is')
+    ap.add_argument('--schools-only', action='store_true', help='leave stations, GPs, hospitals and dentists as they are'); ap.add_argument('--scotland'); ap.add_argument('--wales'); ap.add_argument('--ni')
     a = ap.parse_args()
+    if a.dentists_only:
+        dentists(); write(); sys.exit(0)
     england(a.gias)
     if a.scotland: scotland(a.scotland)
     if a.wales: wales(a.wales)
     if a.ni: northern_ireland(a.ni)
-    if not a.schools_only: stations(a.naptan); nhs()
+    if not a.schools_only: stations(a.naptan); nhs(); dentists()
     write(); write_school_files()
