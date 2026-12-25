@@ -47,20 +47,23 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     .eq('agents.status', 'approved');
 
   const listingType = one(searchParams.listing_type);
-  const location = one(searchParams.location).replace(/[,()%*]/g, ' ').trim();
+  // A university picked from the student pages: search around its main campus
+  const uniSlug = one(searchParams.university).replace(/[^a-z0-9-]/g, '');
+  const uniRow = uniSlug ? (await supabase.from('universities').select('name, latitude, longitude').eq('slug', uniSlug).maybeSingle()).data : null;
+  const location = uniRow ? uniRow.name : one(searchParams.location).replace(/[,()%*]/g, ' ').trim();
   const types = one(searchParams.property_type).split(',').filter(Boolean);
   const minPrice = Number(one(searchParams.min_price)) || null;
   const maxPrice = Number(one(searchParams.max_price)) || null;
   const minBeds = one(searchParams.bedrooms);
   const maxBeds = one(searchParams.max_bedrooms);
   const sort = one(searchParams.sort);
-  const radius = Number(one(searchParams.radius)) || 0;
+  const radius = uniRow ? Number(one(searchParams.radius)) || 2 : Number(one(searchParams.radius)) || 0;
   const keywords = one(searchParams.keywords).split(',').map((k) => k.replace(/[,()%*\\]/g, ' ').trim()).filter(Boolean).slice(0, 3);
   const tenure = one(searchParams.tenure);
   // A position picked from the search suggestions beats guessing from the place name
   const pLat = Number(one(searchParams.lat));
   const pLng = Number(one(searchParams.lng));
-  const pickedCentre = one(searchParams.lat) && one(searchParams.lng) && pLat > 49 && pLat < 61 && pLng > -9 && pLng < 2.5 ? { lat: pLat, lng: pLng } : null;
+  const pickedCentre = uniRow ? { lat: Number(uniRow.latitude), lng: Number(uniRow.longitude) } : one(searchParams.lat) && one(searchParams.lng) && pLat > 49 && pLat < 61 && pLng > -9 && pLng < 2.5 ? { lat: pLat, lng: pLng } : null;
   const poly = parsePoly(one(searchParams.poly));
   const center = !poly && radius && location ? pickedCentre || (await geocodeUK(location)) : null;
 

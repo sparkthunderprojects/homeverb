@@ -18,6 +18,7 @@ export function PublicNav({ wide = false }: { wide?: boolean } = {}) {
         <nav className="ml-auto hidden items-center gap-0.5 text-sm md:flex">
           <Link href="/properties?listing_type=sale" className={link}>Buy</Link>
           <Link href="/properties?listing_type=rent" className={link}>Rent</Link>
+          <Link href="/student" className={link}>Student</Link>
           <Link href="/commercial" className={link}>Commercial</Link>
           <Link href="/match" className={link}>Match</Link>
           <Link href="/house-prices" className={`${link} hidden sm:inline-block`}>House prices</Link>

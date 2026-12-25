@@ -37,9 +37,11 @@ import { PropertyStrip } from '@/components/property/property-strip';
 import { MobileContactBar } from '@/components/property/mobile-contact-bar';
 import { TrackView } from '@/components/property/saved-provider';
 import { formatMoney, formatPrice, shortDate } from '@/lib/property-utils';
+import { StudentFacts } from '@/components/student/rooms-table';
+import { NearbyUniversities } from '@/components/student/nearby-universities';
 import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark, Video, FileText, Box, Check } from 'lucide-react';
 
-const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email, accepts_online_offers), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public)`;
+const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email, accepts_online_offers), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public), property_rooms (id, label, room_type, rent_pw, units, units_available, size_sqm, ensuite, bills_included, available_from, tenancy_months, sort)`;
 
 async function load(id: string) {
   const supabase = createPublicClient();
@@ -187,6 +189,8 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </div>
             )}
 
+            {property.student_let && <StudentFacts p={property} rooms={property.property_rooms || []} />}
+
             {property.description && (
               <div className="rounded-xl border border-slate-200 bg-white p-6">
                 <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Description</h3>
@@ -240,6 +244,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               { id: 'area', label: 'Area & schools', content: (<>
                 <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
                 <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
+                <Suspense fallback={null}><NearbyUniversities lat={property.latitude ?? null} lng={property.longitude ?? null} /></Suspense>
                 <BroadbandBox postcode={property.postcode} />
                 <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
               </>) },
