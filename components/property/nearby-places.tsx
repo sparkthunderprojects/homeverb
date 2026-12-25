@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { nearestPlaces, supermarketsInBounds, milesBetween, walkMinutes, type Place } from '@/lib/places';
+import { nearestPlaces, supermarketsInBounds, milesBetween, walkMinutes, MOSQUE_TRADITIONS, type Place } from '@/lib/places';
 
 type Row = { place: Place; miles: number };
 type Data = {
@@ -29,7 +29,7 @@ function Group({ title, rows, note }: { title: string; rows: Row[] | null; note?
   if (!rows.length) return null;
   return (
     <div>
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      {title && <h3 className="text-sm font-semibold text-slate-900">{title}</h3>}
       <ul className="mt-1.5 space-y-1.5">
         {rows.map(({ place, miles }) => (
           <li key={`${place.name}-${place.lat}-${place.lng}`} className="flex items-start justify-between gap-3 text-sm">
@@ -54,6 +54,7 @@ function Group({ title, rows, note }: { title: string; rows: Row[] | null; note?
 export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | undefined; lng: number | null | undefined; postcode?: string | null }) {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
+  const [trad, setTrad] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -83,7 +84,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         nearestPlaces('gps', la, ln, 2, 8),
         nearestPlaces('hospitals', la, ln, 1, 25),
         nearestPlaces('dentists', la, ln, 2, 8),
-        nearestPlaces('mosques', la, ln, 2, 5),
+        nearestPlaces('mosques', la, ln, 60, 6),
       ]);
       if (cancelled) return;
       setData({ stations, primary, secondary, gps, hospitals, dentists, mosques, shops: null });
@@ -103,6 +104,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
   }, [lat, lng, postcode]);
 
   if (failed || !data) return null;
+  const mosqueRows = data.mosques.filter((r) => !trad || (r.place.sub || '').split(' ').includes(trad)).slice(0, 3);
   const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || data.mosques.length || data.shops?.length;
   if (!any) return null;
 
@@ -116,7 +118,18 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         <Group title="GP surgeries" rows={data.gps} />
         <Group title="Hospital" rows={data.hospitals} />
         <Group title="Dental practices" rows={data.dentists} note="Listed in the NHS directory. It does not say whether a practice is taking new patients or NHS patients. Ask the practice." />
-        <Group title="Mosques" rows={data.mosques} note="From the MuslimsInBritain.org directory. Check with the mosque for prayer times and what it offers." />
+        {data.mosques.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-slate-900">Mosques</h3>
+              <select aria-label="Tradition" value={trad} onChange={(e) => setTrad(e.target.value)} className="border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-700" style={{ borderRadius: 3 }}>
+                <option value="">All traditions</option>
+                {Object.entries(MOSQUE_TRADITIONS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </div>
+            {mosqueRows.length ? <Group title="" rows={mosqueRows} note="Traditions are as listed by the MuslimsInBritain.org directory, not checked by Homeverb. Check with the mosque for prayer times and what it offers." /> : <p className="mt-1.5 text-xs text-slate-500">None listed within 6 miles for this tradition.</p>}
+          </div>
+        )}
         <Group title="Supermarkets" rows={data.shops} />
       </div>
       <p className="mt-4 text-[11px] leading-snug text-slate-500">

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Builds the mosques map layer from the MuslimsInBritain.org list (CSV: longitude, latitude, "*[tags]Name. Address. Phone").
 Only full-time places are kept: no Republic of Ireland, no student rooms, no hospital/airport/shopping multi-faith rooms,
-no hired Friday-only halls, nothing marked unsure. Phone numbers and denominations are NOT written to the output.
-Output: public/places/mosques/<cell>.json rows [lat, lng, name, address]; updates public/places/index.json.
+no hired Friday-only halls, nothing marked unsure. Phone numbers are NOT written to the output. The tradition tag(s) the directory gives (Arab, Deob, Maud, Salf, Shia, Brel, Sufi) are kept as a fifth column, as the directory states them.
+Output: public/places/mosques/<cell>.json rows [lat, lng, name, address, traditions]; updates public/places/index.json.
 Usage: python3 scripts/build-mosques.py MosquesDec26.csv
 """
 import csv, html, json, math, os, re, sys, collections
@@ -38,7 +38,8 @@ for r in rows:
     if not (49 < lat < 61 and -9 < lng < 2.5): stats['outside'] += 1; continue
     address = re.sub(r'\.\.\.*$', '', address).strip()
     if re.fullmatch(r'(not known|n/a|not connected)', address, re.I): address = ''
-    cells[f'{math.floor(lat / CELL)}_{math.floor(lng / CELL)}'].append([round(lat, 5), round(lng, 5), name[:90], address[:110]])
+    trad = ' '.join(t for t in re.findall(r'Arab|Deob|Maud|Salf|Shia|Brel|Sufi', first))
+    cells[f'{math.floor(lat / CELL)}_{math.floor(lng / CELL)}'].append([round(lat, 5), round(lng, 5), name[:90], address[:110], trad])
     stats['kept'] += 1
 print(dict(stats))
 d = os.path.join(OUT, 'mosques'); os.makedirs(d, exist_ok=True)
