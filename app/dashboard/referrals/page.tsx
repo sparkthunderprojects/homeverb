@@ -15,11 +15,11 @@ export default async function ReferralsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Broker referrals</h1>
         <p className="mb-5 text-sm text-slate-500">Buyers you have introduced to a mortgage broker. You see the stage only, never the buyer&apos;s finances. Refer a buyer from the Enquiries page.</p>
-        {rows.length === 0 ? <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No referrals yet. Open an enquiry and choose &ldquo;Refer to a broker&rdquo;.</p> : (
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {rows.length === 0 ? <p className="rounded-[3px] border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No referrals yet. Open an enquiry and choose &ldquo;Refer to a broker&rdquo;.</p> : (
+          <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">
             {rows.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-3 py-3 text-sm">
                 <div className="min-w-0 flex-1"><b className="text-slate-900">{r.buyer_name}{r.property_label ? ` · ${r.property_label}` : ''}</b><div className="text-xs text-slate-500">Sent to {r.broker_name} on {fmtDate(r.created_at)}</div></div>

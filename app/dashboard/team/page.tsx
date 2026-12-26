@@ -22,21 +22,21 @@ export default async function TeamPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Your team</h1>
             <p className="mt-1 max-w-xl text-sm text-slate-600">Each person gets their own public page. Link them to listings so buyers see a real name and face, and so each agent can be found in search.</p>
           </div>
-          <Link href="/dashboard/team/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-2 text-sm font-semibold text-white"><Plus className="h-4 w-4" /> Add team member</Link>
+          <Link href="/dashboard/team/new" className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#124E50] px-3 py-2 text-sm font-semibold text-white"><Plus className="h-4 w-4" /> Add team member</Link>
         </div>
-        {!mine && <p className="mt-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-800">You haven&apos;t made a profile for yourself yet. Add one and tick &ldquo;This is my own profile&rdquo;.</p>}
+        {!mine && <p className="mt-4 rounded-[3px] bg-teal-50 p-3 text-sm text-teal-800">You haven&apos;t made a profile for yourself yet. Add one and tick &ldquo;This is my own profile&rdquo;.</p>}
         {(profiles || []).length === 0 ? (
-          <p className="mt-6 rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No team profiles yet.</p>
+          <p className="mt-6 rounded-[3px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No team profiles yet.</p>
         ) : (
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {(profiles as any[]).map((p) => (
-              <li key={p.id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <li key={p.id} className="flex items-center gap-3 rounded-[3px] border border-slate-200 bg-white p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {p.photo_url ? <img src={p.photo_url} alt="" className="h-14 w-14 rounded-full object-cover" /> : <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-lg font-bold text-slate-400">{p.full_name.slice(0, 1)}</div>}
                 <div className="min-w-0 flex-1">

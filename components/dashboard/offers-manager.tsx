@@ -71,7 +71,7 @@ export function OffersManager({ agencyId, rows, accepting }: { agencyId: string;
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p><span className="text-lg font-semibold tabular-nums text-slate-900">{gbp(o.amount)}</span>{i === 0 && list.length > 1 && <span className="ml-2 text-xs font-semibold text-emerald-700">Highest</span>}
                       {o.asking ? <span className="ml-2 text-xs text-slate-500">{o.amount >= o.asking ? `${(((o.amount / o.asking) - 1) * 100).toFixed(1)}% over` : `${((1 - o.amount / o.asking) * 100).toFixed(1)}% under`} asking</span> : null}</p>
-                    <select value={o.status} onChange={(e) => setStatus(o.id, e.target.value)} aria-label="Offer status" className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700">
+                    <select value={o.status} onChange={(e) => setStatus(o.id, e.target.value)} aria-label="Offer status" className="rounded-[3px] border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700">
                       {STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </div>
@@ -81,14 +81,14 @@ export function OffersManager({ agencyId, rows, accepting }: { agencyId: string;
                   </p>
                   {o.conditions && <p className="mt-1 whitespace-pre-line text-slate-700">{o.conditions}</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your offer on ${o.propertyLabel}`)}`} className="inline-flex items-center gap-1.5 rounded-lg ag-btn px-3 py-1.5 text-xs font-semibold"><Mail className="h-3.5 w-3.5" /> Reply</a>
-                    {o.phone && <a href={`tel:${o.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"><Phone className="h-3.5 w-3.5" /> {o.phone}</a>}
+                    <a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your offer on ${o.propertyLabel}`)}`} className="inline-flex items-center gap-1.5 rounded-[3px] ag-btn px-3 py-1.5 text-xs font-semibold"><Mail className="h-3.5 w-3.5" /> Reply</a>
+                    {o.phone && <a href={`tel:${o.phone}`} className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"><Phone className="h-3.5 w-3.5" /> {o.phone}</a>}
                   </div>
                   <label className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">Reply to the buyer by
-                    <input type="datetime-local" defaultValue={localInput(o.response_deadline)} onBlur={(e) => setDeadline(o.id, e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-normal" />
+                    <input type="datetime-local" defaultValue={localInput(o.response_deadline)} onBlur={(e) => setDeadline(o.id, e.target.value)} className="rounded-[3px] border border-slate-300 px-2 py-1 text-xs font-normal" />
                     <span className="font-normal text-slate-500">Shows on your calendar.</span>
                   </label>
-                  <textarea defaultValue={o.agent_note || ''} onBlur={(e) => note(o.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
+                  <textarea defaultValue={o.agent_note || ''} onBlur={(e) => note(o.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note" className="mt-2 w-full rounded-[3px] border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
                 </li>
               ))}
             </ul>

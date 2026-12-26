@@ -16,7 +16,7 @@ export default async function StudentAgentPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="mb-1 text-2xl font-bold tracking-tight text-slate-900">Student lets</h1>
         <p className="mb-6 text-sm text-slate-600">List student houses, individual rooms or purpose-built halls. Students search by university and see rent per person, per week.</p>
         <StudentAgentForm agentId={agent.id} initial={{ student_lets: !!agent.student_lets, pbsa: !!agent.pbsa }} />

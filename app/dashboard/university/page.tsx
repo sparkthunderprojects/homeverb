@@ -14,7 +14,7 @@ export default async function UniversityClaimPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">List your university’s accommodation</h1>
         <p className="mt-1 text-sm text-slate-600">Find your university, claim it and we will review the request. Once approved you can list halls and rooms, receive student enquiries and have your own page showing your accommodation first. Not a university? <Link href="/dashboard/claim" className="font-medium text-teal-700 hover:underline">Find your agency instead.</Link></p>
         <ClaimUniversity email={user.email || ''} confirmed={Boolean(user.email_confirmed_at)} />

@@ -53,7 +53,7 @@ export default async function SaleTimelinePage({ params }: { params: { id: strin
         <h1 className="ag-display mt-2 text-3xl font-semibold text-slate-900">{addressOf(p)}</h1>
         <p className="mb-6 text-sm text-slate-500">{[(p as any).price ? formatMoney((p as any).price) : null, (sp as any)?.buyer_name ? `Buyer: ${(sp as any).buyer_name}` : null].filter(Boolean).join(' · ')}</p>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <section className="rounded-lg border border-slate-200 bg-white p-6">
+          <section className="rounded-[3px] border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-semibold text-slate-900">Timeline</h2>
             <p className="mb-4 text-sm text-slate-500">Built from the enquiries, viewings and offers already recorded for this home. Nothing is sent to anyone from this page.</p>
             {ev.length === 0 ? <p className="text-sm text-slate-600">Nothing recorded for this home yet.</p> : (
@@ -69,7 +69,7 @@ export default async function SaleTimelinePage({ params }: { params: { id: strin
             )}
           </section>
           <aside className="space-y-6">
-            <section className="rounded-lg border border-slate-200 bg-white p-5">
+            <section className="rounded-[3px] border border-slate-200 bg-white p-5">
               <h2 className="mb-2 text-lg font-semibold text-slate-900">This sale</h2>
               {kv('Asking price', (p as any).price ? formatMoney((p as any).price) : null)}
               {kv('Agreed price', (sp as any)?.agreed_price ? formatMoney((sp as any).agreed_price) : null)}
@@ -80,7 +80,7 @@ export default async function SaleTimelinePage({ params }: { params: { id: strin
               {kv('Chain', (sp as any)?.chain_note)}
               {!sp && <p className="text-sm text-slate-600">This home is not being tracked yet. <Link href="/dashboard/progression" className="font-semibold text-teal-700 hover:underline">Track it in Sales progression</Link>.</p>}
             </section>
-            {sp && <section className="rounded-lg border border-slate-200 bg-white p-5">
+            {sp && <section className="rounded-[3px] border border-slate-200 bg-white p-5">
               <h2 className="mb-2 text-lg font-semibold text-slate-900">Checks</h2>
               <ul className="text-sm">{checks.map(([l, ok]) => <li key={l} className="flex justify-between border-t border-slate-100 py-2 first:border-t-0"><span className="text-slate-600">{l}</span><span className={ok ? 'font-semibold text-slate-900' : 'text-slate-400'}>{ok ? 'Done' : 'Not yet'}</span></li>)}</ul>
               <p className="mt-3 text-sm"><Link href="/dashboard/progression" className="font-semibold text-teal-700 hover:underline">Edit in Sales progression</Link></p>

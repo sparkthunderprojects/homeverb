@@ -33,16 +33,16 @@ export function FeedbackSummary({ groups }: { groups: { id: string; label: strin
   const copy = async (id: string, text: string) => {
     try { await navigator.clipboard.writeText(text); setDone(id); setTimeout(() => setDone(''), 2000); } catch { setDone('fail'); }
   };
-  if (groups.length === 0) return <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No feedback yet. After a viewing, open it in the calendar and log how it went.</p>;
+  if (groups.length === 0) return <p className="rounded-[3px] border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No feedback yet. After a viewing, open it in the calendar and log how it went.</p>;
   return (
     <ul className="space-y-3">
       {groups.map((g) => {
         const text = vendorText(g.label, g.list);
         return (
-          <li key={g.id} className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+          <li key={g.id} className="rounded-[3px] border border-slate-200 bg-white p-4 text-sm">
             <div className="flex items-baseline justify-between gap-3">
               <b className="text-slate-900">{g.label}</b>
-              <button type="button" onClick={() => copy(g.id, text)} className="rounded-md bg-[#124E50] px-3 py-1.5 text-xs font-semibold text-white">{done === g.id ? 'Copied' : 'Copy vendor update'}</button>
+              <button type="button" onClick={() => copy(g.id, text)} className="rounded-[3px] bg-[#124E50] px-3 py-1.5 text-xs font-semibold text-white">{done === g.id ? 'Copied' : 'Copy vendor update'}</button>
             </div>
             <pre className="mt-2 whitespace-pre-wrap font-sans text-slate-700">{text}</pre>
             {done === 'fail' && <p role="alert" className="mt-1 text-xs text-red-700">Your browser blocked copying. Select the text above instead.</p>}

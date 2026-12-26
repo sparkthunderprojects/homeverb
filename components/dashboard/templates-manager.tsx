@@ -4,7 +4,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { MERGE_FIELDS } from '@/lib/reply-templates';
 
 type T = { id: string; title: string; body: string };
-const field = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm';
+const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-2.5 py-2 text-sm';
 
 export function TemplatesManager({ agencyId }: { agencyId: string }) {
   const sb = useMemo(() => createSupabaseBrowserClient(), []);

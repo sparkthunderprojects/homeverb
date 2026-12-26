@@ -27,8 +27,8 @@ export function SocialPosts(p: Props) {
         {initial.map((x, i) => (
           <div key={x.name} className="flex flex-col border-t pt-3 ag-rule">
             <p className="mb-1 text-sm font-semibold text-slate-900">{x.name}</p>
-            <textarea value={posts[i]} onChange={(e) => setPosts((l) => l.map((t, j) => (j === i ? e.target.value : t)))} rows={9} className="w-full flex-1 rounded-lg border border-slate-300 p-2 text-sm" />
-            <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(posts[i]); setCopied(i); setTimeout(() => setCopied(-1), 1500); } catch {} }} className="mt-2 self-start rounded-lg ag-btn px-3 py-1.5 text-xs">{copied === i ? 'Copied' : 'Copy'}</button>
+            <textarea value={posts[i]} onChange={(e) => setPosts((l) => l.map((t, j) => (j === i ? e.target.value : t)))} rows={9} className="w-full flex-1 rounded-[3px] border border-slate-300 p-2 text-sm" />
+            <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(posts[i]); setCopied(i); setTimeout(() => setCopied(-1), 1500); } catch {} }} className="mt-2 self-start rounded-[3px] ag-btn px-3 py-1.5 text-xs">{copied === i ? 'Copied' : 'Copy'}</button>
           </div>
         ))}
       </div>

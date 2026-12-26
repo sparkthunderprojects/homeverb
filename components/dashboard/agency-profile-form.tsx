@@ -8,7 +8,7 @@ import { uploadImage } from '@/lib/upload';
 import { bumpPublicData } from '@/lib/revalidate';
 import { DAYS, HOW_WE_SELL, MEMBERSHIPS, SERVICES, cleanHours, videoEmbed, type Hours } from '@/lib/agency-profile';
 
-const field = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
+const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
 const s = (v: unknown) => (v == null ? '' : String(v));
 const list = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 30);
 
@@ -180,9 +180,9 @@ export function AgencyProfileForm({ agent, listings }: { agent: any; listings: {
                   <span className="flex flex-wrap items-center gap-3">
                     <label className="flex items-center gap-1.5 text-slate-600"><input type="checkbox" checked={!d} onChange={(e) => setHours((h_) => ({ ...h_, [key]: e.target.checked ? null : { open: '09:00', close: '17:30' } }))} /> Closed</label>
                     {d && <>
-                      <input type="time" value={d.open} aria-label={`${label} opens`} onChange={(e) => setHours((h_) => ({ ...h_, [key]: { open: e.target.value, close: d.close } }))} className="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+                      <input type="time" value={d.open} aria-label={`${label} opens`} onChange={(e) => setHours((h_) => ({ ...h_, [key]: { open: e.target.value, close: d.close } }))} className="rounded-[3px] border border-slate-300 bg-white px-2 py-1" />
                       <span className="text-slate-400">to</span>
-                      <input type="time" value={d.close} aria-label={`${label} closes`} onChange={(e) => setHours((h_) => ({ ...h_, [key]: { open: d.open, close: e.target.value } }))} className="rounded-lg border border-slate-300 bg-white px-2 py-1" />
+                      <input type="time" value={d.close} aria-label={`${label} closes`} onChange={(e) => setHours((h_) => ({ ...h_, [key]: { open: d.open, close: e.target.value } }))} className="rounded-[3px] border border-slate-300 bg-white px-2 py-1" />
                     </>}
                   </span>
                 </li>

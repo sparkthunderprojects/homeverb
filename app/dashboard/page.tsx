@@ -20,7 +20,7 @@ export default async function DashboardOverview() {
   const { data: au } = await supabase.from('agent_users').select('agent_id').eq('id', user.id).maybeSingle();
   if (!au) redirect('/dashboard/claim');
 
-  const [{ data: agent }, { data: props }, { data: statRows }, { data: enq }, { data: profiles }, { data: st }, { data: qs }, { data: daily }, { data: vws }, { data: sig }, { count: newVals }] = await Promise.all([
+  const [{ data: agent }, { data: props }, { data: statRows }, { data: enq }, { data: profiles }, { data: st }, { data: qs }, { data: daily }, { data: vws }, { data: sig }, { count: newVals }, { count: reqViews }, { count: newOffers }, { count: tasksDue }, { count: lettingsSoon }] = await Promise.all([
     supabase.from('agents').select('id, name, slug, status, tagline, about, cover_url, logo_url').eq('id', au.agent_id).maybeSingle(),
     supabase.from('properties').select('id, status, listing_type, price, address_line_1, town, postcode, floor_area_sqm, epc_rating, tenure, council_tax_band, description, lease_years, ground_rent_pa, service_charge_pa, negotiator_id, created_at, property_images(id)').eq('agency_id', au.agent_id).neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(300),
     supabase.rpc('agent_listing_stats'),
@@ -32,6 +32,10 @@ export default async function DashboardOverview() {
     supabase.from('viewings').select('id, visitor_name, starts_at, status, property_id').eq('agency_id', au.agent_id).eq('status', 'booked').gte('starts_at', new Date(Date.now() - 3_600_000).toISOString()).order('starts_at').limit(5),
     supabase.rpc('agent_pricing_signal'),
     supabase.from('valuation_requests').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'new'),
+    supabase.from('viewings').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'requested'),
+    supabase.from('offers').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).eq('status', 'new'),
+    supabase.from('agent_tasks').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).is('done_at', null).not('due_date', 'is', null).lte('due_date', new Date().toISOString().slice(0, 10)),
+    supabase.from('lettings_compliance').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).is('done_at', null).lte('due_on', new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10)),
   ]);
 
   // The agency's private feed address (created for them if it does not exist yet)
@@ -86,6 +90,14 @@ export default async function DashboardOverview() {
     return { day, time: d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) };
   };
   const nv = nextViewings[0];
+  const needs: { n: number; text: string; href: string }[] = [
+    { n: waiting.length, text: waiting.length === 1 ? 'enquiry waiting for a reply' : 'enquiries waiting for a reply', href: '/dashboard/enquiries' },
+    { n: reqViews || 0, text: 'viewing requests to confirm', href: '/dashboard/viewings' },
+    { n: newOffers || 0, text: 'new offers to respond to', href: '/dashboard/offers' },
+    { n: newVals || 0, text: 'valuation requests to answer', href: '/dashboard/valuations' },
+    { n: tasksDue || 0, text: 'tasks due today or overdue', href: '/dashboard/tasks' },
+    { n: lettingsSoon || 0, text: 'lettings dates due within 14 days', href: '/dashboard/lettings' },
+  ].filter((x) => x.n > 0);
   const heading = 'ag-display text-xl font-semibold text-slate-900';
   const figures: [React.ReactNode, string][] = [
     [live.length, 'live listings'],
@@ -122,6 +134,15 @@ export default async function DashboardOverview() {
           {nv ? <>Next viewing: {when(nv.starts_at).day} at {when(nv.starts_at).time}, {nv.visitor_name}{labelById.get(nv.property_id) ? ` at ${labelById.get(nv.property_id)}` : ''}.</> : <>No viewings booked. <Link href="/dashboard/viewings" className="ag-action underline underline-offset-4">Book one</Link>.</>}
           {(newVals || 0) > 0 && <> {newVals} new valuation {newVals === 1 ? 'request' : 'requests'} to answer.</>}
         </p>
+
+        {needs.length > 0 && (
+          <section className="mt-8" aria-label="Needs you today">
+            <h2 className="mb-1 ag-display text-xl font-semibold text-slate-900">Needs you today</h2>
+            <ul>{needs.map((x) => (
+              <li key={x.href} className="border-t ag-rule"><Link href={x.href} className="flex items-baseline justify-between py-2.5 text-sm hover:bg-slate-100"><span><span className="mr-2 font-semibold text-slate-900">{x.n}</span><span className="text-slate-700">{x.text}</span></span><span className="ag-action text-xs underline underline-offset-4">Open</span></Link></li>
+            ))}</ul>
+          </section>
+        )}
 
         <dl className="mt-8 grid grid-cols-2 border-y ag-rule lg:grid-cols-4">
           {figures.map(([v, l], i) => (

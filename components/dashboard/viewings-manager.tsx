@@ -9,7 +9,7 @@ export type ViewingRow = { id: string; visitor_name: string; visitor_phone: stri
 type Opt = { id: string; label: string };
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
+const input = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
 
 export function ViewingsManager({ agencyId, rows, properties, viewingHours, slotMinutes }: { agencyId: string; rows: ViewingRow[]; properties: Opt[]; viewingHours: Record<string, [string, string]> | null; slotMinutes: number }) {
   const router = useRouter();
@@ -58,9 +58,9 @@ export function ViewingsManager({ agencyId, rows, properties, viewingHours, slot
           </div>
           {actions ? (
             <div className="flex gap-1.5 text-xs font-semibold">
-              <button type="button" onClick={() => setStatus(v.id, 'done')} className="rounded-md border border-slate-300 px-2 py-1 text-slate-700">Done</button>
-              <button type="button" onClick={() => setStatus(v.id, 'no_show')} className="rounded-md border border-slate-300 px-2 py-1 text-slate-700">No show</button>
-              <button type="button" onClick={() => setStatus(v.id, 'cancelled')} className="rounded-md border border-slate-300 px-2 py-1 text-red-700">Cancel</button>
+              <button type="button" onClick={() => setStatus(v.id, 'done')} className="rounded-[3px] border border-slate-300 px-2 py-1 text-slate-700">Done</button>
+              <button type="button" onClick={() => setStatus(v.id, 'no_show')} className="rounded-[3px] border border-slate-300 px-2 py-1 text-slate-700">No show</button>
+              <button type="button" onClick={() => setStatus(v.id, 'cancelled')} className="rounded-[3px] border border-slate-300 px-2 py-1 text-red-700">Cancel</button>
             </div>
           ) : <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold capitalize text-slate-600">{v.status.replace('_', ' ')}</span>}
         </li>
@@ -82,8 +82,8 @@ export function ViewingsManager({ agencyId, rows, properties, viewingHours, slot
                     <p className="truncate text-xs text-slate-500">{v.propertyLabel}{v.visitor_phone ? ` · ${v.visitor_phone}` : ''}</p>
                   </div>
                   <div className="flex gap-1.5 text-xs font-semibold">
-                    <button type="button" onClick={() => setStatus(v.id, 'booked')} className="rounded-md ag-btn px-3 py-1">Confirm</button>
-                    <button type="button" onClick={() => setStatus(v.id, 'cancelled')} className="rounded-md border border-slate-300 px-2 py-1 text-red-700">Decline</button>
+                    <button type="button" onClick={() => setStatus(v.id, 'booked')} className="rounded-[3px] ag-btn px-3 py-1">Confirm</button>
+                    <button type="button" onClick={() => setStatus(v.id, 'cancelled')} className="rounded-[3px] border border-slate-300 px-2 py-1 text-red-700">Decline</button>
                   </div>
                 </li>
               ))}
@@ -111,7 +111,7 @@ export function ViewingsManager({ agencyId, rows, properties, viewingHours, slot
         <label className="block text-xs font-semibold text-slate-600">Date and time<input name="when" type="datetime-local" required className={`${input} mt-1`} /></label>
         <label className="block text-xs font-semibold text-slate-600">Notes (optional)<input name="notes" className={`${input} mt-1`} /></label>
         {err && <p className="text-xs text-red-600">{err}</p>}
-        <button disabled={busy} className="w-full rounded-lg ag-btn px-3 py-2 text-sm disabled:opacity-60">{busy ? 'Saving…' : 'Add to calendar'}</button>
+        <button disabled={busy} className="w-full rounded-[3px] ag-btn px-3 py-2 text-sm disabled:opacity-60">{busy ? 'Saving…' : 'Add to calendar'}</button>
       </form>
       </div>
       <ViewingHoursForm agencyId={agencyId} initial={viewingHours} slotMinutes={slotMinutes} />

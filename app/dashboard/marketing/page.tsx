@@ -24,7 +24,7 @@ export default async function MarketingPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div>
           <h1 className="ag-display text-4xl font-semibold text-slate-900">Marketing</h1>
           <p className="text-sm text-slate-500">Links and tools to send buyers and sellers to your Homeverb pages.</p>

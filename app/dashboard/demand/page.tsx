@@ -72,7 +72,7 @@ export default async function DemandPage() {
 
   const th = 'px-3 py-2 text-left text-xs font-semibold text-slate-600';
   const Table = ({ title, rows, none }: { title: string; rows: { label: string; wanted: number; mine: number }[]; none: number }) => (
-    <section className="rounded-xl border border-slate-200 bg-white p-4">
+    <section className="rounded-[3px] border border-slate-200 bg-white p-4">
       <h2 className="mb-2 text-base font-semibold text-slate-900">{title}</h2>
       <table className="w-full text-sm"><thead><tr><th className={th}>Top price people are searching up to</th><th className={`${th} text-right`}>Searches</th><th className={`${th} text-right`}>Your live listings</th></tr></thead>
         <tbody className="divide-y divide-slate-100">{rows.map((r) => (<tr key={r.label}><td className="px-3 py-2">{r.label}</td><td className="px-3 py-2 text-right tabular-nums">{r.wanted}</td><td className="px-3 py-2 text-right tabular-nums">{r.mine}</td></tr>))}</tbody></table>
@@ -83,23 +83,23 @@ export default async function DemandPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Buyer demand</h1>
         <p className="mb-5 text-sm text-slate-600">What people on Homeverb have set alerts for in the places you list in. Counts only, with no names or contact details. Only your agency sees this page; it is never shown publicly or to other agencies.</p>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[['Alerts to buy', count('sale')], ['Alerts to rent', count('rent')], ['Your views, 30 days', sum('views_30d')], ['Your enquiries, 30 days', sum('enquiries_30d')]].map(([l, n]) => (
-            <div key={l as string} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-2xl font-bold tabular-nums text-slate-900">{n as number}</p><p className="text-sm text-slate-600">{l as string}</p></div>
+            <div key={l as string} className="rounded-[3px] border border-slate-200 bg-white p-4"><p className="text-2xl font-bold tabular-nums text-slate-900">{n as number}</p><p className="text-sm text-slate-600">{l as string}</p></div>
           ))}
         </div>
 
         {listings.length === 0 && !a?.areas?.length ? (
-          <p className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Your patch comes from where your live listings are and the areas on your agency profile. Add a listing or fill in your areas to see demand here.</p>
+          <p className="mt-6 rounded-[3px] border border-slate-200 bg-white p-6 text-sm text-slate-600">Your patch comes from where your live listings are and the areas on your agency profile. Add a listing or fill in your areas to see demand here.</p>
         ) : inPatch.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Nobody has set an alert for your areas yet. This page fills in as people save searches.</p>
+          <p className="mt-6 rounded-[3px] border border-slate-200 bg-white p-6 text-sm text-slate-600">Nobody has set an alert for your areas yet. This page fills in as people save searches.</p>
         ) : (
           <div className="mt-6 space-y-5">
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <section className="rounded-[3px] border border-slate-200 bg-white p-4">
               <h2 className="mb-2 text-base font-semibold text-slate-900">By area</h2>
               <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-sm"><thead><tr><th className={th}>Area</th><th className={`${th} text-right`}>Alerts to buy</th><th className={`${th} text-right`}>Alerts to rent</th><th className={`${th} text-right`}>Your sale listings</th><th className={`${th} text-right`}>Your rental listings</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">{areaRows.map((r) => (<tr key={r.area}><td className="px-3 py-2 font-medium">{r.area}</td><td className="px-3 py-2 text-right tabular-nums">{r.buy}</td><td className="px-3 py-2 text-right tabular-nums">{r.rent}</td><td className="px-3 py-2 text-right tabular-nums">{r.mineSale}</td><td className="px-3 py-2 text-right tabular-nums">{r.mineRent}</td></tr>))}</tbody></table></div>

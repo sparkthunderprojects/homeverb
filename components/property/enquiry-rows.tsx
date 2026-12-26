@@ -63,7 +63,7 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
     if (error) setErr('Could not save that note.');
   };
 
-  if (rows.length === 0) return <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No enquiries yet. They will appear here as soon as someone contacts you about a listing.</p>;
+  if (rows.length === 0) return <p className="rounded-[3px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No enquiries yet. They will appear here as soon as someone contacts you about a listing.</p>;
   const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
   const count = (k: string) => rows.filter((r) => r.status === k).length;
 
@@ -80,13 +80,13 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
       {msg && <p className="mb-3 text-sm text-teal-800">{msg}</p>}
       <ul className="space-y-3">
         {shown.map((r) => (
-          <li key={r.id} className={`rounded-xl border bg-white p-4 ${r.status === 'new' ? 'border-teal-300' : 'border-slate-200'}`}>
+          <li key={r.id} className={`rounded-[3px] border bg-white p-4 ${r.status === 'new' ? 'border-teal-300' : 'border-slate-200'}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-slate-900">{r.name} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{r.kind === 'viewing' ? 'Viewing request' : r.kind === 'valuation' ? 'Valuation' : 'Enquiry'}</span></p>
                 <p className="text-xs text-slate-500">{fmt(r.created_at)} · {r.propertyLabel}{r.contactName ? ` · for ${r.contactName}` : ''}</p>
               </div>
-              <select value={r.status} onChange={(e) => setStage(r.id, e.target.value)} aria-label="Stage" className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700">
+              <select value={r.status} onChange={(e) => setStage(r.id, e.target.value)} aria-label="Stage" className="rounded-[3px] border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700">
                 {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
             </div>
@@ -98,19 +98,19 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
             )}
             <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{r.message}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}`} onClick={() => r.status === 'new' && setStage(r.id, 'replied')} className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-1.5 font-semibold text-white"><Mail className="h-4 w-4" /> Reply</a>
-              {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"><Phone className="h-4 w-4" /> {r.phone}</a>}
+              <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}`} onClick={() => r.status === 'new' && setStage(r.id, 'replied')} className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#124E50] px-3 py-1.5 font-semibold text-white"><Mail className="h-4 w-4" /> Reply</a>
+              {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"><Phone className="h-4 w-4" /> {r.phone}</a>}
               <ReferToBroker enquiryId={r.id} buyerName={r.name} />
-              <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => useTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
+              <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => useTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
                 <option value="">{templates && templates.length === 0 ? 'No templates yet' : 'Reply with a template'}</option>
                 {(templates || []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
               </select>
-              <select value="" onChange={(e) => e.target.value && remind(r, Number(e.target.value))} aria-label="Remind me to follow up" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
+              <select value="" onChange={(e) => e.target.value && remind(r, Number(e.target.value))} aria-label="Remind me to follow up" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
                 <option value="">Remind me</option><option value="1">Tomorrow</option><option value="2">In 2 days</option><option value="7">In a week</option>
               </select>
-              <button type="button" onClick={() => saveContact(r)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">Save contact</button>
+              <button type="button" onClick={() => saveContact(r)} className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">Save contact</button>
             </div>
-            <textarea defaultValue={r.agent_note || ''} onBlur={(e) => saveNote(r.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note (only your team sees this)" className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
+            <textarea defaultValue={r.agent_note || ''} onBlur={(e) => saveNote(r.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note (only your team sees this)" className="mt-3 w-full rounded-[3px] border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
           </li>
         ))}
       </ul>

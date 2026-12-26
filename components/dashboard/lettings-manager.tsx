@@ -7,7 +7,7 @@ type Row = { id: string; property_id: string | null; property_label: string; ite
 type Prop = { id: string; label: string };
 const ITEMS: [string, string][] = [['gas_safety', 'Gas safety record'], ['electrical', 'Electrical safety report'], ['epc', 'EPC'], ['smoke_co', 'Smoke and CO alarm check'], ['deposit', 'Deposit date'], ['tenancy_end', 'Tenancy end or renewal'], ['other', 'Other']];
 const nameOf = (k: string) => ITEMS.find((i) => i[0] === k)?.[1] || k;
-const field = 'rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm';
+const field = 'rounded-[3px] border border-slate-300 bg-white px-2.5 py-2 text-sm';
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function LettingsManager({ agencyId, props }: { agencyId: string; props: Prop[] }) {

@@ -6,7 +6,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']] as const;
 type Hours = Record<string, [string, string] | undefined>;
-const input = 'rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900';
+const input = 'rounded-[3px] border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900';
 
 /** When buyers can ask for a viewing. Leave every day off and the site falls back to a plain request. */
 export function ViewingHoursForm({ agencyId, initial, slotMinutes }: { agencyId: string; initial: Hours | null; slotMinutes: number }) {
@@ -51,7 +51,7 @@ export function ViewingHoursForm({ agencyId, initial, slotMinutes }: { agencyId:
       <label className="mt-3 block text-xs font-semibold text-slate-600">Length of each viewing
         <select className={`${input} ml-2`} value={mins} onChange={(e) => setMins(Number(e.target.value))}>{[20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select>
       </label>
-      <button type="button" onClick={save} disabled={state === 'saving'} className="mt-3 w-full rounded-lg ag-btn px-3 py-2 text-sm disabled:opacity-60">{state === 'saving' ? 'Saving…' : 'Save booking times'}</button>
+      <button type="button" onClick={save} disabled={state === 'saving'} className="mt-3 w-full rounded-[3px] ag-btn px-3 py-2 text-sm disabled:opacity-60">{state === 'saving' ? 'Saving…' : 'Save booking times'}</button>
       {state === 'saved' && <p className="mt-2 text-xs text-emerald-700">Saved. Buyers can now book these times.</p>}
       {state === 'error' && <p className="mt-2 text-xs text-red-600">Could not save. Please try again.</p>}
     </section>

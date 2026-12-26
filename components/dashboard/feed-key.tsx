@@ -34,12 +34,12 @@ export function FeedKeyCard({ feedId, token, siteUrl }: { feedId: string; token:
         Give this address to your software supplier (or post your BLM file to it yourself). It is private to your agency, so do not share it publicly.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">{shown ? url : masked}</code>
-        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        <code className="min-w-0 flex-1 truncate rounded-[3px] border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">{shown ? url : masked}</code>
+        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
           {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy'}
         </button>
-        <button type="button" onClick={() => setShown((s) => !s)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{shown ? 'Hide' : 'Show'}</button>
-        <button type="button" onClick={rotate} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+        <button type="button" onClick={() => setShown((s) => !s)} className="rounded-[3px] border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{shown ? 'Hide' : 'Show'}</button>
+        <button type="button" onClick={rotate} disabled={busy} className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
           <RefreshCw className="h-4 w-4" /> New address
         </button>
       </div>
@@ -79,10 +79,10 @@ function FeedUploadNow({ token }: { token: string }) {
   }
 
   return (
-    <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+    <div className="mt-4 rounded-[3px] border border-slate-200 bg-slate-50 p-4">
       <div className="text-sm font-semibold text-slate-900">Send a file now</div>
       <p className="mt-1 text-sm text-slate-600">Choose a .blm file, or a .zip with the .blm and photos (up to 90 MB). It is processed the same way as a feed from your software, so properties missing from the file are taken off.</p>
-      <label className={`mt-3 inline-flex cursor-pointer items-center rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+      <label className={`mt-3 inline-flex cursor-pointer items-center rounded-[3px] bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
         {busy ? 'Sending…' : 'Choose file'}
         <input type="file" accept=".blm,.zip,.txt" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; send(f); }} />
       </label>
@@ -112,7 +112,7 @@ export function SetUpFeed() {
   }
   return (
     <div>
-      <button type="button" onClick={go} disabled={busy} className="mt-4 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50">
+      <button type="button" onClick={go} disabled={busy} className="mt-4 rounded-[3px] bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50">
         {busy ? 'Setting up…' : 'Set up my feed'}
       </button>
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}

@@ -22,7 +22,7 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
     if (error) setErr('Could not save that note.');
   };
   const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
-  if (rows.length === 0) return <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No valuation requests yet. Owners can request one from your public Homeverb agency page.</p>;
+  if (rows.length === 0) return <p className="rounded-[3px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No valuation requests yet. Owners can request one from your public Homeverb agency page.</p>;
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-2 text-xs font-semibold">
@@ -38,7 +38,7 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
                 <p className="font-semibold text-slate-900">{r.address}{r.postcode ? `, ${r.postcode}` : ''}</p>
                 <p className="text-xs text-slate-500">{[r.property_type, r.bedrooms ? `${r.bedrooms} bed` : null].filter(Boolean).join(' · ')}{' · '}{new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
               </div>
-              <select value={r.status} onChange={(e) => set(r.id, e.target.value)} aria-label="Stage" className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
+              <select value={r.status} onChange={(e) => set(r.id, e.target.value)} aria-label="Stage" className="rounded-[3px] border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700">
                 {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </div>
@@ -48,8 +48,8 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 font-semibold text-teal-700"><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
             </div>
             {r.reason && <p className="mt-2 text-xs text-slate-600">Reason given: {r.reason}</p>}
-            {r.message && <p className="mt-2 rounded-lg bg-slate-50 p-2 text-xs text-slate-600">{r.message}</p>}
-            <input defaultValue={r.agent_note || ''} onBlur={(e) => note(r.id, e.target.value)} placeholder="Private note" className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800" />
+            {r.message && <p className="mt-2 rounded-[3px] bg-slate-50 p-2 text-xs text-slate-600">{r.message}</p>}
+            <input defaultValue={r.agent_note || ''} onBlur={(e) => note(r.id, e.target.value)} placeholder="Private note" className="mt-2 w-full rounded-[3px] border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800" />
           </li>
         ))}
       </ul>

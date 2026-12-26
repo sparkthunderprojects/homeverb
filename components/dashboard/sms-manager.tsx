@@ -25,7 +25,7 @@ export function SmsManager({ agencyId, balance, lowAt, packs, messages, ledger, 
   };
   return (
     <div className="space-y-8">
-      {paid && <p role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">Thank you. Your credits are added as soon as the card payment is confirmed, which usually takes a few seconds. Refresh this page if the balance has not changed.</p>}
+      {paid && <p role="status" className="rounded-[3px] border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">Thank you. Your credits are added as soon as the card payment is confirmed, which usually takes a few seconds. Refresh this page if the balance has not changed.</p>}
       <section aria-label="Balance" className="flex flex-wrap items-end justify-between gap-4 border-b pb-6 ag-rule">
         <div>
           <p className="text-sm text-slate-500">Credits left</p>
@@ -38,13 +38,13 @@ export function SmsManager({ agencyId, balance, lowAt, packs, messages, ledger, 
         <h2 className="mb-3 text-lg font-semibold text-slate-900">Buy credits</h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {packs.map((p) => (
-            <li key={p.id} className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4">
+            <li key={p.id} className="flex flex-col justify-between rounded-[3px] border border-slate-200 bg-white p-4">
               <div>
                 <p className="text-sm font-semibold text-slate-700">{p.name}</p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{p.credits} <span className="text-sm font-normal text-slate-500">credits</span></p>
                 <p className="text-sm text-slate-600">{gbp(p.price_pence)} · {perText(p)}</p>
               </div>
-              <button type="button" disabled={busy !== null} onClick={() => buy(p)} className="mt-4 rounded-lg bg-[#124E50] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy === p.id ? 'Opening payment…' : `Buy for ${gbp(p.price_pence)}`}</button>
+              <button type="button" disabled={busy !== null} onClick={() => buy(p)} className="mt-4 rounded-[3px] bg-[#124E50] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy === p.id ? 'Opening payment…' : `Buy for ${gbp(p.price_pence)}`}</button>
             </li>
           ))}
         </ul>
@@ -54,7 +54,7 @@ export function SmsManager({ agencyId, balance, lowAt, packs, messages, ledger, 
       <section aria-label="Texts sent">
         <h2 className="mb-2 text-lg font-semibold text-slate-900">Texts sent</h2>
         {messages.length === 0 ? <p className="text-sm text-slate-500">Nothing sent yet. Open a viewing in the calendar and choose &ldquo;Running late&rdquo; to text a visitor.</p> : (
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white text-sm">
+          <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white text-sm">
             {messages.map((m) => (
               <li key={m.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 px-3 py-2.5">
                 <span className="w-32 shrink-0 text-xs text-slate-500">{new Date(m.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
@@ -68,7 +68,7 @@ export function SmsManager({ agencyId, balance, lowAt, packs, messages, ledger, 
       <section aria-label="Credit history">
         <h2 className="mb-2 text-lg font-semibold text-slate-900">Credit history</h2>
         {ledger.length === 0 ? <p className="text-sm text-slate-500">No credit movements yet.</p> : (
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white text-sm">
+          <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white text-sm">
             {ledger.map((l) => (
               <li key={l.id} className="flex items-center gap-3 px-3 py-2">
                 <span className="w-32 shrink-0 text-xs text-slate-500">{new Date(l.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>

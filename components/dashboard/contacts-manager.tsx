@@ -4,7 +4,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 type C = { id: string; kind: string; name: string; email: string | null; phone: string | null; notes: string | null };
 const KINDS: [string, string][] = [['vendor', 'Vendor'], ['landlord', 'Landlord'], ['buyer', 'Buyer'], ['tenant', 'Tenant'], ['other', 'Other']];
-const field = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm';
+const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-2.5 py-2 text-sm';
 
 export function ContactsManager({ agencyId }: { agencyId: string }) {
   const sb = useMemo(() => createSupabaseBrowserClient(), []);
@@ -54,8 +54,8 @@ export function ContactsManager({ agencyId }: { agencyId: string }) {
       </form>
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
       <div className="mb-3 flex flex-wrap gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or notes" aria-label="Search contacts" className="min-w-[14rem] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type" className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm"><option value="all">All types</option>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or notes" aria-label="Search contacts" className="min-w-[14rem] flex-1 rounded-[3px] border border-slate-300 px-3 py-2 text-sm" />
+        <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type" className="rounded-[3px] border border-slate-300 px-2.5 py-2 text-sm"><option value="all">All types</option>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       </div>
       {rows === null ? <p className="text-sm text-slate-500">Loading...</p> : shown.length === 0 ? <p className="text-sm text-slate-500">{rows.length === 0 ? 'No contacts yet. Add vendors, landlords and buyers here, or save someone from an enquiry.' : 'No contacts match that search.'}</p> : (
         <ul>{shown.map((c) => (
@@ -64,7 +64,7 @@ export function ContactsManager({ agencyId }: { agencyId: string }) {
               <p className="font-semibold text-slate-900">{c.name} <span className="ml-1 text-xs font-normal text-slate-500">{KINDS.find((k) => k[0] === c.kind)?.[1]}</span></p>
               <span className="flex items-center gap-3 text-sm">{c.email && <a href={`mailto:${c.email}`} className="text-teal-800 underline-offset-4 hover:underline">{c.email}</a>}{c.phone && <a href={`tel:${c.phone}`} className="text-teal-800 underline-offset-4 hover:underline">{c.phone}</a>}<button type="button" onClick={() => remove(c)} className="text-xs text-slate-500 underline">Delete</button></span>
             </div>
-            <textarea defaultValue={c.notes || ''} onBlur={(e) => saveNotes(c, e.target.value)} rows={1} maxLength={2000} placeholder="Notes (only your team sees these)" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
+            <textarea defaultValue={c.notes || ''} onBlur={(e) => saveNotes(c, e.target.value)} rows={1} maxLength={2000} placeholder="Notes (only your team sees these)" className="mt-2 w-full rounded-[3px] border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
           </li>))}</ul>
       )}
     </div>

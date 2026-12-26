@@ -17,7 +17,7 @@ export default async function LettingsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Lettings dates</h1>
         <p className="mt-1 mb-6 max-w-2xl text-sm text-slate-600">Keep the dates that matter for each let in one place: safety records, EPCs, deposits and tenancy ends. This page only keeps the dates you add and shows what is overdue or coming up. It does not say what the law requires or when something must be renewed, so check the current rules with the official sources or your own adviser.</p>
         <LettingsManager agencyId={au.agent_id} props={props} />

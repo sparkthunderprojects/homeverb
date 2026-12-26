@@ -18,7 +18,7 @@ export default async function FeedbackPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Viewing feedback</h1>
         <p className="mb-6 text-sm text-slate-500">Feedback you log after viewings is gathered here, ready to copy into an update for the vendor.</p>
         <FeedbackSummary groups={groups} />

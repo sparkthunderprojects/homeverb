@@ -21,7 +21,7 @@ export default async function SmsPage({ searchParams }: { searchParams: { paid?:
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">SMS credits</h1>
         <p className="mb-6 text-sm text-slate-500">Text visitors from the calendar, for example when you are running late for a viewing.</p>
         <SmsManager agencyId={au.agent_id} balance={bal?.balance ?? 0} lowAt={10} packs={(packs as any[]) || []} messages={(msgs as any[]) || []} ledger={(led as any[]) || []} paid={searchParams?.paid === '1'} />

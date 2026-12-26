@@ -5,7 +5,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 export type Aml = { id: string; client_name: string; client_email: string | null; role: string; id_seen: boolean; address_seen: boolean; funds_checked: boolean; aml_done: boolean; checked_on: string | null; notes: string | null };
 const TICKS: [keyof Aml, string][] = [['id_seen', 'Photo ID seen'], ['address_seen', 'Proof of address seen'], ['funds_checked', 'Source of funds checked'], ['aml_done', 'AML check done']];
-const field = 'w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm';
+const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm';
 
 export function AmlManager({ agencyId, rows: initial }: { agencyId: string; rows: Aml[] }) {
   const sb = () => createSupabaseBrowserClient();
@@ -38,17 +38,17 @@ export function AmlManager({ agencyId, rows: initial }: { agencyId: string; rows
 
   return (
     <div>
-      <p className="mb-5 max-w-2xl rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-700">This is your own record of the checks your firm has done. Homeverb does not check anyone&apos;s identity, run AML checks or store ID documents, and this page is not legal advice. Your compliance lead decides what your firm needs for each client.</p>
-      <form onSubmit={add} className="mb-5 flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-white p-3" aria-label="Add a client">
+      <p className="mb-5 max-w-2xl rounded-[3px] border border-slate-300 bg-white p-3 text-sm text-slate-700">This is your own record of the checks your firm has done. Homeverb does not check anyone&apos;s identity, run AML checks or store ID documents, and this page is not legal advice. Your compliance lead decides what your firm needs for each client.</p>
+      <form onSubmit={add} className="mb-5 flex flex-wrap items-end gap-2 rounded-[3px] border border-slate-200 bg-white p-3" aria-label="Add a client">
         <label className="min-w-[180px] flex-1 text-xs font-semibold text-slate-600">Client name<input className={`${field} mt-1`} value={name} onChange={(e) => setName(e.target.value)} /></label>
         <label className="min-w-[200px] flex-1 text-xs font-semibold text-slate-600">Email (used to match their offers)<input type="email" className={`${field} mt-1`} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label className="text-xs font-semibold text-slate-600">Role<select className={`${field} mt-1`} value={role} onChange={(e) => setRole(e.target.value)}><option value="buyer">Buyer</option><option value="seller">Seller</option></select></label>
-        <button type="submit" disabled={!name.trim()} className="rounded-md bg-[#124E50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Add client</button>
+        <button type="submit" disabled={!name.trim()} className="rounded-[3px] bg-[#124E50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Add client</button>
       </form>
       {err && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">{err}</p>}
       {rows.length > 4 && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients" aria-label="Search clients" className={`${field} mb-3 max-w-xs`} />}
-      {rows.length === 0 ? <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No clients yet. Add a buyer or seller to start their checklist.</p> : (
-        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      {rows.length === 0 ? <p className="rounded-[3px] border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No clients yet. Add a buyer or seller to start their checklist.</p> : (
+        <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">
           {shown.map((r) => (
             <li key={r.id} className="p-3 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

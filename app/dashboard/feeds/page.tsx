@@ -130,7 +130,7 @@ export default async function DashboardFeedsPage() {
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
 
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Property Feed</h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -141,7 +141,7 @@ export default async function DashboardFeedsPage() {
         <FeedAlerts lastImportAt={(feeds || [])[0]?.last_import_at ?? null} attempt={(attempts || [])[0] ?? null} />
 
         {(feeds || []).length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-[3px] border border-slate-200 bg-white py-16 text-center">
             <Rss className="mb-3 h-10 w-10 text-slate-300" />
             <p className="text-sm font-medium text-slate-900">No property feed configured</p>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
@@ -162,7 +162,7 @@ export default async function DashboardFeedsPage() {
               );
 
               return (
-                <div key={feed.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div key={feed.id} className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
                   {/* Feed header with connection status */}
                   <div className={`flex items-start gap-3 border-b px-5 py-4 ${statusConfig.bg} ${statusConfig.border}`}>
                     <StatusIcon className={`mt-0.5 h-5 w-5 shrink-0 ${statusConfig.color}`} />
@@ -259,7 +259,7 @@ export default async function DashboardFeedsPage() {
                           images_processed: number;
                           created_at: string;
                         }) => (
-                          <div key={log.id} className="rounded-lg border border-slate-100 px-3 py-2.5">
+                          <div key={log.id} className="rounded-[3px] border border-slate-100 px-3 py-2.5">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
                                 <Clock className="h-3.5 w-3.5 text-slate-400" />
@@ -326,7 +326,7 @@ export default async function DashboardFeedsPage() {
         )}
 
         {(attempts || []).length > 0 && (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mt-6 rounded-[3px] border border-slate-200 bg-white p-5">
             <h3 className="text-sm font-semibold text-slate-900">Uploads that were rejected</h3>
             <p className="mt-1 text-sm text-slate-600">Files that reached your feed address but could not be imported. Nothing was changed on Homeverb for these.</p>
             <ul className="mt-3 divide-y divide-slate-100 text-sm">
@@ -346,7 +346,7 @@ export default async function DashboardFeedsPage() {
         <div className="mt-6"><FeedChecker /></div>
 
         {/* Help section */}
-        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="mt-6 rounded-[3px] border border-slate-200 bg-white p-5">
           <h3 className="text-sm font-semibold text-slate-900">About BLM Feeds</h3>
           <p className="mt-1 text-sm text-slate-600">
             BLM (Blm Software) is the standard property data feed format used by UK estate agents. Your feed sends us your property listings automatically, including photos, prices, and status changes. We match each property by its unique BLM property ID so updates never create duplicates.

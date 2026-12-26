@@ -53,7 +53,7 @@ export default async function TodayPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Today</h1>
         <p className="mb-6 text-sm text-slate-500">{heading}</p>
         <Block title="Your diary" empty="Nothing booked today." cta={{ href: '/dashboard/calendar', label: 'Open calendar' }}>
@@ -100,7 +100,7 @@ function Block({ title, empty, cta, children }: { title: string; empty: string; 
   return (
     <section className="mb-6" aria-label={title}>
       <div className="mb-1.5 flex items-baseline justify-between"><h2 className="text-sm font-semibold text-slate-800">{title}</h2><Link href={cta.href} className="text-xs font-semibold text-[#124E50] underline underline-offset-2">{cta.label}</Link></div>
-      {items.length === 0 ? <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">{empty}</p> : <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">{items}</ul>}
+      {items.length === 0 ? <p className="rounded-[3px] border border-slate-200 bg-white p-4 text-sm text-slate-500">{empty}</p> : <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">{items}</ul>}
     </section>
   );
 }

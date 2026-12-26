@@ -15,7 +15,7 @@ export default async function TemplatesPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Reply templates</h1>
         <p className="mt-1 mb-6 max-w-2xl text-sm text-slate-600">Save the replies you send again and again. On an enquiry, choose a template and it opens in your email app with the buyer&apos;s name and the address filled in. You read it and send it yourself. Nothing is sent for you.</p>
         <TemplatesManager agencyId={au.agent_id} />

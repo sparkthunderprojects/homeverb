@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 type Pack = { id: string; name: string; credits: number; price_pence: number; active: boolean; sort: number };
-const field = 'rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm';
+const field = 'rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm';
 
 export function AdminSms({ packs, cost, agencies }: { packs: Pack[]; cost: number; agencies: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -50,12 +50,12 @@ export function AdminSms({ packs, cost, agencies }: { packs: Pack[]; cost: numbe
       <section aria-label="What a text costs you">
         <h2 className="text-lg font-semibold text-slate-900">What a text costs you</h2>
         <p className="mb-2 text-sm text-slate-600">Your SMS provider&apos;s price for one text, in pence. Check your real rate on your provider&apos;s invoice. The margin figures above use this number.</p>
-        <div className="flex items-center gap-2"><input className={`${field} w-28`} value={c} onChange={(e) => setC(e.target.value)} inputMode="decimal" aria-label="Cost per text in pence" /><span className="text-sm text-slate-600">pence per credit</span><button type="button" onClick={saveCost} className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white">Save</button></div>
+        <div className="flex items-center gap-2"><input className={`${field} w-28`} value={c} onChange={(e) => setC(e.target.value)} inputMode="decimal" aria-label="Cost per text in pence" /><span className="text-sm text-slate-600">pence per credit</span><button type="button" onClick={saveCost} className="rounded-[3px] bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white">Save</button></div>
       </section>
       <section aria-label="Credit packs">
         <h2 className="text-lg font-semibold text-slate-900">Credit packs</h2>
         <p className="mb-2 text-sm text-slate-600">What agents pay. Only packs ticked Selling show on their SMS page.</p>
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-[3px] border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Credits</th><th className="px-3 py-2">Price (£)</th><th className="px-3 py-2">Per text</th><th className="px-3 py-2">Margin per text</th><th className="px-3 py-2">Selling</th><th /></tr></thead>
             <tbody className="divide-y divide-slate-100">
@@ -70,7 +70,7 @@ export function AdminSms({ packs, cost, agencies }: { packs: Pack[]; cost: numbe
                     <td className="px-3 py-2 tabular-nums">{per.toFixed(1)}p</td>
                     <td className={`px-3 py-2 tabular-nums font-semibold ${m < 0 ? 'text-red-700' : 'text-emerald-800'}`}>{m.toFixed(1)}p</td>
                     <td className="px-3 py-2"><input type="checkbox" checked={p.active} onChange={(e) => set(i, { active: e.target.checked })} aria-label="Selling" /></td>
-                    <td className="px-3 py-2"><button type="button" onClick={() => savePack(p)} className="rounded-md bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button></td>
+                    <td className="px-3 py-2"><button type="button" onClick={() => savePack(p)} className="rounded-[3px] bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button></td>
                   </tr>
                 );
               })}
@@ -86,7 +86,7 @@ export function AdminSms({ packs, cost, agencies }: { packs: Pack[]; cost: numbe
           <label className="text-xs font-semibold text-slate-600">Agency<select className={`${field} mt-1 block w-56`} value={ag} onChange={(e) => setAg(e.target.value)}><option value="">Choose…</option>{agencies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
           <label className="text-xs font-semibold text-slate-600">Credits<input className={`${field} mt-1 block w-24`} value={n} onChange={(e) => setN(e.target.value)} inputMode="numeric" placeholder="50" /></label>
           <label className="text-xs font-semibold text-slate-600">Reason<input className={`${field} mt-1 block w-56`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Free trial credits" /></label>
-          <button type="submit" className="rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white">Update</button>
+          <button type="submit" className="rounded-[3px] bg-slate-900 px-3 py-2 text-sm font-semibold text-white">Update</button>
         </form>
       </section>
     </div>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
+export const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: 'Day to day', items: [
     { href: '/dashboard', label: 'Overview' },
     { href: '/dashboard/today', label: 'Today' },
@@ -40,49 +40,55 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   ] },
 ];
 
-export function DashboardSidebar({ agencyName, branch, badges }: { agencyName: string; branch?: string | null; badges?: Record<string, number> }) {
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'A';
+
+export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agencyName: string; branch?: string | null; logoUrl?: string | null; badges?: Record<string, number> }) {
   const path = usePathname() || '';
   const [open, setOpen] = useState(false);
   const active = (h: string) => (h === '/dashboard' ? path === '/dashboard' : path.startsWith(h));
 
   const nav = (
-    <div className="flex h-full flex-col">
-      <Link href="/dashboard" onClick={() => setOpen(false)} className="block border-b px-6 pb-5 pt-6 ag-rule">
-        <span className="ag-display block text-xl font-semibold leading-tight text-slate-900">{agencyName}</span>
-        <span className="mt-1 block text-xs text-slate-500">{branch || 'on Homeverb'}</span>
+    <div className="flex h-full flex-col bg-[#0f2b2d] text-sm">
+      <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-[#1e4144] px-4 pb-4 pt-5">
+        {logoUrl
+          ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-10 w-10 shrink-0 rounded-[3px] bg-white object-contain p-0.5" />
+          : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] bg-[#1e4144] text-sm font-semibold text-white">{initials(agencyName)}</span>}
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold leading-tight text-white">{agencyName}</span>
+          <span className="mt-0.5 block truncate text-xs text-[#8fb0b2]">{branch || 'on Homeverb'}</span>
+        </span>
       </Link>
-      <nav className="flex-1 overflow-y-auto py-5" aria-label="Agent workspace">
+      <nav className="flex-1 overflow-y-auto px-2.5 py-3">
         {GROUPS.map((g) => (
-          <div key={g.title} className="mb-6">
-            <p className="px-6 pb-1 text-xs text-slate-400">{g.title}</p>
+          <div key={g.title} className="mb-3">
+            <p className="px-2 pb-1 pt-2 text-[11px] font-semibold tracking-wide text-[#6f9295]">{g.title.toUpperCase()}</p>
             {g.items.map(({ href, label }) => {
               const on = active(href);
               const n = badges?.[href] || 0;
               return (
                 <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined}
-                  className={`flex items-baseline justify-between border-l-2 py-1.5 pl-[22px] pr-6 text-[15px] ${on ? 'font-semibold text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
-                  style={{ borderLeftColor: on ? 'var(--ag-action)' : 'transparent' }}>
+                  className={`flex items-center justify-between rounded-[3px] px-2 py-1.5 font-medium ${on ? 'bg-[#1e4144] text-white' : 'text-[#c4d8d9] hover:bg-[#173638] hover:text-white'}`}>
                   <span>{label}</span>
-                  {n > 0 && <span className="ag-alert text-sm font-semibold">{n}</span>}
+                  {n > 0 && <span className="rounded-[3px] bg-amber-400 px-1.5 text-[11px] font-bold text-amber-950">{n}</span>}
                 </Link>
               );
             })}
           </div>
         ))}
-        <Link href="/estate-agents" className="block px-6 py-1.5 text-sm text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">See the public agent directory</Link>
+        <Link href="/estate-agents" className="block px-2 py-1.5 text-xs text-[#8fb0b2] hover:text-white">See the public agent directory</Link>
       </nav>
     </div>
   );
 
   return (
     <>
-      <aside className="hv-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 border-r bg-slate-50 ag-rule lg:block">{nav}</aside>
+      <aside className="hv-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 lg:block">{nav}</aside>
       <button type="button" onClick={() => setOpen(true)} className="ag-btn fixed bottom-4 left-4 z-40 px-4 py-3 text-sm shadow-lg lg:hidden">Menu</button>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="agent-scope absolute inset-y-0 left-0 w-72 border-r bg-slate-50 ag-rule" style={{ paddingLeft: 0 }}>
-            <button type="button" onClick={() => setOpen(false)} className="absolute right-4 top-4 text-sm text-slate-500 underline">Close</button>
+          <aside className="absolute inset-y-0 left-0 w-72">
+            <button type="button" onClick={() => setOpen(false)} className="absolute right-3 top-3 z-10 text-sm text-[#c4d8d9] underline">Close</button>
             {nav}
           </aside>
         </div>

@@ -25,12 +25,12 @@ export default async function EnquiriesPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Enquiries</h1>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Awaiting a reply</p><p className="text-2xl font-bold text-slate-900">{open}</p></div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Replied</p><p className="text-2xl font-bold text-slate-900">{s?.replied ?? 0}</p></div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Typical reply time</p><p className="text-2xl font-bold text-slate-900">{s?.median_hours != null ? `${s.median_hours} h` : '—'}</p></div>
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Awaiting a reply</p><p className="text-2xl font-bold text-slate-900">{open}</p></div>
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Replied</p><p className="text-2xl font-bold text-slate-900">{s?.replied ?? 0}</p></div>
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Typical reply time</p><p className="text-2xl font-bold text-slate-900">{s?.median_hours != null ? `${s.median_hours} h` : '—'}</p></div>
         </div>
         <p className="mb-5 mt-3 text-xs text-slate-500">Once you have replied to 3 enquiries, buyers see a &ldquo;typically replies in…&rdquo; note on your listings. Replying from here or marking an enquiry as replied is what records it.</p>
         <EnquiryRows rows={rows} agencyId={au.agent_id} agencyName={ag?.name || ''} />

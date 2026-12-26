@@ -96,23 +96,23 @@ export default async function DashboardListingsPage() {
         </div>
 
         {agent?.status === 'pending' && (
-          <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="mb-6 rounded-[3px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
             <p className="font-semibold">Your agency is awaiting approval</p>
             <p className="mt-0.5">You can add listings now. They go public as soon as we approve your agency. If your sign-in email is on your agency&apos;s own domain and confirmed, approval is automatic.</p>
           </div>
         )}
         <div className="mb-6 flex flex-wrap gap-2">
-          <Link href="/dashboard/listings/new" className="rounded-lg bg-[#124E50] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Add listing</Link>
-          <Link href="/dashboard/listings/new-commercial" className="rounded-lg border border-[#124E50] bg-white px-4 py-2 text-sm font-semibold text-[#124E50] hover:bg-teal-50">+ Add commercial listing</Link>
-          <Link href="/dashboard/listings/new-student" className="rounded-lg border border-[#124E50] bg-white px-4 py-2 text-sm font-semibold text-[#124E50] hover:bg-teal-50">+ Add student listing</Link>
-          <Link href="/dashboard/student" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Student lets</Link>
-          <Link href="/dashboard/commercial" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Commercial agent profile</Link>
-          {agent?.slug && <Link href="/estate-agents" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Agent directory</Link>}
+          <Link href="/dashboard/listings/new" className="rounded-[3px] bg-[#124E50] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Add listing</Link>
+          <Link href="/dashboard/listings/new-commercial" className="rounded-[3px] border border-[#124E50] bg-white px-4 py-2 text-sm font-semibold text-[#124E50] hover:bg-teal-50">+ Add commercial listing</Link>
+          <Link href="/dashboard/listings/new-student" className="rounded-[3px] border border-[#124E50] bg-white px-4 py-2 text-sm font-semibold text-[#124E50] hover:bg-teal-50">+ Add student listing</Link>
+          <Link href="/dashboard/student" className="rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Student lets</Link>
+          <Link href="/dashboard/commercial" className="rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Commercial agent profile</Link>
+          {agent?.slug && <Link href="/estate-agents" className="rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">Agent directory</Link>}
         </div>
 
         {/* Stats cards */}
         <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <Building2 className="h-4 w-4" />
               <span className="text-xs font-medium uppercase">Total</span>
@@ -120,21 +120,21 @@ export default async function DashboardListingsPage() {
             <p className="mt-2 text-2xl font-bold text-slate-900">{allProperties.length}</p>
             <p className="text-xs text-slate-500">{sales.length} sale · {rentals.length} rent</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <Home className="h-4 w-4" />
               <span className="text-xs font-medium uppercase">Available</span>
             </div>
             <p className="mt-2 text-2xl font-bold text-emerald-600">{available.length}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <TrendingUp className="h-4 w-4" />
               <span className="text-xs font-medium uppercase">Under Offer</span>
             </div>
             <p className="mt-2 text-2xl font-bold text-amber-600">{underOffer.length}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <Rss className="h-4 w-4" />
               <span className="text-xs font-medium uppercase">Feeds</span>
@@ -145,7 +145,7 @@ export default async function DashboardListingsPage() {
         </div>
 
         {/* Properties table */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-base font-semibold text-slate-900">Your Properties</h2>
             <p className="mt-0.5 text-sm text-slate-500">
@@ -185,7 +185,7 @@ export default async function DashboardListingsPage() {
                       <tr key={p.id} className="hover:bg-slate-50">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-[3px] bg-slate-100">
                               {primaryImage ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={primaryImage} alt="" className="h-full w-full object-cover" />
@@ -238,7 +238,7 @@ export default async function DashboardListingsPage() {
 
         {/* Branches section */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-5 py-4">
               <h2 className="text-base font-semibold text-slate-900">Branches</h2>
               <p className="mt-0.5 text-sm text-slate-500">
@@ -264,7 +264,7 @@ export default async function DashboardListingsPage() {
           </div>
 
           {/* Feeds section */}
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-5 py-4">
               <h2 className="text-base font-semibold text-slate-900">Property Feed</h2>
               <p className="mt-0.5 text-sm text-slate-500">

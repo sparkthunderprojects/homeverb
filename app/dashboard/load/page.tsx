@@ -43,7 +43,7 @@ export default async function LoadPage({ searchParams }: { searchParams: { w?: s
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Team workload</h1>
         <p className="mb-4 text-sm text-slate-500">Viewings per person for the week. To move one, open it in the calendar and change who it is with.</p>
         <nav className="mb-4 flex items-center gap-3 text-sm font-semibold" aria-label="Week">
@@ -52,8 +52,8 @@ export default async function LoadPage({ searchParams }: { searchParams: { w?: s
           <a className="text-[#124E50] underline underline-offset-2" href={`/dashboard/load?w=${off + 1}`}>Next week</a>
           {off !== 0 && <a className="text-slate-600 underline underline-offset-2" href="/dashboard/load">This week</a>}
         </nav>
-        {rows.length === 0 ? <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No team members yet. Add them on the Team page.</p> : (
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {rows.length === 0 ? <p className="rounded-[3px] border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No team members yet. Add them on the Team page.</p> : (
+          <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">
             {rows.map((r) => (
               <li key={r.id || 'none'} className="px-3 py-3 text-sm">
                 <div className="flex items-baseline justify-between"><b className="text-slate-900">{r.name}</b><span className="tabular-nums text-slate-700">{r.viewings} viewing{r.viewings === 1 ? '' : 's'} · {r.hours.toFixed(1)} h at viewings · about {r.drive.toFixed(1)} h driving</span></div>

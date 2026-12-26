@@ -30,7 +30,7 @@ export default async function ReportPage({ params, searchParams }: { params: { i
           <p className="mt-1 text-sm text-slate-600">A one-page summary for the seller. Send them the private link, or print it. The link shows only this listing&apos;s figures and is not listed anywhere.</p>
           <div className="mt-3 max-w-xl"><CopyField value={`${SITE_URL}/vendor-report/${token}`} /></div>
           <div className="mt-3 flex gap-2">
-            {[7, 30, 90].map((d) => <Link key={d} href={`?days=${d}`} className={`rounded-lg border px-3 py-1.5 text-sm ${d === days ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>{d} days</Link>)}
+            {[7, 30, 90].map((d) => <Link key={d} href={`?days=${d}`} className={`rounded-[3px] border px-3 py-1.5 text-sm ${d === days ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>{d} days</Link>)}
             <PrintButton />
           </div>
         </div>

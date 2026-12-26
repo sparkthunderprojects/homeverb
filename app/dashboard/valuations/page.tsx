@@ -18,7 +18,7 @@ export default async function ValuationsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Valuation requests</h1>
         <p className="mb-6 text-sm text-slate-500">Owners who asked your agency for a valuation from your Homeverb page. Reply quickly: these are your next instructions.</p>
         <ValuationList rows={((data || []) as any[]).map((r) => ({ ...r, assignedTo: names.get(r.profile_id) || null })) as ValuationRow[]} />

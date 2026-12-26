@@ -14,7 +14,7 @@ const CHECKS: [keyof Row, string][] = [['mortgage_offer', 'Mortgage offer'], ['s
 const STALE_DAYS = 7;
 const days = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
 const gbp = (n: number | null) => (n ? `£${n.toLocaleString('en-GB')}` : '');
-const field = 'w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm';
+const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm';
 
 export function ProgressionBoard({ agencyId, rows: initial, options }: { agencyId: string; rows: Row[]; options: { id: string; label: string; price: number | null }[] }) {
   const router = useRouter();
@@ -56,7 +56,7 @@ export function ProgressionBoard({ agencyId, rows: initial, options }: { agencyI
     const quiet = !['exchanged', 'completed', 'fell_through'].includes(r.stage) && days(r.updated_at) >= STALE_DAYS;
     const isOpen = open === r.property_id;
     return (
-      <li key={r.property_id} className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
+      <li key={r.property_id} className="rounded-[3px] border border-slate-200 bg-white p-3 text-sm">
         <button type="button" onClick={() => setOpen(isOpen ? null : r.property_id)} aria-expanded={isOpen} className="block w-full text-left">
           <b className="block text-slate-900">{r.label}</b>
           <span className="text-xs text-slate-600">{r.buyer_name || 'Buyer not added'}{r.agreed_price ? ` · ${gbp(r.agreed_price)}` : ''}</span>
@@ -95,21 +95,21 @@ export function ProgressionBoard({ agencyId, rows: initial, options }: { agencyI
 
   return (
     <div>
-      <form onSubmit={add} className="mb-6 flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-white p-3" aria-label="Track a sale">
+      <form onSubmit={add} className="mb-6 flex flex-wrap items-end gap-2 rounded-[3px] border border-slate-200 bg-white p-3" aria-label="Track a sale">
         <label className="min-w-[240px] flex-1 text-xs font-semibold text-slate-600">Property<select className={`${field} mt-1`} value={np} onChange={(e) => setNp(e.target.value)}><option value="">Choose a property to track…</option>{options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
         <label className="min-w-[180px] text-xs font-semibold text-slate-600">Buyer<input className={`${field} mt-1`} value={nb} onChange={(e) => setNb(e.target.value)} /></label>
-        <button type="submit" disabled={!np} className="rounded-md bg-[#124E50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Start tracking</button>
+        <button type="submit" disabled={!np} className="rounded-[3px] bg-[#124E50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Start tracking</button>
       </form>
       {err && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">{err}</p>}
       {stalled.length > 0 && <p className="mb-4 text-sm font-semibold text-red-800">{stalled.length} sale{stalled.length === 1 ? ' has' : 's have'} had no update for {STALE_DAYS} days or more. Chase the solicitors.</p>}
-      {rows.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No sales tracked yet. Choose a property above, or mark an offer as accepted on the Offers page and it appears here.</p>}
+      {rows.length === 0 && <p className="rounded-[3px] border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">No sales tracked yet. Choose a property above, or mark an offer as accepted on the Offers page and it appears here.</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {STAGES.slice(0, 4).map(([v, l]) => {
           const list = live.filter((r) => r.stage === v);
           return (
             <section key={v} aria-label={l}>
               <h2 className="mb-2 text-sm font-semibold text-slate-800">{l} <span className="font-normal text-slate-500">({list.length})</span></h2>
-              <ul className="space-y-2">{list.map(card)}{list.length === 0 && <li className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500">Nothing here</li>}</ul>
+              <ul className="space-y-2">{list.map(card)}{list.length === 0 && <li className="rounded-[3px] border border-dashed border-slate-300 p-3 text-xs text-slate-500">Nothing here</li>}</ul>
             </section>
           );
         })}
