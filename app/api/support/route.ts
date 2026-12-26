@@ -2,6 +2,7 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { SUPPORT_RULES, SUPPORT_KNOWLEDGE } from '@/lib/support/knowledge';
+import { searchHelp } from '@/lib/help/search';
 import { explainMessage, explainAttempt, daysSince } from '@/lib/feeds/explain';
 
 const MODEL = 'claude-haiku-5-5';
@@ -28,16 +29,18 @@ export async function POST(req: Request) {
   while (turns.length && turns[0].role !== 'user') turns.shift();
   if (!turns.length || turns[turns.length - 1].role !== 'user') return json({ error: 'Ask a question.' }, 400);
   const question = turns[turns.length - 1].content;
+  const audience: 'agents' | 'brokers' | undefined = body?.audience === 'agents' || body?.audience === 'brokers' ? body.audience : undefined;
+  const suggest = () => searchHelp(question, audience).map((a) => ({ slug: a.slug, title: a.title }));
   if (question.length < 2) return json({ error: 'Ask a question.' }, 400);
 
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return json({ answer: 'The support assistant is not switched on yet. You can send your question to the Homeverb team instead.', handoff: true, off: true });
+  if (!key) return json({ answer: 'The support assistant is not switched on yet. You can send your question to the Homeverb team instead.', handoff: true, off: true, articles: suggest() });
 
   const sb = await createSupabaseServerClient();
   const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'unknown';
   const ipHash = await sha(`hv-support|${ip}`);
   const { data: used } = await sb.rpc('support_quota', { p_ip: ipHash });
-  if (Number(used) >= DAILY_LIMIT) return json({ answer: "You've reached today's limit for questions here. You can send your question to the Homeverb team instead.", handoff: true, limited: true });
+  if (Number(used) >= DAILY_LIMIT) return json({ answer: "You've reached today's limit for questions here. You can send your question to the Homeverb team instead.", handoff: true, limited: true, articles: suggest() });
 
   // The signed-in agency's own feed status, read with their own session (row security keeps it to their agency). Only fetched for feed questions.
   let status = '';
@@ -83,10 +86,10 @@ export async function POST(req: Request) {
     const j: any = await res.json();
     text = (j?.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n').trim();
   } catch {
-    return json({ answer: 'Sorry, I could not answer that just now. You can send your question to the Homeverb team instead.', handoff: true });
+    return json({ answer: 'Sorry, I could not answer that just now. You can send your question to the Homeverb team instead.', handoff: true, articles: suggest() });
   }
   const handoff = /\[\[HANDOFF\]\]/.test(text);
   const answer = text.replace(/\[\[HANDOFF\]\]/g, '').trim() || 'I do not have that. You can send your question to the Homeverb team.';
   try { await sb.rpc('support_record', { p_ip: ipHash, p_q: question, p_a: answer, p_handoff: handoff }); } catch {}
-  return json({ answer, handoff: handoff || !text });
+  return json({ answer, handoff: handoff || !text, articles: suggest() });
 }

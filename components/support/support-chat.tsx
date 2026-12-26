@@ -1,8 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { SITE_URL } from '@/lib/site';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
-type Msg = { role: 'user' | 'assistant'; content: string };
+type Art = { slug: string; title: string };
+type Msg = { role: 'user' | 'assistant'; content: string; articles?: Art[] };
 type Audience = 'agents' | 'brokers' | 'visitors';
 
 const STARTERS: Record<Audience, string[]> = {
@@ -23,7 +26,13 @@ export function SupportChat({ audience }: { audience: Audience }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
   const [formErr, setFormErr] = useState('');
+  const [pageHelp, setPageHelp] = useState<Art[]>([]);
+  const path = usePathname() || '';
   const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || pageHelp.length) return;
+    fetch(`/api/help/suggest?path=${encodeURIComponent(path)}`).then((r) => r.json()).then((j) => setPageHelp(Array.isArray(j?.articles) ? j.articles : [])).catch(() => {});
+  }, [open, path, pageHelp.length]);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy, handoff, sent]);
 
   async function ask(q: string) {
@@ -32,9 +41,9 @@ export function SupportChat({ audience }: { audience: Audience }) {
     const next: Msg[] = [...msgs, { role: 'user', content: text }];
     setMsgs(next); setInput(''); setBusy(true);
     try {
-      const r = await fetch('/api/support', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: next.slice(-8) }) });
+      const r = await fetch('/api/support', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: next.slice(-8), audience }) });
       const j = await r.json().catch(() => null);
-      setMsgs([...next, { role: 'assistant', content: j?.answer || j?.error || 'Sorry, something went wrong.' }]);
+      setMsgs([...next, { role: 'assistant', content: j?.answer || j?.error || 'Sorry, something went wrong.', articles: Array.isArray(j?.articles) ? j.articles : [] }]);
       if (j?.handoff) { setHandoff(true); setForm((f) => ({ ...f, message: f.message || next.filter((m) => m.role === 'user').map((m) => m.content).join('\n') })); }
     } catch {
       setMsgs([...next, { role: 'assistant', content: 'Sorry, I could not reach support just now.' }]);
@@ -75,15 +84,31 @@ export function SupportChat({ audience }: { audience: Audience }) {
                     <li key={s}><button type="button" onClick={() => ask(s)} className="w-full border border-slate-300 bg-white px-3 py-2 text-left text-sm hover:bg-slate-50" style={{ borderRadius: 3 }}>{s}</button></li>
                   ))}
                 </ul>
+                {pageHelp.length > 0 && (
+                  <div className="mt-4">
+                    <p className="mb-1 text-xs font-semibold text-slate-700">Help with this page</p>
+                    {pageHelp.map((a) => <a key={a.slug} href={`${SITE_URL}/help/${a.slug}`} target="_blank" rel="noreferrer" className="block py-1 text-sm text-teal-800 underline">{a.title}</a>)}
+                  </div>
+                )}
+                <a href={`${SITE_URL}/help`} target="_blank" rel="noreferrer" className="mt-3 block text-sm text-teal-800 underline">Browse all help articles</a>
                 <p className="mt-4 text-xs text-slate-500">Do not type passwords or your private feed address here.</p>
               </div>
             )}
             {msgs.map((m, i) => (
-              <div key={i} className={m.role === 'user' ? 'ml-8 bg-slate-100 px-3 py-2' : 'mr-4 whitespace-pre-wrap'} style={{ borderRadius: 3 }}>{m.role === 'assistant' ? linkify(m.content) : m.content}</div>
+              <div key={i} className={m.role === 'user' ? 'ml-8 bg-slate-100 px-3 py-2' : 'mr-4'} style={{ borderRadius: 3 }}>
+                <div className="whitespace-pre-wrap">{m.role === 'assistant' ? linkify(m.content) : m.content}</div>
+                {m.role === 'assistant' && m.articles && m.articles.length > 0 && (
+                  <div className="mt-2 border-t border-slate-200 pt-2 text-[13px]">
+                    <p className="mb-1 text-slate-500">Help articles that may answer this</p>
+                    {m.articles.map((a) => <a key={a.slug} href={`${SITE_URL}/help/${a.slug}`} target="_blank" rel="noreferrer" className="block py-0.5 text-teal-800 underline">{a.title}</a>)}
+                  </div>
+                )}
+              </div>
             ))}
             {busy && <p className="text-slate-500">Looking that up…</p>}
             {handoff && !sent && (
               <form onSubmit={sendRequest} className="space-y-2 border-t border-slate-200 pt-3">
+                {(() => { const last = [...msgs].reverse().find((m) => m.role === 'assistant' && m.articles && m.articles.length); return last ? <p className="text-xs text-slate-600">Check the help articles above first. If they do not answer it, send it to the team.</p> : null; })()}
                 <p className="font-medium text-slate-900">Send this to the Homeverb team</p>
                 <input className={field} style={{ borderRadius: 3 }} placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 <input className={field} style={{ borderRadius: 3 }} type="email" required placeholder="Your email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />

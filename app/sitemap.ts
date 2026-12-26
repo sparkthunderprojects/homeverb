@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getOutcodeSummary } from '@/lib/sold-store';
+import { HELP_ARTICLES } from '@/lib/help/articles';
 
 import { SITE_URL } from '@/lib/site';
 export const runtime = 'edge';
@@ -33,6 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(brokerFirms.data || []).map((a: any) => ({ url: `${BASE}/brokers/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.6 })),
     ...(brokerPeople.data || []).filter((a: any) => a.brokers?.status === 'approved' && ['active', 'comped', 'past_due'].includes(a.brokers?.listing_status)).map((a: any) => ({ url: `${BASE}/mortgage-advisers/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.5 })),
     ...(people.data || []).map((a: any) => ({ url: `${BASE}/agents/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.6 })),
+    { url: `${BASE}/help`, lastModified: now, priority: 0.5 },
+    ...HELP_ARTICLES.map((a) => ({ url: `${BASE}/help/${a.slug}`, lastModified: now, priority: 0.4 })),
     ...(guides.data || []).map((a: any) => ({ url: `${BASE}/guides/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.7 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/sold-prices/area/${o}`, lastModified: now, priority: 0.5 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/area/${o}`, lastModified: now, priority: 0.5 })),
