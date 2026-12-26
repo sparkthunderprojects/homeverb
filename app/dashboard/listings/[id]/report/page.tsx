@@ -7,6 +7,8 @@ import { VendorReport, type VendorReportData } from '@/components/report/vendor-
 import { PrintButton } from '@/components/report/print-button';
 import { CopyField } from '@/components/dashboard/copy-field';
 import { SITE_URL } from '@/lib/site';
+import { VendorUpdates } from '@/components/dashboard/vendor-updates';
+import { VendorNotes } from '@/components/report/vendor-notes';
 
 export default async function ReportPage({ params, searchParams }: { params: { id: string }; searchParams: { days?: string } }) {
   const supabase = await createSupabaseServerClient();
@@ -19,6 +21,7 @@ export default async function ReportPage({ params, searchParams }: { params: { i
   const days = [7, 30, 90].includes(Number(searchParams.days)) ? Number(searchParams.days) : 30;
   const { data: token } = await supabase.rpc('get_report_token', { p_property: p.id });
   const { data } = token ? await supabase.rpc('vendor_report_by_token', { p_token: token, p_days: days }) : { data: null };
+  const { data: notes } = token ? await supabase.rpc('vendor_updates_by_token', { p_token: token }) : { data: [] };
   if (!data) notFound();
   return (
     <div className="min-h-screen bg-slate-50">
@@ -34,7 +37,8 @@ export default async function ReportPage({ params, searchParams }: { params: { i
             <PrintButton />
           </div>
         </div>
-        <div className="border border-slate-200"><VendorReport r={data as VendorReportData} /></div>
+        <div className="border border-slate-200"><VendorReport r={data as VendorReportData}><VendorNotes notes={(notes as any[]) || []} /></VendorReport></div>
+        <VendorUpdates propertyId={p.id} agencyId={au.agent_id} />
       </main>
     </div>
   );
