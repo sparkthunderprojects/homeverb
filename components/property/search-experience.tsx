@@ -48,7 +48,7 @@ export function SearchExperience({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [view, setView] = useState<ViewMode>('list');
+  const [view, setView] = useState<ViewMode>(searchParams.get('view') === 'map' ? 'map' : 'list');
   const [mobilePane, setMobilePane] = useState<'list' | 'map'>('list');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [areaIds, setAreaIds] = useState<string[] | null>(null);

@@ -20,6 +20,7 @@ const navLinks = [
   { href: '/admin/support', label: 'Support' },
   { href: '/admin/outreach', label: 'Outreach' },
   { href: '/admin/concierge', label: 'Concierge' },
+  { href: '/admin/places', label: 'Places' },
   { href: '/admin/users', label: 'Users' },
 ];
 
