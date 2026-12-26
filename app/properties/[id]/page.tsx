@@ -33,6 +33,7 @@ import { RentalYield } from '@/components/property/rental-yield';
 import { ListingTabs } from '@/components/property/listing-tabs';
 import { loadMortgageData } from '@/lib/mortgage-data';
 import { ShareBar } from '@/components/property/share-bar';
+import { NextSteps } from '@/components/property/next-steps-server';
 import { MapView } from '@/components/property/map-view';
 import { PropertyStrip } from '@/components/property/property-strip';
 import { MobileContactBar } from '@/components/property/mobile-contact-bar';
@@ -226,6 +227,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                 <MapView properties={mapProps} minimal />
               </div>
             </div>
+            {isSale && <Suspense fallback={null}><NextSteps postcode={property.postcode} lat={property.latitude ?? null} lng={property.longitude ?? null} /></Suspense>}
               </>) },
               { id: 'price', label: 'Price & value', content: (<>
             <PriceHistory history={history || []} listingType={property.listing_type} price={property.price} achieved={property.achieved_price ?? null} achievedOn={property.achieved_on ?? null} ratio={ratio} />
