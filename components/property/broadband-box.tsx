@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { lookupPostcodeWithFallback } from '@/lib/postcodes';
 import { Globe, Video, Tv, Gamepad2, MonitorPlay, DownloadCloud, Users } from 'lucide-react';
 
 type Tier = 'sf' | 'uf' | 'gig';
@@ -77,10 +78,10 @@ export function BroadbandBox({ postcode }: { postcode: string | null | undefined
 
     Promise.all([
       fetch('/broadband/la.json').then((r) => (r.ok ? r.json() : null)),
-      fetch(`https://api.postcodes.io/postcodes/${compact}`).then((r) => r.json()),
+      lookupPostcodeWithFallback(compact),
     ])
       .then(([la, pj]) => {
-        const code = pj?.result?.codes?.admin_district;
+        const code = pj?.laCode;
         const row = la && code ? la[code] : null;
         if (!cancelled && row) setCouncil({ name: row[0], sf: row[1], uf: row[2], gig: row[3] });
       })

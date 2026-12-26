@@ -7,6 +7,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { gbp } from '@/lib/sold-utils';
+import { lookupOutcode, lookupPostcodeWithFallback } from '@/lib/postcodes';
 import { HPI_ATTRIBUTION, LEVEL_LABEL, monthLabel, pct, pctClass } from '@/lib/hpi-utils';
 
 export const metadata: Metadata = {
@@ -20,11 +21,15 @@ const POSTCODE = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*(\d[A-Za-z]{2})?$/;
 async function areaFromPostcode(q: string): Promise<{ code?: string; name?: string } | null> {
   try {
     const compact = q.replace(/\s+/g, '');
-    const full = compact.length > 4;
-    const r = await fetch(`https://api.postcodes.io/${full ? 'postcodes' : 'outcodes'}/${encodeURIComponent(compact)}`);
+    if (compact.length > 4) {
+      const h = await lookupPostcodeWithFallback(compact);
+      return h ? { code: h.laCode || undefined, name: h.laName || undefined } : null;
+    }
+    const o = await lookupOutcode(compact);
+    if (o) return { name: o.laName || undefined };
+    const r = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(compact)}`);
     if (!r.ok) return null;
     const j: any = await r.json();
-    if (full) return { code: j.result?.codes?.admin_district, name: j.result?.admin_district };
     return { name: j.result?.admin_district?.[0] };
   } catch {
     return null;

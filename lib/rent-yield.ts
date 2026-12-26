@@ -1,4 +1,5 @@
 import rents from '../public/rents/index.json';
+import { lookupPostcode } from '@/lib/postcodes';
 
 /** One local authority from the ONS Price Index of Private Rents (see scripts/build-rent-data.py). */
 type Rec = { n: string; m: string; a: number | null; b: (number | null)[]; t: (number | null)[] };
@@ -42,6 +43,8 @@ export async function authorityCode(p: Where): Promise<string | null> {
   let lat = p.latitude ?? null;
   let lng = p.longitude ?? null;
   if (compact.length >= 5) {
+    const local = await lookupPostcode(compact);
+    if (local?.laCode) return local.laCode;
     const pj = await getJson(`https://api.postcodes.io/postcodes/${encodeURIComponent(compact)}`);
     const code = pj?.result?.codes?.admin_district;
     if (code) return code;

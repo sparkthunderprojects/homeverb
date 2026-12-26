@@ -36,7 +36,7 @@ export default async function PostcodePage({ params }: { params: { pc: string } 
     <div className="min-h-screen bg-slate-50">
       <PublicNav />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <nav className="mb-3 text-sm text-slate-500"><Link href="/sold-prices" className="font-medium text-teal-700 hover:underline">Sold prices</Link> / <Link href={`/sold-prices?q=${out}`} className="hover:underline">{out}</Link> / <span className="text-slate-800">{pc}</span></nav>
+        <nav className="mb-3 text-sm text-slate-500"><Link href="/sold-prices" className="font-medium text-teal-700 hover:underline">Sold prices</Link> / <Link href={`/sold-prices?q=${out}`} className="hover:underline">{out}</Link> / <span className="text-slate-800">{pc}</span> · <Link href={`/postcode/${pc.replace(' ', '')}`} className="font-medium text-teal-700 hover:underline">Everything in {pc}</Link></nav>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sold house prices in {pc}</h1>
         <p className="mt-1 text-sm text-slate-500">{props.length} {props.length === 1 ? 'property' : 'properties'}, {all.length} sales. Median {gbp(summary.median)}.</p>
         <div className="my-5"><SoldFilters /></div>

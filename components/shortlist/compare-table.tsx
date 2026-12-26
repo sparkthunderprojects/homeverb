@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { formatPrice } from '@/lib/property-utils';
+import { lookupManyWithFallback } from '@/lib/postcodes';
 import { milesBetween, nearestPlaces, walkMinutes } from '@/lib/places';
 
 export type CompareProp = {
@@ -31,8 +32,7 @@ export function CompareTable({ props }: { props: CompareProp[] }) {
       const pcs = Array.from(new Set(props.map((p) => compact(p.postcode)).filter((c) => c.length >= 5)));
       const councilP: Promise<Record<string, CouncilRec> | null> = fetch('/council-tax/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
       const codesP: Promise<Record<string, string | undefined>> = pcs.length
-        ? fetch('https://api.postcodes.io/postcodes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postcodes: pcs }) })
-            .then((r) => r.json()).then((j) => Object.fromEntries((j.result || []).map((x: any) => [compact(x.query), x.result?.codes?.admin_district]))).catch(() => ({}))
+        ? lookupManyWithFallback(pcs).then((m) => Object.fromEntries(Array.from(m.entries()).map(([k, v]) => [k, v.laCode || undefined]))).catch(() => ({}))
         : Promise.resolve({});
       const [council, codes] = await Promise.all([councilP, codesP]);
       const districts = Array.from(new Set(pcs.map((c) => c.slice(0, -3))));

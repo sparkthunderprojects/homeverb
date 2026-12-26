@@ -1,3 +1,4 @@
+import { lookupOutcode, lookupPostcodeWithFallback } from '@/lib/postcodes';
 export type PriceFields = {
   price: number | null;
   display_price: string | null;
@@ -75,10 +76,17 @@ export async function geocodeUK(q: string): Promise<{ lat: number; lng: number }
     if (isPostcode) {
       const compact = term.replace(/\s+/g, '');
       const full = compact.length > 4;
-      const r = await fetch(`https://api.postcodes.io/${full ? 'postcodes' : 'outcodes'}/${encodeURIComponent(compact)}`);
-      if (r.ok) {
-        const j: any = await r.json();
-        if (j.result?.latitude) return { lat: j.result.latitude, lng: j.result.longitude };
+      if (full) {
+        const hit = await lookupPostcodeWithFallback(compact);
+        if (hit) return { lat: hit.lat, lng: hit.lng };
+      } else {
+        const hit = await lookupOutcode(compact);
+        if (hit) return { lat: hit.lat, lng: hit.lng };
+        const r = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(compact)}`);
+        if (r.ok) {
+          const j: any = await r.json();
+          if (j.result?.latitude) return { lat: j.result.latitude, lng: j.result.longitude };
+        }
       }
     }
     const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(term)}&limit=8`);

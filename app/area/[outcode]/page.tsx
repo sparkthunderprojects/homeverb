@@ -10,6 +10,7 @@ import { gbp, titleCase } from '@/lib/sold-utils';
 import { SITE_URL } from '@/lib/site';
 import { milesBetween, nearestPlaces, placesInBounds, walkMinutes } from '@/lib/places';
 import { pct, pctClass } from '@/lib/hpi-utils';
+import { lookupOutcode } from '@/lib/postcodes';
 
 const OUT = /^[A-Z]{1,2}[0-9][A-Z0-9]?$/;
 const day = { next: { revalidate: 86400 } } as RequestInit;
@@ -40,13 +41,14 @@ export default async function AreaGuide({ params }: { params: { outcode: string 
   if (!meta) notFound();
   const sales = toSales(meta.recent);
   const samplePc = sales[0]?.pc;
-  const [geo, pcj] = await Promise.all([
+  const oc = await lookupOutcode(o);
+  const [geo, pcj] = oc ? [null, null] : await Promise.all([
     json<{ result?: { latitude: number; longitude: number; admin_district: string[]; country: string[] } }>(`https://api.postcodes.io/outcodes/${o}`),
     samplePc ? json<{ result?: { codes?: { admin_district?: string } } }>(`https://api.postcodes.io/postcodes/${encodeURIComponent(samplePc.replace(/\s+/g, ''))}`) : Promise.resolve(null),
   ]);
-  const lat = geo?.result?.latitude, lng = geo?.result?.longitude;
-  const laName = geo?.result?.admin_district?.[0] || null;
-  const laCode = pcj?.result?.codes?.admin_district || null;
+  const lat = oc?.lat ?? geo?.result?.latitude, lng = oc?.lng ?? geo?.result?.longitude;
+  const laName = oc?.laName || geo?.result?.admin_district?.[0] || null;
+  const laCode = oc?.laCode || pcj?.result?.codes?.admin_district || null;
   const sb = createPublicClient();
 
   const [homes, hpi, unis, council, bb, stations, schoolsAll] = await Promise.all([

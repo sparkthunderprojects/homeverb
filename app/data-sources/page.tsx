@@ -27,7 +27,7 @@ export default function DataSources() {
         <li><b>Base maps and cycling map:</b> © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors, available under the Open Database Licence. Cycle routes are drawn with CyclOSM.</li>
         <li><b>Satellite view:</b> imagery © Esri and its data providers.</li>
         <li><b>Supermarkets:</b> shop locations come from OpenStreetMap contributors and can be incomplete or out of date.</li>
-        <li><b>Postcodes and places:</b> postcode and place lookups use <a href="https://postcodes.io" rel="noopener noreferrer">postcodes.io</a>. Contains OS data © Crown copyright and database right; contains Royal Mail data © Royal Mail copyright and database right; contains National Statistics data © Crown copyright and database right.</li>
+        <li><b>Postcodes and places:</b> postcode positions and council areas come from the ONS Postcode Directory (February 2025), held by Homeverb. Place names, and postcodes created since that file, are looked up on <a href="https://postcodes.io" rel="noopener noreferrer">postcodes.io</a>. Contains OS data © Crown copyright and database right; contains Royal Mail data © Royal Mail copyright and database right; contains National Statistics data © Crown copyright and database right.</li>
       </ul>
 
       <h2>Area information</h2>

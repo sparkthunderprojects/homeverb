@@ -1,5 +1,6 @@
 'use client';
 
+import { lookupPostcodeWithFallback } from '@/lib/postcodes';
 import { bumpPublicData } from '@/lib/revalidate';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -73,8 +74,8 @@ export function CommercialListingForm({
       if (pc && (!editing || pc !== s(p?.postcode).toUpperCase())) {
         lat = null; lng = null;
         try {
-          const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc.replace(/\s+/g, ''))}`);
-          if (r.ok) { const j = await r.json(); lat = j.result?.latitude ?? null; lng = j.result?.longitude ?? null; }
+          const h = await lookupPostcodeWithFallback(pc);
+          lat = h?.lat ?? null; lng = h?.lng ?? null;
         } catch {}
       }
       const sqft = num(f.floor_area_sqft);

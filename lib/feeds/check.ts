@@ -1,5 +1,6 @@
 import { unzipSync } from 'fflate';
 import { decodeText, parseBlm, mapRow } from '@/lib/feeds/blm';
+import { lookupManyWithFallback } from '@/lib/postcodes';
 
 export type CheckIssue = { level: 'error' | 'warning' | 'info'; text: string; fix?: string; examples?: string[] };
 export type CheckReport = {
@@ -26,18 +27,8 @@ const eg = (a: string[], n = 5) => a.slice(0, n);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 async function lookupPostcodes(codes: string[]): Promise<Set<string>> {
-  const ok = new Set<string>();
-  const batches: string[][] = [];
-  for (let i = 0; i < codes.length; i += 100) batches.push(codes.slice(i, i + 100));
-  await Promise.all(batches.map(async (batch) => {
-    try {
-      const r = await fetch('https://api.postcodes.io/postcodes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postcodes: batch }), signal: AbortSignal.timeout(8000) });
-      if (!r.ok) return;
-      const j = (await r.json()) as { result?: { query: string; result: unknown | null }[] };
-      for (const it of j.result || []) if (it.result) ok.add(pc(it.query));
-    } catch {}
-  }));
-  return ok;
+  const hits = await lookupManyWithFallback(codes.map((c) => c.toUpperCase().replace(/\s+/g, '')));
+  return new Set(Array.from(hits.values()).map((h) => pc(h.pc)));
 }
 
 /** Reads a feed file the way the importer does, and reports what would happen. Saves nothing. */

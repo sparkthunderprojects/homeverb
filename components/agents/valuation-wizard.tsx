@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { haversineMiles } from '@/lib/property-utils';
+import { lookupPostcodeWithFallback } from '@/lib/postcodes';
 import { FormNotice } from '@/components/ui/form-notice';
 
 const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
@@ -31,10 +32,9 @@ export function ValuationWizard({ initialPostcode = '', rentCheck }: { initialPo
     if (clean.length < 5) return setErr('Please enter your full postcode, for example BL4 7NS.');
     setLooking(true);
     try {
-      const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`);
-      const j: any = await r.json();
-      const la = j?.result?.latitude, ln = j?.result?.longitude;
-      if (la == null) { setLooking(false); return setErr('We could not find that postcode.'); }
+      const hit = await lookupPostcodeWithFallback(clean);
+      const la = hit?.lat ?? null, ln = hit?.lng ?? null;
+      if (la == null || ln == null) { setLooking(false); return setErr('We could not find that postcode.'); }
       const d = 10 / 69;
       const dl = d / Math.max(0.2, Math.cos((la * Math.PI) / 180));
       const { data } = await createSupabaseBrowserClient()

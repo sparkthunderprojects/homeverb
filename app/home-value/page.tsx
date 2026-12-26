@@ -8,6 +8,7 @@ import { LineChart } from '@/components/hpi/line-chart';
 import { getSectorRaw, parseQuery, pcSlug, toSales } from '@/lib/sold-store';
 import { PROPERTY_TYPES, gbp, niceDate, soldAddress } from '@/lib/sold-utils';
 import { HPI_ATTRIBUTION, monthLabel, pct } from '@/lib/hpi-utils';
+import { lookupPostcodeWithFallback } from '@/lib/postcodes';
 
 export const metadata: Metadata = {
   title: "What's my home worth? Free price estimate | Homeverb",
@@ -18,9 +19,8 @@ const IDX: Record<string, string> = { D: 'detached_index', S: 'semi_detached_ind
 
 async function areaFor(pc: string) {
   try {
-    const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pcSlug(pc))}`, { next: { revalidate: 86400 } } as RequestInit);
-    const j: any = await r.json();
-    return { code: j.result?.codes?.admin_district as string | undefined, name: j.result?.admin_district as string | undefined };
+    const h = await lookupPostcodeWithFallback(pcSlug(pc));
+    return { code: (h?.laCode || undefined) as string | undefined, name: (h?.laName || undefined) as string | undefined };
   } catch { return { code: undefined, name: undefined }; }
 }
 
