@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { bumpPublicData } from '@/lib/revalidate';
 import { PLACE_SECTIONS, type PlaceProfile } from '@/lib/places-profile';
 
 /** Read, fix, approve or send back one place profile. Approving re-runs the checks on the current text. */
@@ -21,6 +22,7 @@ export function PlaceReview({ place }: { place: PlaceProfile }) {
     const { error } = await sb.from('place_profiles').update({ summary, sections }).eq('slug', place.slug);
     if (error) { setMsg('Could not save.'); setBusy(false); return false; }
     const { data } = await sb.rpc('place_profile_check', { p_slug: place.slug });
+    bumpPublicData();
     setProblems((data as any)?.problems || []);
     setMsg((data as any)?.ok ? 'Saved. All checks pass.' : 'Saved. Some checks fail, see the list.');
     setBusy(false); return true;
@@ -31,6 +33,7 @@ export function PlaceReview({ place }: { place: PlaceProfile }) {
     const { error } = await sb.rpc('admin_place_decide', { p_slug: place.slug, p_action: action, p_note: withNote ? note : null });
     setBusy(false);
     if (error) { setMsg(error.message.replace(/^Checks failed: /, 'Cannot approve yet: ')); return; }
+    bumpPublicData();
     router.push('/admin/places'); router.refresh();
   };
   const area = 'w-full border border-slate-300 bg-white p-2 text-sm leading-relaxed';
