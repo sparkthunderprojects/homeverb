@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
@@ -68,6 +69,7 @@ export function ProgressionBoard({ agencyId, rows: initial, options }: { agencyI
         </button>
         {isOpen && (
           <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
+            <p className="text-xs"><Link href={`/dashboard/progression/${r.property_id}`} className="font-semibold text-teal-700 hover:underline">View sale timeline</Link></p>
             <label className="block text-xs font-semibold text-slate-600">Stage
               <select className={`${field} mt-1`} value={r.stage} onChange={(e) => patch(r.property_id, { stage: e.target.value }, true)}>{STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
             <div className="grid grid-cols-2 gap-2">
