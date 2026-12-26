@@ -58,6 +58,7 @@ export default async function ConveyancerPage({ params }: { params: { slug: stri
             <p className="mt-1 text-slate-700">{reg.label}{c.regulator_number ? `, number ${c.regulator_number}` : ''}</p>
             <p className="mt-1 text-xs text-slate-500">{c.verified ? 'Homeverb checked this number against the regulator\'s register when the firm was listed. Check the register again before you instruct.' : 'This number was given by the firm and has not been checked by Homeverb.'}</p>
             {reg.href && <p className="mt-1"><a className="text-teal-700 hover:underline" href={reg.href} target="_blank" rel="noopener noreferrer">Check the register</a></p>}
+            <p className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-600">Work at this firm? <Link href={`/conveyancers/claim/${c.slug}`} className="font-semibold text-teal-700 hover:underline">Claim this page</Link> to correct its details.</p>
           </aside>
         </div>
         <p className="mt-6 text-xs text-slate-500">{CONVEYANCER_NOTE}</p>

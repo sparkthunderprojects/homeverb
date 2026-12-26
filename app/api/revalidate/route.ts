@@ -9,12 +9,13 @@ export async function POST() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 });
-  const [{ data: au }, { data: bu }, { data: pa }] = await Promise.all([
+  const [{ data: au }, { data: bu }, { data: pa }, { data: cu }] = await Promise.all([
     supabase.from('agent_users').select('id').eq('id', user.id).maybeSingle(),
     supabase.from('broker_users').select('id').eq('id', user.id).maybeSingle(),
     supabase.from('platform_admins').select('id').eq('id', user.id).maybeSingle(),
+    supabase.from('conveyancer_users').select('user_id').eq('user_id', user.id).limit(1).maybeSingle(),
   ]);
-  if (!au && !bu && !pa) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });
+  if (!au && !bu && !pa && !cu) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });
   const bucket = imagesBucket();
   if (!bucket) return NextResponse.json({ ok: true, note: 'no store' });
   const prev = await bucket.get('_cache/version').then((o) => (o ? o.text() : '')).catch(() => '');
