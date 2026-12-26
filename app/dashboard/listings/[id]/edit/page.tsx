@@ -53,7 +53,7 @@ export default async function EditListingPage({ params }: { params: { id: string
         <p className="mb-6 text-sm text-slate-600">{p.address_line_1}, {p.town} {p.postcode}</p>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y py-3 text-sm ag-rule">
           <p className="text-slate-700">{p.status === 'available' ? (waiting > 0 ? <><span className="font-semibold text-slate-900">{waiting} saved search{waiting === 1 ? '' : 'es'}</span> on Homeverb match this home.</> : 'No saved searches match this home yet. Buyers who save a search are emailed when a match is listed.') : 'Saved-search matches show for homes that are available.'}</p>
-          <Link href={`/dashboard/listings/${p.id}/report`} className="font-semibold text-teal-800 underline-offset-4 hover:underline">Vendor report</Link>
+          <span className="flex gap-4"><Link href={`/dashboard/listings/${p.id}/brochure`} className="font-semibold text-teal-800 underline-offset-4 hover:underline">Brochure and posts</Link><Link href={`/dashboard/listings/${p.id}/report`} className="font-semibold text-teal-800 underline-offset-4 hover:underline">Vendor report</Link></span>
         </div>
         <EditListingForm property={p} images={(p.property_images || []).slice().sort((a: any, b: any) => a.position - b.position)} agencyId={au.agent_id} profiles={profiles || []} />
       </main>

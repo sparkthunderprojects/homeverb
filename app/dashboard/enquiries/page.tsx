@@ -17,6 +17,7 @@ export default async function EnquiriesPage() {
   const label = new Map((ps || []).map((p: any) => [p.id, [p.address_line_1, p.town, p.postcode].filter(Boolean).join(', ')]));
   const rows: EnquiryRow[] = (enq || []).map((e: any) => ({ ...e, propertyLabel: label.get(e.property_id) || 'a listing', contactName: e.agent_profiles?.full_name ?? null }));
 
+  const { data: ag } = await supabase.from('agents').select('name').eq('id', au.agent_id).maybeSingle();
   const { data: st } = await supabase.rpc('agent_response_stats', { p_agent: au.agent_id });
   const s = Array.isArray(st) ? st[0] : st;
   const open = rows.filter((r) => !r.responded_at).length;
@@ -32,7 +33,7 @@ export default async function EnquiriesPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Typical reply time</p><p className="text-2xl font-bold text-slate-900">{s?.median_hours != null ? `${s.median_hours} h` : '—'}</p></div>
         </div>
         <p className="mb-5 mt-3 text-xs text-slate-500">Once you have replied to 3 enquiries, buyers see a &ldquo;typically replies in…&rdquo; note on your listings. Replying from here or marking an enquiry as replied is what records it.</p>
-        <EnquiryRows rows={rows} />
+        <EnquiryRows rows={rows} agencyId={au.agent_id} agencyName={ag?.name || ''} />
       </main>
     </div>
   );

@@ -5,6 +5,7 @@ import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { ReferToBroker } from '@/components/property/refer-to-broker';
 import { STAGES } from '@/lib/completeness';
+import { fillTemplate } from '@/lib/reply-templates';
 import { MORTGAGES, POSITIONS, TIMEFRAMES, labelOf, readyToMove } from '@/lib/buyer-profile';
 
 export type EnquiryRow = { id: string; property_id: string | null; name: string; email: string; phone: string | null; message: string; kind: string; status: string; created_at: string; responded_at: string | null; propertyLabel: string; agent_note?: string | null; contactName?: string | null; buyer_position?: string | null; mortgage_status?: string | null; move_timeframe?: string | null };
@@ -12,11 +13,39 @@ export type EnquiryRow = { id: string; property_id: string | null; name: string;
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const stageOf = (r: EnquiryRow) => (STAGES.some((s) => s.key === r.status) ? r.status : r.responded_at ? 'replied' : 'new');
 
-export function EnquiryRows({ rows: initial }: { rows: EnquiryRow[] }) {
+export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: EnquiryRow[]; agencyId: string; agencyName: string }) {
   const [rows, setRows] = useState(initial.map((r) => ({ ...r, status: stageOf(r) })));
   const [filter, setFilter] = useState<string>('all');
   const [err, setErr] = useState('');
   const sb = () => createSupabaseBrowserClient();
+  const [templates, setTemplates] = useState<{ id: string; title: string; body: string }[] | null>(null);
+  const [msg, setMsg] = useState('');
+  const loadTemplates = async () => {
+    if (templates) return;
+    const { data } = await sb().from('reply_templates').select('id, title, body').eq('agency_id', agencyId).order('title').limit(100);
+    setTemplates((data as any[]) || []);
+  };
+  const useTemplate = (r: EnquiryRow, id: string) => {
+    const t = (templates || []).find((x) => x.id === id);
+    if (!t) return;
+    const body = fillTemplate(t.body, { name: r.name, address: r.propertyLabel, agency: agencyName });
+    window.location.href = `mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}&body=${encodeURIComponent(body)}`;
+    if (r.status === 'new') setStage(r.id, 'replied');
+  };
+  const remind = async (r: EnquiryRow, days: number) => {
+    setErr(''); setMsg('');
+    const due = new Date(Date.now() + days * 86400000);
+    const key = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+    const { error } = await sb().from('agent_tasks').insert({ agency_id: agencyId, title: `Follow up with ${r.name}`.slice(0, 200), notes: r.propertyLabel.slice(0, 500), due_date: key, link_type: 'enquiry', link_id: r.id });
+    if (error) return setErr('Could not set that reminder. Please try again.');
+    setMsg(`Reminder set for ${due.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}. You will find it under Tasks.`);
+  };
+  const saveContact = async (r: EnquiryRow) => {
+    setErr(''); setMsg('');
+    const { error } = await sb().from('agent_contacts').insert({ agency_id: agencyId, kind: 'buyer', name: r.name.slice(0, 120), email: r.email.slice(0, 200), phone: r.phone ? r.phone.slice(0, 40) : null, notes: `Enquired about ${r.propertyLabel}`.slice(0, 2000) });
+    if (error) return setErr('Could not save that contact. Please try again.');
+    setMsg(`${r.name} saved to Contacts.`);
+  };
 
   const setStage = async (id: string, stage: string) => {
     setErr('');
@@ -48,6 +77,7 @@ export function EnquiryRows({ rows: initial }: { rows: EnquiryRow[] }) {
         ))}
       </div>
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
+      {msg && <p className="mb-3 text-sm text-teal-800">{msg}</p>}
       <ul className="space-y-3">
         {shown.map((r) => (
           <li key={r.id} className={`rounded-xl border bg-white p-4 ${r.status === 'new' ? 'border-teal-300' : 'border-slate-200'}`}>
@@ -71,6 +101,14 @@ export function EnquiryRows({ rows: initial }: { rows: EnquiryRow[] }) {
               <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}`} onClick={() => r.status === 'new' && setStage(r.id, 'replied')} className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-1.5 font-semibold text-white"><Mail className="h-4 w-4" /> Reply</a>
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"><Phone className="h-4 w-4" /> {r.phone}</a>}
               <ReferToBroker enquiryId={r.id} buyerName={r.name} />
+              <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => useTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
+                <option value="">{templates && templates.length === 0 ? 'No templates yet' : 'Reply with a template'}</option>
+                {(templates || []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+              <select value="" onChange={(e) => e.target.value && remind(r, Number(e.target.value))} aria-label="Remind me to follow up" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
+                <option value="">Remind me</option><option value="1">Tomorrow</option><option value="2">In 2 days</option><option value="7">In a week</option>
+              </select>
+              <button type="button" onClick={() => saveContact(r)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">Save contact</button>
             </div>
             <textarea defaultValue={r.agent_note || ''} onBlur={(e) => saveNote(r.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note (only your team sees this)" className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
           </li>
