@@ -166,3 +166,14 @@ html[data-agent-theme='dark'] .agent-scope {
 .hv-place-pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 9999px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; }
 
 .hv-jobs-pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 9999px; background: #7c3aed; color: #fff; font: 700 12px system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); cursor: pointer; }
+
+/* Slim, quiet scrollbars for the agent and admin areas */
+.hv-sidebar nav, .hv-sidebar, aside.admin-aside, aside[class*="bg-[#0c1a1c]"] { scrollbar-width: thin; scrollbar-color: #2a5154 transparent; }
+.hv-sidebar nav::-webkit-scrollbar, aside[class*="bg-[#0c1a1c]"]::-webkit-scrollbar { width: 6px; }
+.hv-sidebar nav::-webkit-scrollbar-thumb, aside[class*="bg-[#0c1a1c]"]::-webkit-scrollbar-thumb { background: #2a5154; border-radius: 3px; }
+.hv-sidebar nav::-webkit-scrollbar-track, aside[class*="bg-[#0c1a1c]"]::-webkit-scrollbar-track { background: transparent; }
+body:has(.hv-sidebar), body:has(aside[class*="bg-[#0c1a1c]"]) { scrollbar-width: thin; scrollbar-color: #b9c4c6 #f4f6f8; }
+body:has(.hv-sidebar)::-webkit-scrollbar, html:has(.hv-sidebar)::-webkit-scrollbar { width: 10px; }
+html:has(.hv-sidebar), html:has(aside[class*="bg-[#0c1a1c]"]) { scrollbar-width: thin; scrollbar-color: #b9c4c6 #f4f6f8; }
+html:has(.hv-sidebar)::-webkit-scrollbar-thumb { background: #b9c4c6; border-radius: 3px; border: 2px solid #f4f6f8; }
+html:has(.hv-sidebar)::-webkit-scrollbar-track { background: #f4f6f8; }
