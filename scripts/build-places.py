@@ -187,17 +187,17 @@ def write_school_files():
 def stations(path):
     import pandas as pd
     df = pd.read_csv(path, usecols=['CommonName', 'StopType', 'Longitude', 'Latitude', 'Status'], low_memory=False)
-    df = df[(df.Status == 'active') & df.StopType.isin(['RSE', 'TMU', 'MET', 'PLT'])].dropna(subset=['Latitude', 'Longitude'])
+    df = df[(df.Status == 'active') & df.StopType.isin(['RSE', 'RLY', 'TMU', 'MET', 'PLT'])].dropna(subset=['Latitude', 'Longitude'])
     def kind(r):
-        if r.StopType == 'RSE': return 'rail'
+        if r.StopType in ('RSE', 'RLY'): return 'rail'
         if r.StopType == 'PLT': return 'tram'
         return 'underground' if 'Underground' in r.CommonName else 'tram'
     df['kind'] = df.apply(kind, axis=1)
-    # RSE and TMU are station entrances: keep one point per station name per kind
+    # RSE and TMU are station entrances and RLY is the station itself (some big stations only have an active RLY record, for example Bolton and Manchester Piccadilly): keep one point per station name per kind
     merged = {}
     for r in df.itertuples():
         name = re.sub(r'\s+', ' ', r.CommonName.strip())
-        key = (r.kind, name.lower())
+        key = (r.kind, re.sub(r'\s+(rail |underground )?station$', '', name.lower()))
         merged.setdefault(key, []).append((r.Latitude, r.Longitude, name))
     n = 0
     for (k, _), pts in merged.items():
@@ -209,7 +209,8 @@ def stations(path):
             else: clusters.append([(lat, lng, name)])
         for c in clusters:
             lat = sum(p[0] for p in c) / len(c); lng = sum(p[1] for p in c) / len(c)
-            put('stations', lat, lng, [c[0][2], k]); n += 1
+            shown = next((p[2] for p in c if p[2].lower().endswith('rail station')), c[0][2])
+            put('stations', lat, lng, [shown, k]); n += 1
     print('stations', n)
 
 # ---------- NHS ----------
@@ -300,10 +301,12 @@ if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument('gias', nargs='?'); ap.add_argument('naptan', nargs='?'); ap.add_argument('--dentists-only', action='store_true', help='rebuild only the dentist layer and leave every other kind as it is')
-    ap.add_argument('--schools-only', action='store_true', help='leave stations, GPs, hospitals and dentists as they are'); ap.add_argument('--scotland'); ap.add_argument('--wales'); ap.add_argument('--ni')
+    ap.add_argument('--stations-only', action='store_true', help='rebuild only the stations layer'); ap.add_argument('--schools-only', action='store_true', help='leave stations, GPs, hospitals and dentists as they are'); ap.add_argument('--scotland'); ap.add_argument('--wales'); ap.add_argument('--ni')
     a = ap.parse_args()
     if a.dentists_only:
         dentists(); write(); sys.exit(0)
+    if a.stations_only:
+        stations(a.naptan); write(); sys.exit(0)
     england(a.gias)
     if a.scotland: scotland(a.scotland)
     if a.wales: wales(a.wales)
