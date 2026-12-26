@@ -16,6 +16,7 @@ const navLinks = [
   { href: '/admin/broker-plans', label: 'Broker plans' },
   { href: '/admin/schools', label: 'Schools' },
   { href: '/admin/sms', label: 'SMS' },
+  { href: '/admin/conveyancers', label: 'Conveyancers' },
   { href: '/admin/support', label: 'Support' },
   { href: '/admin/users', label: 'Users' },
 ];
