@@ -5,7 +5,7 @@ export function HomeverbLogo({ className, tone = 'dark', height = 32 }: { classN
     <img
       src={tone === 'light' ? '/logo-light.png' : '/logo.png'}
       alt="Homeverb"
-      width={Math.round(height * 6.19)}
+      width={Math.round(height * 6.05)}
       height={height}
       className={className}
       style={{ height, width: 'auto' }}
