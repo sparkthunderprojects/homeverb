@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
-export type Control = { key: string; label: string; help?: string; kind: 'switch' | 'text' | 'number' | 'area'; value: string; placeholder?: string };
+export type Control = { key: string; label: string; help?: string; kind: 'switch' | 'text' | 'number' | 'area' | 'select'; value: string; placeholder?: string; options?: { value: string; label: string }[] };
 
 /** Saves admin settings one by one through admin_set_control (admins only). */
 export function ControlForm({ controls }: { controls: Control[] }) {
@@ -20,7 +20,9 @@ export function ControlForm({ controls }: { controls: Control[] }) {
           <label className="block text-sm font-semibold text-slate-800">{c.label}</label>
           {c.help && <p className="text-xs text-slate-500">{c.help}</p>}
           <div className="mt-1 flex flex-wrap items-start gap-2">
-            {c.kind === 'switch' ? (
+            {c.kind === 'select' ? (
+              <select value={vals[c.key]} onChange={(e) => { setVals((v) => ({ ...v, [c.key]: e.target.value })); save(c.key, e.target.value); }} className="rounded-md border border-slate-300 px-2 py-1.5 text-sm">{(c.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+            ) : c.kind === 'switch' ? (
               <select value={vals[c.key]} onChange={(e) => { setVals((v) => ({ ...v, [c.key]: e.target.value })); save(c.key, e.target.value); }} className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"><option value="on">On</option><option value="off">Off</option></select>
             ) : c.kind === 'area' ? (
               <>
