@@ -18,7 +18,7 @@ export default async function AdminConveyancersPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Conveyancers</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">Firms that applied to be listed, and claims from people who say they work at a listed firm. The 3,000+ firms imported from the SRA register are already listed and are not shown below one by one. Check the regulator number on the SRA or CLC register, tick the box, then approve. The change shows on the site after the site data is refreshed from the overview.</p>
         <ConveyancersAdmin initial={data} claims={(claims.data as unknown as AdminClaim[]) || []} approvedTotal={approvedCount.count || 0} />

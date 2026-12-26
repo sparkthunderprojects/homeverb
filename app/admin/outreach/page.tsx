@@ -26,7 +26,7 @@ export default async function OutreachPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Outreach to agencies</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">One plain email to branches that have not claimed their page. Nothing is sent until you switch it on, approve the wording and press send. Branches that opt out, and anyone you add to the opt-out list, are never written to again. {supp ?? 0} on the opt-out list.</p>
         <section className="mb-6 border border-slate-200 bg-white p-4">

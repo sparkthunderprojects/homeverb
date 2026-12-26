@@ -22,9 +22,9 @@ export default async function AdminSchools() {
   const imageRows: ImageRow[] = (images || []).map((i: any) => ({ id: i.id, school_id: i.school_id, ...info(i.school_id), url: i.url, kind: i.kind, caption: i.caption }));
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[#f4f6f8]">
       <AdminNav userEmail={user.email || ''} />
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Schools</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">Claims, page text and images that need your approval before they go live.</p>
         <SchoolReview claims={claimRows} profiles={profileRows} images={imageRows} approved={approvedRows} />

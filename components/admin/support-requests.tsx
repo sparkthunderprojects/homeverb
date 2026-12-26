@@ -49,7 +49,7 @@ export function SupportRequests({ initial }: { initial: SupportRequest[] }) {
           {r.reply && <div className="mt-3 border-l-2 border-slate-300 pl-3"><p className="text-xs text-slate-500">Your reply, {r.replied_at ? new Date(r.replied_at).toLocaleString('en-GB') : ''}</p><p className="whitespace-pre-wrap text-slate-800">{r.reply}</p></div>}
           <div className="mt-3">
             <label className="block text-xs font-semibold text-slate-600">{r.reply ? 'Send a new reply' : 'Reply'}
-              <textarea rows={4} value={text[r.id] ?? ''} onChange={(e) => setText((t) => ({ ...t, [r.id]: e.target.value }))} className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm font-normal" />
+              <textarea rows={4} value={text[r.id] ?? ''} onChange={(e) => setText((t) => ({ ...t, [r.id]: e.target.value }))} className="mt-1 w-full rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm font-normal" />
             </label>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <button type="button" disabled={busy === r.id} onClick={() => draft(r.id)} className="border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">Draft with AI</button>

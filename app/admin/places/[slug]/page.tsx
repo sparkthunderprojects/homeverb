@@ -17,7 +17,7 @@ export default async function PlaceAdminPage({ params }: { params: { slug: strin
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <Link href="/admin/places" className="text-sm text-teal-800 hover:underline">All places</Link>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">{p.name}</h1>
         <p className="mb-6 text-sm text-slate-600">{p.local_authority}, {p.county}. {STATUS[p.status]}.{p.status === 'approved' && <> <Link href={`/place/${p.slug}`} className="text-teal-800 hover:underline" target="_blank">View the live page</Link></>}</p>

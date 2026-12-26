@@ -62,7 +62,7 @@ export default async function AdminPropertiesPage({
   const allProperties = properties || [];
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[#f4f6f8]">
       <AdminNav userEmail={user.email || ''} />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -77,7 +77,7 @@ export default async function AdminPropertiesPage({
         <div className="mb-6 flex flex-wrap gap-2">
           <a
             href="/admin/properties"
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+            className={`rounded-[3px] px-3 py-1.5 text-sm font-medium transition ${
               !searchParams.status ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'
             }`}
           >
@@ -87,7 +87,7 @@ export default async function AdminPropertiesPage({
             <a
               key={s}
               href={`/admin/properties?status=${s}`}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition capitalize ${
+              className={`rounded-[3px] px-3 py-1.5 text-sm font-medium transition capitalize ${
                 searchParams.status === s ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'
               }`}
             >
@@ -97,7 +97,7 @@ export default async function AdminPropertiesPage({
         </div>
 
         {/* Properties table */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
           {allProperties.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Building2 className="mb-3 h-10 w-10 text-slate-300" />

@@ -21,7 +21,7 @@ export default async function AdminSupportPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Support questions</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">Questions the assistant could not answer, sent by agents, brokers and software teams. Write a reply here (or draft one with AI and edit it). The reply shows on the agency&apos;s Your questions page and is emailed to them once email is set up.</p>
         <section className="mb-8 border border-slate-200 bg-white p-4">

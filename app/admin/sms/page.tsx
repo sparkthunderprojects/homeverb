@@ -24,7 +24,7 @@ export default async function AdminSmsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">SMS credits</h1>
         <p className="mt-1 mb-6 text-sm text-slate-600">What agents have bought, what has been sent, and what you keep.</p>
         <div className="mb-8 grid grid-cols-2 gap-5 sm:grid-cols-4">

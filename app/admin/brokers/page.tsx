@@ -21,10 +21,10 @@ export default async function AdminBrokersPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold text-slate-900">Mortgage brokers</h1>
         <p className="mt-1 text-sm text-slate-600">Before approving, open the FCA Register link and check the firm name, that its status is authorised, and that it has mortgage permissions.</p>
-        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="mt-5 overflow-x-auto rounded-[3px] border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Firm</th><th className="px-4 py-3">FRN</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Action</th><th className="px-4 py-3">Listing</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
@@ -44,7 +44,7 @@ export default async function AdminBrokersPage() {
         </div>
 
         <h2 className="mt-10 text-xl font-bold text-slate-900">Partner plan applications</h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="mt-3 overflow-x-auto rounded-[3px] border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Firm</th><th className="px-4 py-3">FRN</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Plan</th><th className="px-4 py-3">Patch</th><th className="px-4 py-3">Applied</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
@@ -65,7 +65,7 @@ export default async function AdminBrokersPage() {
 
         <h2 className="mt-10 text-xl font-bold text-slate-900">Buyer broker enquiries (not yet passed on)</h2>
         <p className="mt-1 text-sm text-slate-600">From the property-page mortgage estimate. Each buyer agreed to share their details with an FCA-authorised broker. Check before passing on.</p>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="mt-3 overflow-x-auto rounded-[3px] border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Buyer</th><th className="px-4 py-3">Property</th><th className="px-4 py-3">Figures</th><th className="px-4 py-3">Situation</th><th className="px-4 py-3">Sent</th></tr></thead>
             <tbody className="divide-y divide-slate-100">

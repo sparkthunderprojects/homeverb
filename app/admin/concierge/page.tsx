@@ -21,7 +21,7 @@ export default async function ConciergePage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Concierge</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">Looks after agencies once a day with plain service emails (no AI): a property file that has gone quiet, a rejected upload, a report when the first file arrives, and a nudge if an approved agency has not connected a feed. You also get one summary each Monday. Emails go to the agency&apos;s account owner only, in plain templates, at most one per problem per week.</p>
         <section className="mb-6 border border-slate-200 bg-white p-4">

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AdminNav } from '@/components/layout/admin-nav';
 
-const ROLE: Record<string, string> = { admin: 'bg-purple-100 text-purple-800', agent: 'bg-teal-100 text-teal-800', broker: 'bg-amber-100 text-amber-800', buyer: 'bg-slate-100 text-slate-700' };
+const ROLE: Record<string, string> = { admin: 'bg-purple-100 text-purple-800', agent: 'bg-teal-100 text-teal-800', broker: 'bg-amber-100 text-amber-800', buyer: 'bg-[#f4f6f8] text-slate-700' };
 
 export default async function AdminUsersPage({ searchParams }: { searchParams: { q?: string; role?: string } }) {
   const supabase = await createSupabaseServerClient();
@@ -23,21 +23,21 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold text-slate-900">Users</h1>
         <p className="mt-1 text-sm text-slate-600">{all.length} registered accounts</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(['buyer', 'agent', 'broker', 'admin'] as const).map((r) => (
-            <a key={r} href={`/admin/users?role=${r}`} className="rounded-xl border border-slate-200 bg-white p-4 hover:border-teal-400"><p className="text-xs uppercase text-slate-500">{r}s</p><p className="text-2xl font-bold text-slate-900">{count(r)}</p></a>
+            <a key={r} href={`/admin/users?role=${r}`} className="rounded-[3px] border border-slate-200 bg-white p-4 hover:border-teal-400"><p className="text-xs uppercase text-slate-500">{r}s</p><p className="text-2xl font-bold text-slate-900">{count(r)}</p></a>
           ))}
         </div>
         <form className="mt-5 flex gap-2" action="/admin/users">
-          <input name="q" defaultValue={searchParams.q || ''} placeholder="Search by email" className="w-full max-w-sm rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input name="q" defaultValue={searchParams.q || ''} placeholder="Search by email" className="w-full max-w-sm rounded-[3px] border border-slate-300 px-3 py-2 text-sm" />
           {role && <input type="hidden" name="role" value={role} />}
-          <button className="rounded-lg bg-[#124E50] px-4 py-2 text-sm font-semibold text-white">Search</button>
+          <button className="rounded-[3px] bg-[#124E50] px-4 py-2 text-sm font-semibold text-white">Search</button>
           {(q || role) && <a href="/admin/users" className="px-2 py-2 text-sm text-slate-600 underline">Clear</a>}
         </form>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="mt-4 overflow-x-auto rounded-[3px] border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3 text-left">Email</th><th className="px-4 py-3 text-left">Type</th><th className="px-4 py-3 text-left">Joined</th><th className="px-4 py-3 text-left">Last sign-in</th></tr></thead>
             <tbody className="divide-y divide-slate-100">

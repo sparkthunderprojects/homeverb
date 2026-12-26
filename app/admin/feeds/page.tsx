@@ -13,10 +13,10 @@ import {
 } from 'lucide-react';
 
 const connectionStatusConfig = {
-  pending: { label: 'Not Connected', icon: Loader2, color: 'text-slate-600', bg: 'bg-slate-100' },
+  pending: { label: 'Not Connected', icon: Loader2, color: 'text-slate-600', bg: 'bg-[#f4f6f8]' },
   connected: { label: 'Connected', icon: CheckCircle2, color: 'text-emerald-700', bg: 'bg-emerald-100' },
   error: { label: 'Error', icon: AlertCircle, color: 'text-red-700', bg: 'bg-red-100' },
-  disconnected: { label: 'Disconnected', icon: Link2Off, color: 'text-slate-600', bg: 'bg-slate-100' },
+  disconnected: { label: 'Disconnected', icon: Link2Off, color: 'text-slate-600', bg: 'bg-[#f4f6f8]' },
 } as const;
 
 export default async function AdminFeedsPage() {
@@ -73,7 +73,7 @@ export default async function AdminFeedsPage() {
   const disconnected = allFeeds.filter((f) => f.connection_status === 'disconnected').length;
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[#f4f6f8]">
       <AdminNav userEmail={user.email || ''} />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -86,28 +86,28 @@ export default async function AdminFeedsPage() {
 
         {/* Summary stats */}
         <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
               <span className="text-xs font-medium uppercase">Connected</span>
             </div>
             <p className="mt-2 text-2xl font-bold text-emerald-600">{connected}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <Loader2 className="h-4 w-4 text-slate-400" />
               <span className="text-xs font-medium uppercase">Pending</span>
             </div>
             <p className="mt-2 text-2xl font-bold text-slate-600">{pending}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <AlertCircle className="h-4 w-4 text-red-500" />
               <span className="text-xs font-medium uppercase">Errors</span>
             </div>
             <p className="mt-2 text-2xl font-bold text-red-600">{errors}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-[3px] border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <Rss className="h-4 w-4" />
               <span className="text-xs font-medium uppercase">Total Feeds</span>
@@ -117,7 +117,7 @@ export default async function AdminFeedsPage() {
         </div>
 
         {/* Feeds table */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-base font-semibold text-slate-900">All Agency Feeds</h2>
             <p className="mt-0.5 text-sm text-slate-500">
@@ -171,7 +171,7 @@ export default async function AdminFeedsPage() {
                         </td>
                         <td className="px-5 py-3 text-slate-600">{f.name}</td>
                         <td className="px-5 py-3">
-                          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${statusConfig.bg} ${statusConfig.color}`}>
+                          <span className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 text-xs font-medium ${statusConfig.bg} ${statusConfig.color}`}>
                             <StatusIcon className="h-3 w-3" />
                             {statusConfig.label}
                           </span>
@@ -186,7 +186,7 @@ export default async function AdminFeedsPage() {
                         </td>
                         <td className="px-5 py-3">
                           {f.last_import_status ? (
-                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                            <span className={`inline-flex items-center rounded-[3px] px-2 py-0.5 text-xs font-medium ${
                               f.last_import_status === 'success' ? 'bg-emerald-100 text-emerald-700' :
                               f.last_import_status === 'error' ? 'bg-red-100 text-red-700' :
                               'bg-amber-100 text-amber-700'
@@ -225,7 +225,7 @@ export default async function AdminFeedsPage() {
               {allFeeds
                 .filter((f) => f.connection_status === 'error' || f.last_import_status === 'error' || f.last_import_status === 'partial')
                 .map((f) => (
-                  <div key={f.id} className="rounded-xl border border-red-200 bg-red-50 p-4">
+                  <div key={f.id} className="rounded-[3px] border border-red-200 bg-red-50 p-4">
                     <div className="flex items-start gap-3">
                       <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
                       <div className="flex-1">

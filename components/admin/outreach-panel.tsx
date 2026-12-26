@@ -31,7 +31,7 @@ export function OutreachPanel({ tpl, enabled, ready, eligible }: { tpl: Tpl; ena
     }
     setMsg((data as any)?.error || (mode === 'test' ? `Test sent to ${(data as any)?.to}.` : `Sent ${(data as any)?.sent ?? 0}, failed ${(data as any)?.failed ?? 0}.${(data as any)?.lastError ? ' ' + (data as any).lastError : ''}`));
   }
-  const field = 'w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm';
+  const field = 'w-full rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm';
   const preview = body.replace(/\{\{agency_name\}\}/g, 'Sample Estate Agents').replace(/\{\{page_url\}\}/g, 'https://homeverb.co.uk/estate-agents/sample-estate-agents').replace(/\{\{city\}\}/g, 'Newbury');
   return (
     <div className="space-y-6">

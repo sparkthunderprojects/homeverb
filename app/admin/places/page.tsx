@@ -33,7 +33,7 @@ export default async function PlacesAdmin() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Places</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">One town, city or village is written each day and lands here as a draft. It has already passed the automatic checks (length, sources, population figure, banned phrases). Read it, fix anything in the text, then approve it. Nothing is public until you approve it.</p>
         {box('Ready for you to read', 'Newest first. Open one, then approve, edit or send it back with a note.', table([...draft].sort((a, b) => (b.drafted_at || '').localeCompare(a.drafted_at || '')), undefined, (r) => `Written ${when(r.drafted_at)}`), draft.length)}

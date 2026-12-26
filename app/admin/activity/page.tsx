@@ -94,7 +94,7 @@ export default async function AdminActivityPage({ searchParams }: { searchParams
   };
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[#f4f6f8]">
       <AdminNav userEmail={user.email || ''} />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Activity</h1>
@@ -102,13 +102,13 @@ export default async function AdminActivityPage({ searchParams }: { searchParams
 
         <div className="mt-6 flex flex-wrap gap-2">
           {keys.map((k, i) => (
-            <Link key={k} href={`/admin/activity?tab=${k}`} className={`rounded-lg border px-4 py-2 text-sm font-medium ${k === tab ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'}`}>
-              {TABS[k].label} <span className={`ml-1 rounded-full px-1.5 text-xs ${k === tab ? 'bg-white/20' : 'bg-slate-100 text-slate-600'}`}>{counts[i]?.count ?? 0}</span>
+            <Link key={k} href={`/admin/activity?tab=${k}`} className={`rounded-[3px] border px-4 py-2 text-sm font-medium ${k === tab ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'}`}>
+              {TABS[k].label} <span className={`ml-1 rounded-[3px] px-1.5 text-xs ${k === tab ? 'bg-white/20' : 'bg-[#f4f6f8] text-slate-600'}`}>{counts[i]?.count ?? 0}</span>
             </Link>
           ))}
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="mt-5 overflow-hidden rounded-[3px] border border-slate-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase text-slate-500">

@@ -14,9 +14,9 @@ export default async function EditArticlePage({ params }: { params: { id: string
   ]);
   if (!a) notFound();
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[#f4f6f8]">
       <AdminNav userEmail={user.email || ''} />
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="mb-6 text-2xl font-bold tracking-tight text-slate-900">Edit article</h1>
         <ArticleEditor article={a as Article} others={(others || []) as any[]} authorName={admin.name || ''} />
       </div>

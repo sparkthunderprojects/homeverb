@@ -163,7 +163,7 @@ export function HeroBannerManager({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
       {/* Section header */}
       <div className="border-b border-slate-200 px-5 py-4">
         <div className="flex items-center gap-2">
@@ -180,7 +180,7 @@ export function HeroBannerManager({
         <div>
           <h3 className="mb-2 text-sm font-semibold text-slate-700">Current banner</h3>
           {activeBanner ? (
-            <div className="relative overflow-hidden rounded-lg border border-slate-200">
+            <div className="relative overflow-hidden rounded-[3px] border border-slate-200">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activeBanner}
@@ -199,7 +199,7 @@ export function HeroBannerManager({
               </div>
             </div>
           ) : (
-            <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50">
+            <div className="flex h-32 items-center justify-center rounded-[3px] border border-dashed border-slate-300 bg-slate-50">
               <div className="text-center">
                 <ImageIcon className="mx-auto mb-1 h-8 w-8 text-slate-300" />
                 <p className="text-sm text-slate-500">No custom banner set — using default</p>
@@ -212,7 +212,7 @@ export function HeroBannerManager({
         <div>
           <h3 className="mb-2 text-sm font-semibold text-slate-700">Upload new banner</h3>
           <div
-            className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 transition hover:border-teal-400"
+            className="flex flex-col items-center justify-center rounded-[3px] border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 transition hover:border-teal-400"
             onDrop={(e) => {
               e.preventDefault();
               const file = e.dataTransfer.files?.[0];
@@ -230,7 +230,7 @@ export function HeroBannerManager({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+              className="mt-2 rounded-[3px] bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
             >
               Browse files
             </button>
@@ -251,7 +251,7 @@ export function HeroBannerManager({
         {selectedFile && previewUrl && (
           <div>
             <h3 className="mb-2 text-sm font-semibold text-slate-700">Selected image</h3>
-            <div className="relative overflow-hidden rounded-lg border border-slate-200">
+            <div className="relative overflow-hidden rounded-[3px] border border-slate-200">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewUrl}
@@ -269,13 +269,13 @@ export function HeroBannerManager({
 
         {/* Status messages */}
         {status === 'success' && (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="flex items-center gap-2 rounded-[3px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{message}</span>
           </div>
         )}
         {status === 'error' && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center gap-2 rounded-[3px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{message}</span>
           </div>
@@ -287,7 +287,7 @@ export function HeroBannerManager({
             type="button"
             onClick={handleApply}
             disabled={!selectedFile || status === 'uploading'}
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-[3px] bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {status === 'uploading' ? (
               <>
@@ -307,7 +307,7 @@ export function HeroBannerManager({
               type="button"
               onClick={handleCancel}
               disabled={status === 'uploading'}
-              className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-[3px] border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -318,7 +318,7 @@ export function HeroBannerManager({
               type="button"
               onClick={handleReset}
               disabled={status === 'uploading'}
-              className="inline-flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-[3px] border border-red-300 px-4 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 className="h-4 w-4" />
               Remove Banner

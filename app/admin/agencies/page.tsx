@@ -43,7 +43,7 @@ export default async function AdminAgenciesPage() {
     .order('created_at', { ascending: false });
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[#f4f6f8]">
       <AdminNav userEmail={user.email || ''} />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -64,7 +64,7 @@ export default async function AdminAgenciesPage() {
             const availableCount = agencyProperties.filter((p) => p.status === 'available').length;
 
             return (
-              <div key={a.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div key={a.id} className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
                 <div className="border-b border-slate-200 px-5 py-4">
                   <div className="flex items-start justify-between">
                     <div>
@@ -121,11 +121,11 @@ export default async function AdminAgenciesPage() {
                         <div key={f.id} className="flex items-center justify-between text-sm">
                           <span className="text-slate-700">{f.name}</span>
                           <div className="flex items-center gap-2">
-                            <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium ${
+                            <span className={`inline-flex items-center rounded-[3px] px-1.5 py-0.5 text-xs font-medium ${
                               f.connection_status === 'connected' ? 'bg-emerald-100 text-emerald-700' :
                               f.connection_status === 'error' ? 'bg-red-100 text-red-700' :
-                              f.connection_status === 'disconnected' ? 'bg-slate-100 text-slate-600' :
-                              'bg-slate-100 text-slate-500'
+                              f.connection_status === 'disconnected' ? 'bg-[#f4f6f8] text-slate-600' :
+                              'bg-[#f4f6f8] text-slate-500'
                             }`}>
                               {f.connection_status === 'connected' ? 'Connected' :
                                f.connection_status === 'error' ? 'Error' :
@@ -146,7 +146,7 @@ export default async function AdminAgenciesPage() {
           })}
 
           {(!agencies || agencies.length === 0) && (
-            <div className="col-span-2 flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-center">
+            <div className="col-span-2 flex flex-col items-center justify-center rounded-[3px] border border-slate-200 bg-white py-16 text-center">
               <Building2 className="mb-3 h-10 w-10 text-slate-300" />
               <p className="text-sm font-medium text-slate-900">No agencies registered</p>
             </div>

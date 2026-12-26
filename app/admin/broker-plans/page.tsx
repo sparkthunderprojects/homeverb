@@ -16,7 +16,7 @@ export default async function AdminBrokerPlans() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-slate-900">Broker plans</h1>
         <p className="mb-5 mt-1 text-sm text-slate-600">What verified brokers pay to appear in search and in agent referral lists. Nothing is offered until you switch a plan on.</p>
         <BrokerPlansEditor plans={(data as any[]) || []} />
