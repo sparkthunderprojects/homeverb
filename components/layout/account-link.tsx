@@ -13,6 +13,6 @@ export function AccountLink({ className = '' }: { className?: string }) {
   }, []);
   if (signedIn === null) return <span className={`${className} invisible`} aria-hidden>Sign in</span>;
   return signedIn
-    ? <Link href="/account" className={`${className} inline-flex items-center gap-1`}><User className="h-4 w-4" /> Account</Link>
+    ? <span className="inline-flex items-center gap-4"><Link href="/my-move" className={className}>My move</Link><Link href="/account" className={`${className} inline-flex items-center gap-1`}><User className="h-4 w-4" /> Account</Link></span>
     : <Link href="/login?redirect=/account" className={className}>Sign in</Link>;
 }

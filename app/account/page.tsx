@@ -35,6 +35,7 @@ export default async function AccountPage() {
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-slate-900">My account</h1>
         <p className="mt-1 text-slate-600">{user.email}</p>
+        <p className="mt-3 text-sm"><Link href="/my-move" className="font-semibold text-teal-700 hover:underline">Open My move</Link> <span className="text-slate-500">for your offers, viewings, saved homes and list in one place.</span></p>
         {(agentUser.data || admin.data) && (
           <p className="mt-3 text-sm text-slate-600">
             {agentUser.data && <Link href="/dashboard/listings" className="mr-4 font-semibold text-teal-700 hover:underline">Go to your agent dashboard</Link>}
