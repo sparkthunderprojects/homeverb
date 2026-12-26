@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   const mode = url.searchParams.get('mode') || 'areas';
   const rest = (path: string, init: RequestInit = {}) => fetch(`${base}/rest/v1/${path}`, { ...init, headers: { apikey: svc, Authorization: `Bearer ${svc}`, 'Content-Type': 'application/json', 'Content-Profile': 'homeverb', 'Accept-Profile': 'homeverb', ...(init.headers || {}) } });
 
-  const last = await (await rest('conveyancer_import_log?select=created_at&order=created_at.desc&limit=1')).json().catch(() => []);
+  const last = await (await rest(`conveyancer_import_log?select=created_at&mode=eq.${mode}&order=created_at.desc&limit=1`)).json().catch(() => []);
   if (last?.[0] && Date.now() - new Date(last[0].created_at).getTime() < (mode === 'import' ? 60 : 2) * 60_000) return j({ error: 'Please wait before running this again.' }, 429);
   await rest('conveyancer_import_log', { method: 'POST', body: JSON.stringify({ mode, note: 'started' }) });
 
