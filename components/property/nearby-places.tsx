@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { nearestPlaces, supermarketsInBounds, milesBetween, walkMinutes, MOSQUE_TRADITIONS, type Place } from '@/lib/places';
+import { nearestPlaces, supermarketsInBounds, milesBetween, walkMinutes, MOSQUE_TRADITIONS, CHURCH_DENOMS, FAITH_KINDS, type PlaceKind, type Place } from '@/lib/places';
 
 type Row = { place: Place; miles: number };
 type Data = {
@@ -12,7 +12,7 @@ type Data = {
   gps: Row[];
   hospitals: Row[];
   dentists: Row[];
-  mosques: Row[];
+  worship: Record<string, Row[]>;
   shops: Row[] | null; // null = unavailable
 };
 
@@ -54,6 +54,7 @@ function Group({ title, rows, note }: { title: string; rows: Row[] | null; note?
 export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | undefined; lng: number | null | undefined; postcode?: string | null }) {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
+  const [faith, setFaith] = useState('');
   const [trad, setTrad] = useState('');
 
   useEffect(() => {
@@ -77,17 +78,17 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         if (!cancelled) setFailed(true);
         return;
       }
-      const [stations, primary, secondary, gps, hospitals, dentists, mosques] = await Promise.all([
+      const [stations, primary, secondary, gps, hospitals, dentists, worship] = await Promise.all([
         nearestPlaces('stations', la, ln, 3, 10),
         nearestPlaces('schools', la, ln, 3, 8, (p) => PRIMARY.has(p.sub || '')),
         nearestPlaces('schools', la, ln, 3, 12, (p) => SECONDARY.has(p.sub || '')),
         nearestPlaces('gps', la, ln, 2, 8),
         nearestPlaces('hospitals', la, ln, 1, 25),
         nearestPlaces('dentists', la, ln, 2, 8),
-        nearestPlaces('mosques', la, ln, 60, 6),
+        Promise.all(FAITH_KINDS.map(async (f) => [f.kind, await nearestPlaces(f.kind, la!, ln!, f.kind === 'churches' ? 80 : 40, f.kind === 'churches' ? 3 : 6)] as const)).then((e) => Object.fromEntries(e) as Record<string, Row[]>),
       ]);
       if (cancelled) return;
-      setData({ stations, primary, secondary, gps, hospitals, dentists, mosques, shops: null });
+      setData({ stations, primary, secondary, gps, hospitals, dentists, worship, shops: null });
       // supermarkets come from OpenStreetMap live, so they are best effort and arrive a little later
       const d = 0.02;
       supermarketsInBounds({ south: la - d, north: la + d, west: ln - d * 1.6, east: ln + d * 1.6 })
@@ -104,8 +105,13 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
   }, [lat, lng, postcode]);
 
   if (failed || !data) return null;
-  const mosqueRows = data.mosques.filter((r) => !trad || (r.place.sub || '').split(' ').includes(trad)).slice(0, 3);
-  const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || data.mosques.length || data.shops?.length;
+  const faithOptions = FAITH_KINDS.filter((f) => (data.worship[f.kind] || []).length > 0);
+  const faithKind = faithOptions.find((f) => f.kind === faith)?.kind;
+  const tradOptions = faithKind === 'mosques' ? MOSQUE_TRADITIONS : faithKind === 'churches' ? CHURCH_DENOMS : null;
+  const worshipRows = faithKind
+    ? (data.worship[faithKind] || []).filter((r) => !trad || (r.place.sub || '').split(' ').includes(trad)).slice(0, 3)
+    : faithOptions.map((f) => data.worship[f.kind][0]).sort((a, b) => a.miles - b.miles).slice(0, 7); // nearest of each faith
+  const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || Object.values(data.worship).some((r) => r.length) || data.shops?.length;
   if (!any) return null;
 
   return (
@@ -118,16 +124,24 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         <Group title="GP surgeries" rows={data.gps} />
         <Group title="Hospital" rows={data.hospitals} />
         <Group title="Dental practices" rows={data.dentists} note="Listed in the NHS directory. It does not say whether a practice is taking new patients or NHS patients. Ask the practice." />
-        {data.mosques.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-slate-900">Mosques</h3>
-              <select aria-label="Tradition" value={trad} onChange={(e) => setTrad(e.target.value)} className="border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-700" style={{ borderRadius: 3 }}>
-                <option value="">All traditions</option>
-                {Object.entries(MOSQUE_TRADITIONS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-              </select>
+        {faithOptions.length > 0 && (
+          <div className="sm:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-900">Places of worship</h3>
+              <span className="flex gap-2">
+                <select aria-label="Faith" value={faithKind} onChange={(e) => { setFaith(e.target.value); setTrad(''); }} className="border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-700" style={{ borderRadius: 3 }}>
+                  <option value="">Nearest of each</option>
+                  {faithOptions.map((f) => <option key={f.kind} value={f.kind}>{f.label}</option>)}
+                </select>
+                {tradOptions && (
+                  <select aria-label="Tradition or denomination" value={trad} onChange={(e) => setTrad(e.target.value)} className="border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-700" style={{ borderRadius: 3 }}>
+                    <option value="">{faithKind === 'mosques' ? 'All traditions' : 'All denominations'}</option>
+                    {Object.entries(tradOptions).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                  </select>
+                )}
+              </span>
             </div>
-            {mosqueRows.length ? <Group title="" rows={mosqueRows} note="Traditions are as listed by the MuslimsInBritain.org directory, not checked by Homeverb. Check with the mosque for prayer times and what it offers." /> : <p className="mt-1.5 text-xs text-slate-500">None listed within 6 miles for this tradition.</p>}
+            {worshipRows.length ? <Group title="" rows={worshipRows} note={faithKind === 'mosques' ? 'Mosques are from the MuslimsInBritain.org directory. Traditions are as listed there, not checked by Homeverb. Check with the mosque for prayer times and what it offers.' : 'From OpenStreetMap contributors, so it may be incomplete or out of date. Denominations are as tagged there, not checked by Homeverb. Check with the place of worship for services and what it offers.'} /> : <p className="mt-1.5 text-xs text-slate-500">None listed nearby{trad ? ' for this choice' : ''}.</p>}
           </div>
         )}
         <Group title="Supermarkets" rows={data.shops} />

@@ -3,10 +3,17 @@
 
 import { inspectionLink, schoolPath } from '@/lib/schools';
 
-export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'mosques';
+export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths';
 
 /** Tradition tags as the MuslimsInBritain.org directory gives them. Shown as listed; Homeverb does not assign or check them. */
 export const MOSQUE_TRADITIONS: Record<string, string> = { Arab: 'Arabic mainstream', Deob: 'Deobandi', Brel: 'Bareilvi', Salf: 'Salafi', Shia: 'Shia', Sufi: 'Sufi', Maud: 'Maudoodi' };
+/** Places of worship the Nearby box can show. Denominations are as tagged in OpenStreetMap (churches) or the directory (mosques); Homeverb does not assign them. */
+export const FAITH_KINDS: { kind: PlaceKind; label: string }[] = [
+  { kind: 'mosques', label: 'Mosques' }, { kind: 'churches', label: 'Churches' }, { kind: 'hindu', label: 'Hindu temples' },
+  { kind: 'sikh', label: 'Sikh gurdwaras' }, { kind: 'jewish', label: 'Synagogues' }, { kind: 'buddhist', label: 'Buddhist temples' }, { kind: 'otherfaiths', label: 'Jain and Baha\'i' },
+];
+export const CHURCH_DENOMS: Record<string, string> = { anglican: 'Anglican', catholic: 'Catholic', methodist: 'Methodist', baptist: 'Baptist', presbyterian: 'Presbyterian or Reformed', pentecostal: 'Pentecostal', orthodox: 'Orthodox', evangelical: 'Evangelical or independent', quaker: 'Quaker', salvationarmy: 'Salvation Army', jehovah: "Jehovah's Witnesses", ldsc: 'Latter-day Saints', lutheran: 'Lutheran', adventist: 'Adventist', unitarian: 'Unitarian', other: 'Other' };
+export const denominationLabels = (kind: string, code: string | undefined) => (kind === 'mosques' ? mosqueTraditions(code) : kind === 'churches' && code ? [CHURCH_DENOMS[code]].filter(Boolean) : []);
 export const mosqueTraditions = (codes: string | undefined) => (codes || '').split(' ').filter(Boolean).map((c) => MOSQUE_TRADITIONS[c]).filter(Boolean);
 
 export type Place = {
@@ -77,6 +84,11 @@ function toPlace(kind: PlaceKind, r: any[]): Place {
     const [, , name, address, trad] = r;
     const labels = mosqueTraditions(trad);
     return { kind, lat, lng, name, sub: trad || '', detail: [address, labels.length ? labels.join(', ') : 'No tradition listed'].filter(Boolean).join(' · ') };
+  }
+  if (kind === 'churches' || kind === 'hindu' || kind === 'sikh' || kind === 'jewish' || kind === 'buddhist' || kind === 'otherfaiths') {
+    const [, , name, address, code] = r;
+    const faith = kind === 'otherfaiths' ? (code === 'jain' ? 'Jain' : 'Baha\'i') : '';
+    return { kind, lat, lng, name, sub: code || '', detail: [address, faith, ...denominationLabels(kind, code)].filter(Boolean).join(' · ') || FAITH_KINDS.find((f) => f.kind === kind)!.label.replace(/s$/, '') };
   }
   const [, , name, postcode] = r;
   return { kind, lat, lng, name, detail: postcode };
