@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { HomeverbLogo } from '@/components/brand/logo';
 
 export const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: 'Day to day', items: [
@@ -49,7 +50,11 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
 
   const nav = (
     <div className="flex h-full flex-col bg-[#0f2b2d] text-sm">
-      <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-[#1e4144] px-4 pb-4 pt-5">
+      <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 pb-4 pt-5">
+        <HomeverbLogo tone="light" height={26} />
+        <span className="rounded-[3px] bg-[#1b3336] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">AGENTS</span>
+      </Link>
+      <Link href="/dashboard" onClick={() => setOpen(false)} className="mb-2 flex items-center gap-3 px-4 py-3">
         {logoUrl
           ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-10 w-10 shrink-0 rounded-[3px] bg-white object-contain p-0.5" />
           : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] bg-[#1e4144] text-sm font-semibold text-white">{initials(agencyName)}</span>}

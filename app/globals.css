@@ -125,8 +125,8 @@ html[data-agent-theme='dark'] .agent-scope {
   --ag-rule: #263038; --ag-action: #58B8B0; --ag-on-action: #08201F; --ag-alert: #E27560; --ag-ok: #7CC38A; --ag-wash: #182026;
   color-scheme: dark;
 }
-.agent-scope .ag-display { font-family: var(--font-ag-display), Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
-.agent-scope .font-serif { font-family: var(--font-ag-display), Inter, system-ui, sans-serif; letter-spacing: -0.015em; }
+.agent-scope .ag-display { font-family: Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.025em; }
+.agent-scope .font-serif { font-family: Inter, system-ui, sans-serif; letter-spacing: -0.015em; }
 .agent-scope .bg-slate-50, .agent-scope .bg-white { background-color: var(--ag-paper); }
 .agent-scope .bg-slate-100 { background-color: var(--ag-wash); }
 .agent-scope .hover\:bg-slate-50:hover, .agent-scope .hover\:bg-slate-100:hover { background-color: var(--ag-wash); }
