@@ -32,6 +32,7 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     { href: '/dashboard/compliance', label: 'ID and AML checklist' },
     { href: '/dashboard/sms', label: 'SMS credits' },
     { href: '/dashboard/feeds', label: 'Property feed' },
+    { href: '/dashboard/questions', label: 'Your questions' },
   ] },
 ];
 

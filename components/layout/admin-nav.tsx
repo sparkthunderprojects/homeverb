@@ -18,6 +18,7 @@ const navLinks = [
   { href: '/admin/sms', label: 'SMS' },
   { href: '/admin/conveyancers', label: 'Conveyancers' },
   { href: '/admin/support', label: 'Support' },
+  { href: '/admin/outreach', label: 'Outreach' },
   { href: '/admin/users', label: 'Users' },
 ];
 
