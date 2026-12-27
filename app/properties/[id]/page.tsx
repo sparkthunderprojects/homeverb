@@ -1,6 +1,6 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
+import { Suspense, cache } from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createPublicClient } from '@/lib/supabase/public';
@@ -48,11 +48,12 @@ import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark
 
 const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email, logo_url, accepts_online_offers), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public), property_rooms (id, label, room_type, rent_pw, units, units_available, size_sqm, ensuite, bills_included, available_from, tenancy_months, sort)`;
 
-async function load(id: string) {
+// React cache: the page and its metadata share one lookup instead of asking twice.
+const load = cache(async (id: string) => {
   const supabase = createPublicClient();
   const { data } = await supabase.from('properties').select(SELECT).eq('id', id).maybeSingle();
   return { supabase, property: data as any };
-}
+});
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const { property: p } = await load(params.id);
@@ -76,12 +77,25 @@ export default async function PropertyDetailPage({ params, searchParams }: { par
   if (!property) notFound();
   if (property.market === 'commercial') redirect(`/commercial/properties/${property.id}`);
 
-  const [{ data: history }, ratioRes, compRes] = await Promise.all([
+  const isSale = property.listing_type === 'sale';
+  // similar homes: same listing type & town (fallback any), close in price
+  let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('market', 'residential').eq('listing_type', property.listing_type);
+  // a feed listing can arrive without a town: fall back to its postcode district so we never show homes from another part of the country
+  const outward = (property.postcode || '').trim().split(/\s+/)[0];
+  const canMatch = Boolean(property.town || outward);
+  if (property.town) sim = sim.eq('town', property.town);
+  else if (outward) sim = sim.ilike('postcode', `${outward} %`);
+
+  // Everything the page needs beyond the home itself is asked for at the same time, not one after another.
+  const [{ data: history }, ratioRes, compRes, insights, mortgageData, { data: similar }] = await Promise.all([
     supabase.from('property_price_history').select('kind, price, status, recorded_at').eq('property_id', property.id).order('recorded_at', { ascending: true }),
     property.postcode && property.listing_type === 'sale' ? supabase.rpc('sector_asking_ratio', { p_postcode: property.postcode }) : Promise.resolve({ data: null }),
     property.listing_type === 'rent' && property.town && property.price
       ? supabase.from('properties').select('price').eq('listing_type', 'rent').eq('status', 'available').eq('town', property.town).eq('bedrooms', property.bedrooms ?? -1).neq('id', property.id).not('price', 'is', null).limit(60)
       : Promise.resolve({ data: null }),
+    loadInsights(property),
+    isSale ? loadMortgageData() : Promise.resolve(null as any),
+    canMatch ? sim.limit(8) : Promise.resolve({ data: [] as { id: string }[] }),
   ]);
   const ratio = Array.isArray((ratioRes as any).data) && (ratioRes as any).data[0] ? (ratioRes as any).data[0] : null;
   const comps: number[] = ((compRes as any).data || []).map((r: any) => Number(r.price)).filter(Boolean);
@@ -94,18 +108,6 @@ export default async function PropertyDetailPage({ params, searchParams }: { par
   const sqft = property.floor_area_sqm ? Math.round(property.floor_area_sqm * 10.764) : null;
   const ppsf = sqft && property.price && property.listing_type === 'sale' ? Math.round(property.price / sqft) : null;
   const reduced = property.previous_price && property.price && property.previous_price > property.price;
-  const isSale = property.listing_type === 'sale';
-  const [insights, mortgageData] = await Promise.all([loadInsights(property), isSale ? loadMortgageData() : Promise.resolve(null as any)]);
-
-  // similar homes: same listing type & town (fallback any), close in price
-  let sim = supabase.from('properties').select('id').neq('id', property.id).neq('status', 'withdrawn').eq('market', 'residential').eq('listing_type', property.listing_type);
-  // a feed listing can arrive without a town: fall back to its postcode district so we never show homes from another part of the country
-  const outward = (property.postcode || '').trim().split(/\s+/)[0];
-  const canMatch = Boolean(property.town || outward);
-  if (property.town) sim = sim.eq('town', property.town);
-  else if (outward) sim = sim.ilike('postcode', `${outward} %`);
-  const { data: similar } = canMatch ? await sim.limit(8) : { data: [] as { id: string }[] };
-
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
