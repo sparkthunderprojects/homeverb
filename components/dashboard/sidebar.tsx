@@ -30,6 +30,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/quiet', label: 'Quiet listings' },
     { href: '/dashboard/past-clients', label: 'Past clients' },
     { href: '/dashboard/route', label: 'Day route' },
+    { href: '/dashboard/rota', label: 'Viewing rota' },
     { href: '/dashboard/student', label: 'Student lets' },
   ] },
   { title: 'Winning instructions', items: [

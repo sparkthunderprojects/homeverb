@@ -8,12 +8,13 @@ import { STAGES } from '@/lib/completeness';
 import { fillTemplate } from '@/lib/reply-templates';
 import { MORTGAGES, POSITIONS, TIMEFRAMES, labelOf, readyToMove } from '@/lib/buyer-profile';
 
-export type EnquiryRow = { id: string; property_id: string | null; name: string; email: string; phone: string | null; message: string; kind: string; status: string; created_at: string; responded_at: string | null; propertyLabel: string; agent_note?: string | null; contactName?: string | null; buyer_position?: string | null; mortgage_status?: string | null; move_timeframe?: string | null };
+export type EnquiryRow = { id: string; property_id: string | null; name: string; email: string; phone: string | null; message: string; kind: string; status: string; created_at: string; responded_at: string | null; propertyLabel: string; agent_note?: string | null; contactName?: string | null; buyer_position?: string | null; mortgage_status?: string | null; move_timeframe?: string | null; assigned_to?: string | null };
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const stageOf = (r: EnquiryRow) => (STAGES.some((s) => s.key === r.status) ? r.status : r.responded_at ? 'replied' : 'new');
 
-export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: EnquiryRow[]; agencyId: string; agencyName: string }) {
+export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], myProfileId = null }: { rows: EnquiryRow[]; agencyId: string; agencyName: string; team?: { id: string; name: string }[]; myProfileId?: string | null }) {
+  const [who, setWho] = useState<'all' | 'mine' | 'none'>('all');
   const [rows, setRows] = useState(initial.map((r) => ({ ...r, status: stageOf(r) })));
   const [filter, setFilter] = useState<string>('all');
   const [err, setErr] = useState('');
@@ -74,7 +75,14 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
   };
 
   if (rows.length === 0) return <p className="rounded-[3px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No enquiries yet. They will appear here as soon as someone contacts you about a listing.</p>;
-  const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
+  const byStage = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
+  const shown = who === 'mine' ? byStage.filter((r) => r.assigned_to && r.assigned_to === myProfileId) : who === 'none' ? byStage.filter((r) => !r.assigned_to) : byStage;
+  const assign = async (r: EnquiryRow, v: string) => {
+    const prev = r.assigned_to ?? null;
+    setRows((l) => l.map((x) => (x.id === r.id ? { ...x, assigned_to: v || null } : x)));
+    const { error } = await sb().from('enquiries').update({ assigned_to: v || null }).eq('id', r.id);
+    if (error) { setErr('Could not save who handles that.'); setRows((l) => l.map((x) => (x.id === r.id ? { ...x, assigned_to: prev } : x))); }
+  };
   const count = (k: string) => rows.filter((r) => r.status === k).length;
 
   return (
@@ -86,6 +94,13 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
           </button>
         ))}
       </div>
+      {team.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
+          {([['all', 'Everyone'], ['mine', 'Mine'], ['none', 'Unassigned']] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setWho(k)} aria-pressed={who === k} disabled={k === 'mine' && !myProfileId} className={`rounded-[3px] border px-3 py-1 font-semibold disabled:opacity-40 ${who === k ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 text-slate-600'}`}>{l}</button>
+          ))}
+        </div>
+      )}
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
       {msg && <p className="mb-3 text-sm text-teal-800">{msg}</p>}
       <ul className="space-y-3">
@@ -112,6 +127,12 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"><Phone className="h-4 w-4" /> {r.phone}</a>}
               <button type="button" onClick={() => draftReply(r)} disabled={drafting === r.id} className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">{drafting === r.id ? 'Drafting...' : 'Draft a reply'}</button>
               <ReferToBroker enquiryId={r.id} buyerName={r.name} />
+              {team.length > 0 && (
+                <select value={r.assigned_to || ''} onChange={(e) => assign(r, e.target.value)} aria-label="Handled by" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
+                  <option value="">Unassigned</option>
+                  {team.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+              )}
               <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => useTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
                 <option value="">{templates && templates.length === 0 ? 'No templates yet' : 'Reply with a template'}</option>
                 {(templates || []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
