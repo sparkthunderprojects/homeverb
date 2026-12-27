@@ -123,6 +123,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
 
             <CardShare id={p.id} title={p.title || 'Property'} />
             <Link href={`/dashboard/listings/${p.id}/window-card`} className="block border border-slate-200 bg-white p-5 text-sm font-semibold text-teal-700 hover:underline" style={{ borderRadius: 3 }}>Window card with QR code</Link>
+            <Link href={`/dashboard/listings/${p.id}/documents`} className="block border border-slate-200 bg-white p-5 text-sm font-semibold text-teal-700 hover:underline" style={{ borderRadius: 3 }}>Document pack (certificates, plans, share one link)</Link>
+            <Link href={`/dashboard/listings/${p.id}/sign-in`} className="block border border-slate-200 bg-white p-5 text-sm font-semibold text-teal-700 hover:underline" style={{ borderRadius: 3 }}>Open viewing sign-in screen</Link>
             <ScheduleBox id={p.id} status={p.status} publishAt={p.publish_at ?? null} withdrawAt={p.withdraw_at ?? null} />
 
             <section className={box} style={{ borderRadius: 3 }}>
