@@ -26,6 +26,8 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/referrals', label: 'Broker referrals' },
     { href: '/dashboard/listings', label: 'Listings' },
     { href: '/dashboard/listing-checks', label: 'Listing checks' },
+    { href: '/dashboard/bulk', label: 'Bulk edit' },
+    { href: '/dashboard/route', label: 'Day route' },
     { href: '/dashboard/student', label: 'Student lets' },
   ] },
   { title: 'Winning instructions', items: [

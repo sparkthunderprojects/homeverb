@@ -6,6 +6,7 @@ import { AgentNav } from '@/components/layout/agent-nav';
 import { StatusBadge } from '@/components/property/status-badge';
 import { FeatureBox } from '@/components/dashboard/feature-box';
 import { CardShare } from '@/components/dashboard/card-share';
+import { ScheduleBox } from '@/components/dashboard/schedule-box';
 import { Building2 } from 'lucide-react';
 
 const money = (n: number | null | undefined) => (n ? `£${Number(n).toLocaleString('en-GB')}` : null);
@@ -121,6 +122,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
             <FeatureBox propertyId={p.id} featuredUntil={p.featured_until ?? null} slots={fs?.slots ?? 0} used={usedCount ?? 0} eligible={eligible} reason={reason} />
 
             <CardShare id={p.id} title={p.title || 'Property'} />
+            <Link href={`/dashboard/listings/${p.id}/window-card`} className="block border border-slate-200 bg-white p-5 text-sm font-semibold text-teal-700 hover:underline" style={{ borderRadius: 3 }}>Window card with QR code</Link>
+            <ScheduleBox id={p.id} status={p.status} publishAt={p.publish_at ?? null} withdrawAt={p.withdraw_at ?? null} />
 
             <section className={box} style={{ borderRadius: 3 }}>
               <h2 className="font-semibold text-slate-900">Tools for this listing</h2>
