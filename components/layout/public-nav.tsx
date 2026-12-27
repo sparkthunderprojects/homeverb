@@ -24,6 +24,7 @@ export function PublicNav({ wide = false }: { wide?: boolean } = {}) {
           <Link href="/house-prices" className={`${link} hidden sm:inline-block`}>House prices</Link>
           <Link href="/sold-prices" className={`${link} hidden xl:inline-block`}>Sold prices</Link>
           <Link href="/estate-agents" className={link}>Agents</Link>
+          <Link href="/guides" className={`${link} hidden lg:inline-block`}>Guides</Link>
           <Link href="/mortgage-calculator" className={`${link} hidden lg:inline-block`}>Mortgages</Link>
           <NavDrawerButtons className="ml-1" />
           <AccountLink className={link} />

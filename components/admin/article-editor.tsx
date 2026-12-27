@@ -27,6 +27,8 @@ export function ArticleEditor({ article, others, authorName }: { article: Articl
   const [slugTouched, setSlugTouched] = useState(!!article);
   const [description, setDescription] = useState(article?.description || '');
   const [category, setCategory] = useState(article?.category || 'Buying');
+  const [topic, setTopic] = useState(article?.topic || '');
+  const [sortOrder, setSortOrder] = useState<number>(article?.sort_order ?? 100);
   const [scope, setScope] = useState(article?.scope || 'England');
   const [intro, setIntro] = useState(article?.intro || '');
   const [summary, setSummary] = useState((article?.summary || []).join('\n'));
@@ -73,7 +75,7 @@ export function ArticleEditor({ article, others, authorName }: { article: Articl
     if (st === 'published' && (!description.trim() || !body.trim())) return setMsg({ ok: false, text: 'Add a description and the article text before publishing.' });
     setBusy('save');
     const row = {
-      slug, title: title.trim(), description: description.trim(), category: category.trim() || 'Buying', scope: scope.trim(), intro: intro.trim(),
+      slug, title: title.trim(), description: description.trim(), category: category.trim() || 'Buying', topic: topic.trim(), sort_order: Number.isFinite(sortOrder) ? sortOrder : 100, scope: scope.trim(), intro: intro.trim(),
       summary: summary.split('\n').map((s) => s.trim()).filter(Boolean),
       body,
       faqs: faqs.filter((f) => f.q.trim() && f.a.trim()),
@@ -211,6 +213,12 @@ export function ArticleEditor({ article, others, authorName }: { article: Articl
           <label className={label}>Category
             <input list="cats" value={category} onChange={(e) => setCategory(e.target.value)} className={input} />
             <datalist id="cats">{DEFAULT_CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
+          </label>
+          <label className={`${label} mt-4`}>Topic (the group on the guides page)
+            <input value={topic} onChange={(e) => setTopic(e.target.value)} className={input} placeholder="The buying process" />
+          </label>
+          <label className={`${label} mt-4`}>Order within the topic (lower comes first)
+            <input type="number" value={sortOrder} onChange={(e) => setSortOrder(parseInt(e.target.value, 10))} className={input} />
           </label>
           <label className={`${label} mt-4`}>Applies to
             <input value={scope} onChange={(e) => setScope(e.target.value)} className={input} placeholder="England" />

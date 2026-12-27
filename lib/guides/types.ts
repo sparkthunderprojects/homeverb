@@ -4,6 +4,8 @@ export type Article = {
   title: string;
   description: string;
   category: string;
+  topic: string;
+  sort_order: number;
   scope: string;
   intro: string;
   summary: string[];
@@ -21,8 +23,8 @@ export type Article = {
 };
 
 export const ARTICLE_COLUMNS =
-  'id,slug,title,description,category,scope,intro,summary,body,faqs,sources,related,cover_url,status,checked_on,published_at,author,created_at,updated_at';
-export const ARTICLE_LIST_COLUMNS = 'slug,title,description,category,cover_url,checked_on,published_at';
+  'id,slug,title,description,category,topic,sort_order,scope,intro,summary,body,faqs,sources,related,cover_url,status,checked_on,published_at,author,created_at,updated_at';
+export const ARTICLE_LIST_COLUMNS = 'slug,title,description,category,topic,sort_order,cover_url,checked_on,published_at';
 
 export const DEFAULT_CATEGORIES = ['Buying', 'Selling', 'Renting', 'Mortgages', 'News'];
 
