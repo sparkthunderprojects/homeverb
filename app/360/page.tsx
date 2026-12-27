@@ -78,7 +78,7 @@ export default function Page() {
           <div>
             <h2 id="free" className="text-3xl font-semibold tracking-tight">Free to join, and clear about what comes next</h2>
             <p className="mt-4 text-lg leading-relaxed text-slate-600">Prices are on the page, not behind a phone call. If anything you already use ever becomes paid, you will get at least 30 days&apos; notice first.</p>
-            <p className="mt-3 text-lg leading-relaxed text-slate-600">Nobody pays to appear above a competitor. There is no paid ranking.</p>
+            <p className="mt-3 text-lg leading-relaxed text-slate-600">Nobody can pay to change how results are sorted.</p>
             <p className="mt-6 text-sm text-slate-600"><Link href="/terms/professionals" className="font-semibold text-teal-700 underline-offset-4 hover:underline">Terms for agents and professionals</Link></p>
           </div>
           <div className="rounded-2xl border border-teal-100 bg-white p-8">
