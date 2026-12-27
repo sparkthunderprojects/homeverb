@@ -172,6 +172,7 @@ export default function LeafletMap({
   onHover,
   onAreaChange,
   areaPolygon,
+  areaKind,
   onPolygon,
   agents,
   overlayLeft,
@@ -183,6 +184,8 @@ export default function LeafletMap({
   onAreaChange?: (ids: string[] | null) => void;
   /** The drawn search area currently in the URL; drawn on the map and used for a real search on the server */
   areaPolygon?: [number, number][] | null;
+  /** 'journey' draws the reachable area in brand teal, dashed */
+  areaKind?: 'drawn' | 'journey';
   onPolygon?: (pts: [number, number][] | null) => void;
   /** Estate agents near the search, shown as their own pins */
   agents?: NearbyAgent[];
@@ -745,11 +748,11 @@ export default function LeafletMap({
     areaLayerRef.current = null;
     drawnKey.current = key;
     if (areaPolygon) {
-      const poly = L.polygon(areaPolygon, { color: '#7c3aed', weight: 2, fillOpacity: 0.1 }).addTo(map);
+      const poly = L.polygon(areaPolygon, areaKind === 'journey' ? { color: '#124E50', weight: 2.5, dashArray: '7 5', fillColor: '#124E50', fillOpacity: 0.2 } : { color: '#7c3aed', weight: 2, fillOpacity: 0.1 }).addTo(map);
       areaLayerRef.current = poly;
       map.fitBounds(poly.getBounds(), { padding: [40, 40] });
     }
-  }, [areaPolygon]);
+  }, [areaPolygon, areaKind]);
 
   const finishDraw = () => {
     const map = mapRef.current;

@@ -13,6 +13,7 @@ import { geocodeUK, haversineMiles, parsePoly, pointInPoly, polyBounds } from '@
 import { AGENCY_COLS } from '@/lib/agency-utils';
 import { redirect } from 'next/navigation';
 import { isPlainPlace, NL_KEYS, parseSearch } from '@/lib/nl-search';
+import { journeyArea, journeyTimes, JOURNEY_WORDS, type JourneyMode } from '@/lib/journey';
 
 const FACET_CAP = 2000;
 type SP = { [key: string]: string | string[] | undefined };
@@ -66,7 +67,21 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const pLat = Number(one(searchParams.lat));
   const pLng = Number(one(searchParams.lng));
   const pickedCentre = uniRow ? { lat: Number(uniRow.latitude), lng: Number(uniRow.longitude) } : one(searchParams.lat) && one(searchParams.lng) && pLat > 49 && pLat < 61 && pLng > -9 && pLng < 2.5 ? { lat: pLat, lng: pLng } : null;
-  const poly = parsePoly(one(searchParams.poly));
+  let polyL = parsePoly(one(searchParams.poly));
+  // Journey-time search: the area reachable from a place in N minutes becomes the search area
+  const jtRaw = one(searchParams.jt).replace(/[^A-Za-z0-9 ,.'-]/g, '').trim().slice(0, 60);
+  const jtMode: JourneyMode = (['drive', 'cycle', 'walk'] as const).find((m) => m === one(searchParams.jtm)) || 'drive';
+  const jtMins = Math.min(60, Math.max(5, Math.round(Number(one(searchParams.jtt)) || 30)));
+  const jtPlace = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*(\d[A-Za-z]{2})?$/.test(jtRaw) ? jtRaw.toUpperCase() : jtRaw;
+  let journey: { label: string; place: string; status: 'on' | 'off' | 'place' | 'busy' } | null = null;
+  let jCentre: { lat: number; lng: number } | null = null;
+  if (jtRaw && !polyL) {
+    const label = `${jtMins} minutes ${JOURNEY_WORDS[jtMode].by} of ${jtPlace}`;
+    const r = await journeyArea(jtRaw, jtMode, jtMins);
+    if ('polygon' in r) { polyL = r.polygon; jCentre = r.centre; journey = { label, place: jtPlace, status: 'on' }; }
+    else journey = { label, place: jtPlace, status: 'off' in r ? 'off' : r.error };
+  }
+  const poly = polyL;
   const center = !poly && radius && location ? pickedCentre || (await geocodeUK(location)) : null;
 
   const applyBase = (qq: any) => {
@@ -145,6 +160,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     rows: facetRows.map((r) => [Number(r.price) || 0, r.bedrooms == null ? -1 : Number(r.bedrooms), r.property_type || ''] as [number, number, string]),
     truncated: facetTruncated,
   };
+  let journeyTimesMap: Record<string, number> = {};
   const properties: PropertyCardData[] = rows.map((p: any) => ({
     ...p,
     images: p.property_images || [],
@@ -154,6 +170,13 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     agency_email: p.agents?.email ?? null,
     branch_name: p.branches?.name ?? null,
   }));
+  if (jCentre) {
+    const homes = [...rows, ...([])].filter((p: any) => p.latitude != null && p.longitude != null).map((p: any) => ({ id: p.id as string, lat: Number(p.latitude), lng: Number(p.longitude) }));
+    const times = await journeyTimes(jCentre, jtMode, homes);
+    const tag = (p: PropertyCardData) => (times[p.id] != null ? { ...p, journey: `${times[p.id]} min ${JOURNEY_WORDS[jtMode].verb} to ${jtPlace}` } : p);
+    for (let i = 0; i < properties.length; i++) properties[i] = tag(properties[i]);
+    journeyTimesMap = times;
+  }
   const nowMs = Date.now();
   let featRows: any[] = (featRes?.data || []).filter((p: any) => p.featured_until && new Date(p.featured_until).getTime() > nowMs && p.agents?.status === 'approved');
   if (poly) featRows = featRows.filter((p) => p.latitude != null && p.longitude != null && pointInPoly(Number(p.latitude), Number(p.longitude), poly));
@@ -161,6 +184,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   // fair rotation when more than three match
   for (let i = featRows.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [featRows[i], featRows[j]] = [featRows[j], featRows[i]]; }
   const featured: PropertyCardData[] = featRows.slice(0, 3).map((p: any) => ({
+    journey: journeyTimesMap[p.id] != null ? `${journeyTimesMap[p.id]} min ${JOURNEY_WORDS[jtMode].verb} to ${jtPlace}` : null,
     ...p,
     images: p.property_images || [],
     agency_name: p.agents?.name ?? null,
@@ -258,11 +282,12 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
         properties={properties}
         featured={featured}
         totalCount={poly || center ? properties.length : (count ?? properties.length)}
-        heading={`${listingType === 'rent' ? 'Properties to rent' : listingType === 'sale' ? 'Properties for sale' : 'Properties'}${poly ? ' in your drawn area' : location ? ` in ${location}` : ''}`}
+        heading={`${listingType === 'rent' ? 'Properties to rent' : listingType === 'sale' ? 'Properties for sale' : 'Properties'}${journey?.status === 'on' ? ` within ${journey.label}` : poly ? ' in your drawn area' : location ? ` in ${location}` : ''}`}
         nearbyAreas={nearbyAreas}
         listingType={listingType}
         facets={facets}
         polygon={poly}
+        journey={journey}
         agents={agentsNearby}
         agentsLocation={poly ? '' : location}
         jobsPanel={!poly && location ? (one(searchParams.relocating) === '1'

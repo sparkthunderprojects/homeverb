@@ -5,6 +5,7 @@ import { countySuggestions } from '@/lib/places-index';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { FilterPanel } from '@/components/property/filter-panel';
+import { JourneyTime } from '@/components/property/journey-time';
 import { NL_KEYS, smartParams } from '@/lib/nl-search';
 
 export type Facets = { rows: [number, number, string][]; truncated: boolean };
@@ -346,6 +347,9 @@ export function SearchBar({ resultCount, facets, pinned = true }: { resultCount:
             </div>
           )}
         </div>
+
+        {divider}
+        <JourneyTime />
 
         {divider}
         <FilterPanel

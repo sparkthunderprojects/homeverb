@@ -15,6 +15,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/applicants', label: 'Applicants' },
     { href: '/dashboard/enquiries', label: 'Enquiries' },
     { href: '/dashboard/viewings', label: 'Viewings' },
+    { href: '/dashboard/open-house', label: 'Open houses' },
     { href: '/dashboard/offers', label: 'Offers' },
     { href: '/dashboard/progression', label: 'Sales progression' },
     { href: '/dashboard/lettings', label: 'Lettings dates' },

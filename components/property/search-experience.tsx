@@ -31,6 +31,7 @@ export function SearchExperience({
   radiusMissed,
   facets,
   polygon,
+  journey,
   agents,
   agentsLocation,
   jobsPanel,
@@ -45,6 +46,7 @@ export function SearchExperience({
   radiusMissed: boolean;
   facets: Facets;
   polygon: [number, number][] | null;
+  journey?: { label: string; place: string; status: 'on' | 'off' | 'place' | 'busy' } | null;
   agents: NearbyAgent[];
   agentsLocation: string;
   jobsPanel?: React.ReactNode;
@@ -77,8 +79,10 @@ export function SearchExperience({
       params.delete('radius');
       params.delete('lat');
       params.delete('lng');
+      for (const k of ['jt', 'jtm', 'jtt']) params.delete(k);
     } else {
       params.delete('poly');
+      for (const k of ['jt', 'jtm', 'jtt']) params.delete(k);
     }
     router.push(`/properties?${params.toString()}`);
   };
@@ -179,7 +183,7 @@ export function SearchExperience({
           </div>
           <SearchBar facets={facets} resultCount={totalCount} pinned={false} />
           <div className="relative flex-1">
-            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} agents={agents} />
+            <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} areaKind={journey?.status === 'on' ? 'journey' : 'drawn'} onPolygon={onPolygon} agents={agents} />
           </div>
         </div>
         <CompareBarWrapper />
@@ -218,7 +222,21 @@ export function SearchExperience({
           {searchParams.get('nln') && <p className="mt-1 text-slate-600">{STEER_NOTICE}</p>}
         </div>
       )}
-      {polygon && (
+      {journey && journey.status !== 'on' && (
+        <p className="mt-2 text-xs text-amber-700">
+          {journey.status === 'off' ? 'Journey time search is being switched on, so for now these results are not limited by travel time.'
+            : journey.status === 'place' ? `We could not find “${journey.place}”. Try a full postcode, so these results are not limited by travel time.`
+            : 'The journey time service is busy. Please try again in a minute. These results are not limited by travel time.'}{' '}
+          <button type="button" onClick={() => onPolygon(null)} className="font-semibold underline">Clear</button>
+        </p>
+      )}
+      {polygon && journey?.status === 'on' && (
+        <p className="mt-2 text-xs text-teal-800">
+          Showing homes within {journey.label}. Typical journey times, not live traffic.{' '}
+          <button type="button" onClick={() => onPolygon(null)} className="font-semibold underline">Clear journey time</button>
+        </p>
+      )}
+      {polygon && journey?.status !== 'on' && (
         <p className="mt-2 text-xs text-violet-800">
           Showing homes inside the area you drew on the map.{' '}
           <button type="button" onClick={() => onPolygon(null)} className="font-semibold underline">Clear area</button>
@@ -256,7 +274,7 @@ export function SearchExperience({
                 </div>
               </div>
               <div className={`${mobilePane === 'map' ? 'block' : 'hidden'} relative min-w-0 flex-1 lg:block`}>
-                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} onPolygon={onPolygon} agents={agents} />
+                <MapView properties={mapProperties} highlightedId={hoveredId} onHover={setHoveredId} areaPolygon={stablePoly} areaKind={journey?.status === 'on' ? 'journey' : 'drawn'} onPolygon={onPolygon} agents={agents} />
               </div>
               <button
                 type="button"

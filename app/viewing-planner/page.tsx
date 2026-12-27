@@ -8,11 +8,9 @@ export const metadata: Metadata = { title: 'Viewing day planner | Homeverb', des
 
 export default function Page() {
   return (
-    <div className="min-h-screen bg-slate-50">
-      <PublicNav />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-slate-900">Viewing day planner</h1>
-        <p className="mb-8 mt-2 max-w-2xl text-slate-600">Pick the saved homes you want to see, set a start time and we&apos;ll suggest an order and a timetable, with a map route you can open on your phone.</p>
+    <div className="min-h-screen bg-slate-100">
+      <PublicNav wide />
+      <main>
         <ViewingPlanner />
       </main>
       <PublicFooter />

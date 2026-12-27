@@ -33,6 +33,8 @@ export type PropertyCardData = {
   featured_until?: string | null;
   agency_name?: string | null;
   agency_logo?: string | null;
+  /** Set by journey-time search, e.g. '22 min drive to MK9 3EQ' */
+  journey?: string | null;
   agency_phone?: string | null;
   agency_email?: string | null;
   branch_name?: string | null;
@@ -95,6 +97,7 @@ export function PropertyCard({
             <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
             <span className="line-clamp-1">{fullLocation || 'Location not specified'}</span>
           </div>
+          {property.journey && <p className="mt-1 text-xs font-semibold text-[#124E50]">{property.journey}</p>}
         </button>
 
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-600">
