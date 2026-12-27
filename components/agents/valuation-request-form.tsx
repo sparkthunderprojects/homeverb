@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { FormNotice } from '@/components/ui/form-notice';
 
-const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
+const input = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
 
 export function ValuationRequestForm({ agencyId, agencyName }: { agencyId: string; agencyName: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -34,13 +34,13 @@ export function ValuationRequestForm({ agencyId, agencyName }: { agencyId: strin
     setState('done');
   };
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6" aria-labelledby="val-h">
-      <h2 id="val-h" className="text-xl font-bold text-slate-900">Thinking of selling or letting?</h2>
+    <section className="border-t-2 border-slate-900 pt-3" aria-labelledby="val-h">
+      <h2 id="val-h" className="text-lg font-bold text-slate-900">Book a free valuation</h2>
       <p className="mt-1 text-sm text-slate-600">Ask {agencyName} for a free valuation of your home. Your details go only to this agent.</p>
       {state === 'done' ? (
-        <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">Thank you. {agencyName} will be in touch soon.</p>
+        <p className="mt-4 bg-emerald-50 p-3 text-sm text-emerald-900">Thank you. {agencyName} will be in touch soon.</p>
       ) : (
-        <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <form onSubmit={submit} className="mt-3 grid gap-2">
           <input name="name" required minLength={2} placeholder="Your name" aria-label="Your name" className={input} />
           <input name="email" type="email" required placeholder="Email" aria-label="Email" className={input} />
           <input name="phone" placeholder="Phone (optional)" aria-label="Phone" className={input} />
@@ -52,7 +52,7 @@ export function ValuationRequestForm({ agencyId, agencyName }: { agencyId: strin
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
           {err && <p className="text-sm text-red-600 sm:col-span-2">{err}</p>}
           <FormNotice kind="enquiry" />
-          <button disabled={state === 'busy'} className="rounded-lg bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:col-span-2">{state === 'busy' ? 'Sending…' : 'Request a free valuation'}</button>
+          <button disabled={state === 'busy'} className="rounded-[3px] bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:col-span-2">{state === 'busy' ? 'Sending…' : 'Request a free valuation'}</button>
         </form>
       )}
     </section>

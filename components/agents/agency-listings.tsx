@@ -44,7 +44,7 @@ export function AgencyListings({ listings, featuredId }: { listings: PropertyCar
       {shown.length === 0 ? (
         <p className="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-500">{live.filter((p: any) => p.listing_type === tab).length === 0 ? `No properties ${tab === 'sale' ? 'for sale' : 'to rent'} right now.` : 'Nothing matches those filters.'}</p>
       ) : (
-        <div className="mt-4 flex flex-col gap-4">
+        <div className="mt-4 grid gap-4 2xl:grid-cols-2">
           {shown.map((p) => (
             <div key={p.id}>
               {p.id === featuredId && <p className="mb-1 text-sm font-semibold text-[#124E50]">Featured by the agency</p>}

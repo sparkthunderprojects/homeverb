@@ -67,7 +67,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
   }
   let team: any[] = [];
   if (a.agent_id) {
-    const { data: tp } = await supabase.from('agent_profiles').select('slug, full_name, job_title, photo_url, areas').eq('agency_id', a.agent_id).eq('is_public', true).order('full_name').limit(24);
+    const { data: tp } = await supabase.from('agent_profiles').select('slug, full_name, job_title, photo_url, areas, phone, email').eq('agency_id', a.agent_id).eq('is_public', true).order('full_name').limit(60);
     team = tp || [];
   }
 
@@ -134,7 +134,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
         {rich?.cover_url && <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />}
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
+      <main className="w-full px-4 pb-16 sm:px-6 lg:px-10">
         <div className="relative z-10 -mt-12 flex flex-wrap items-end gap-5 sm:-mt-14">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center border border-slate-200 bg-white sm:h-28 sm:w-28">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,7 +177,11 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
           </dl>
         )}
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-b border-slate-200 text-sm font-semibold text-slate-600">
+          {[aboutParas.length > 0 && ['#about-h', 'About'], team.length > 0 && ['#team-h', `Team (${team.length})`], hasFees && ['#fees', 'Fees'], ['#props-h', `Homes${listings.length ? ` (${listings.length})` : ''}`], (services.length > 0 || areas.length > 0) && ['#areas', 'Areas'], (rsum && rsum.n > 0) && ['#reviews-h', 'Reviews']].filter(Boolean).map((x) => { const [href, label] = x as [string, string]; return <a key={href} href={href} className="-mb-px scroll-mt-24 border-b-2 border-transparent py-3 hover:border-slate-900 hover:text-slate-900">{label}</a>; })}
+        </nav>
+
+        <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-12">
             {aboutParas.length > 0 && (
               <section aria-labelledby="about-h">
@@ -208,8 +212,36 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
               </section>
             )}
 
+            {team.length > 0 && (
+              <section aria-labelledby="team-h" className="scroll-mt-24">
+                <h2 id="team-h" className={h2}>Meet the team</h2>
+                <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                  {team.map((t) => (
+                    <li key={t.slug} className="border border-slate-200 bg-white">
+                      <Link href={`/agents/${t.slug}`} className="group block">
+                        <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {t.photo_url ? <img src={t.photo_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-4xl font-bold text-slate-300">{t.full_name?.[0]}</div>}
+                        </div>
+                        <div className="px-4 pt-3">
+                          <p className="font-semibold text-slate-900 group-hover:underline">{t.full_name}</p>
+                          <p className="text-sm text-slate-500">{t.job_title || 'Estate agent'}</p>
+                          {(t.areas || []).length > 0 && <p className="mt-1 text-xs text-slate-400">{t.areas.slice(0, 3).join(', ')}</p>}
+                        </div>
+                      </Link>
+                      <p className="flex gap-4 px-4 pb-3 pt-2 text-sm font-semibold text-teal-800">
+                        {(t.phone || phone) && <a href={`tel:${t.phone || phone}`} className="hover:underline">Call</a>}
+                        {t.email && <a href={`mailto:${t.email}`} className="hover:underline">Email</a>}
+                        <Link href={`/agents/${t.slug}`} className="hover:underline">Profile</Link>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {(how.length > 0 || hasFees) && (
-              <section className="grid gap-8 sm:grid-cols-2" aria-label="How we sell and our fees">
+              <section id="fees" className="grid scroll-mt-24 gap-8 sm:grid-cols-2" aria-label="How we sell and our fees">
                 {how.length > 0 && (
                   <div>
                     <h2 className="text-lg font-bold text-slate-900">When you sell or let with us</h2>
@@ -229,8 +261,17 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
               </section>
             )}
 
+            <section aria-labelledby="props-h" className="scroll-mt-24">
+              <h2 id="props-h" className={h2}>Properties from {a.name}</h2>
+              {listings.length === 0 ? (
+                <p className="mt-3 border-t border-slate-200 pt-4 text-sm text-slate-500">{a.claimed ? 'No properties listed right now.' : 'This agency has not listed properties on Homeverb yet.'}</p>
+              ) : (
+                <div className="mt-4"><AgencyListings listings={listings} featuredId={rich?.featured_property_id || null} /></div>
+              )}
+            </section>
+
             {(services.length > 0 || areas.length > 0) && (
-              <section className="grid gap-8 sm:grid-cols-2">
+              <section id="areas" className="grid scroll-mt-24 gap-8 sm:grid-cols-2">
                 {services.length > 0 && (
                   <div>
                     <h2 className="text-lg font-bold text-slate-900">What we do</h2>
@@ -246,44 +287,14 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
               </section>
             )}
 
-            {team.length > 0 && (
-              <section aria-labelledby="team-h">
-                <h2 id="team-h" className={h2}>Meet the team</h2>
-                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
-                  {team.map((t) => (
-                    <li key={t.slug}>
-                      <Link href={`/agents/${t.slug}`} className="group block">
-                        <div className="aspect-[4/5] overflow-hidden bg-slate-100">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {t.photo_url ? <img src={t.photo_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-3xl font-bold text-slate-300">{t.full_name?.[0]}</div>}
-                        </div>
-                        <p className="mt-2 font-semibold text-slate-900 group-hover:underline">{t.full_name}</p>
-                        <p className="text-sm text-slate-500">{t.job_title || 'Estate agent'}</p>
-                        {(t.areas || []).length > 0 && <p className="text-xs text-slate-400">{t.areas.slice(0, 3).join(', ')}</p>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            <section aria-labelledby="props-h">
-              <h2 id="props-h" className={h2}>Properties from {a.name}</h2>
-              {listings.length === 0 ? (
-                <p className="mt-3 border-t border-slate-200 pt-4 text-sm text-slate-500">{a.claimed ? 'No properties listed right now.' : 'This agency has not listed properties on Homeverb yet.'}</p>
-              ) : (
-                <div className="mt-4"><AgencyListings listings={listings} featuredId={rich?.featured_property_id || null} /></div>
-              )}
-            </section>
-
             {areas.length > 0 && <Suspense fallback={null}><AreaMarket areas={areas} /></Suspense>}
 
             <ReviewsSection reviews={reviews} summary={rsum} title={`What customers say about ${a.name}`} />
 
-            {a.agent_id && <div id="valuation" className="scroll-mt-24"><ValuationRequestForm agencyId={a.agent_id} agencyName={a.name} /></div>}
           </div>
 
-          <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-8 lg:self-start">
+            {a.agent_id && <div id="valuation" className="scroll-mt-24"><ValuationRequestForm agencyId={a.agent_id} agencyName={a.name} /></div>}
             <section className="border-t-2 border-slate-900 pt-3">
               <h2 className="text-lg font-bold text-slate-900">Visit or call</h2>
               <p className="mt-2 text-slate-700">{addr}</p>

@@ -9,7 +9,7 @@ import { PropertyCard, type PropertyCardData } from '@/components/property/prope
 import { SITE_URL } from '@/lib/site';
 import { AskAgentForm } from '@/components/agents/ask-agent-form';
 import { ReviewsSection, type PublicReview } from '@/components/agents/reviews-section';
-import { Phone, Mail, MapPin, Languages, Award } from 'lucide-react';
+import { Phone, Mail } from 'lucide-react';
 
 async function load(slug: string) {
   const supabase = createPublicClient();
@@ -45,6 +45,15 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
   const reviews = (rv || []) as PublicReview[];
   const rsum = reviews.length ? { n: reviews.length, avg_rating: reviews.reduce((n, r) => n + r.rating, 0) / reviews.length } : null;
   const first = p.full_name.split(' ')[0];
+  const { data: mates } = await supabase.from('agent_profiles').select('slug, full_name, job_title').eq('agency_id', p.agents.id).eq('is_public', true).neq('id', p.id).order('full_name').limit(12);
+  const colleagues = mates || [];
+  const phone = p.phone || p.agents.phone;
+  const glance: [string, string][] = [];
+  if (p.job_title) glance.push(['Role', p.job_title]);
+  if (p.branches?.name) glance.push(['Branch', p.branches.name]);
+  if (p.years_experience != null) glance.push(['In property', `${p.years_experience} year${p.years_experience === 1 ? '' : 's'}`]);
+  if ((p.languages || []).length > 0) glance.push(['Languages', p.languages.join(', ')]);
+  if (p.qualifications) glance.push(['Qualifications', p.qualifications]);
   const sale = listings.filter((l) => l.listing_type === 'sale');
   const rent = listings.filter((l) => l.listing_type === 'rent');
 
@@ -63,45 +72,73 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
     worksFor: { '@type': 'RealEstateAgent', name: p.agents.name, url: `${SITE_URL}/estate-agents/${p.agents.slug}`, telephone: p.agents.phone || undefined },
   };
 
+  const h2 = 'text-2xl font-bold tracking-tight text-slate-900';
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-white">
       <PublicNav />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex flex-col gap-5 sm:flex-row">
+      <main className="w-full px-4 pb-16 pt-6 sm:px-6 lg:px-10">
+        <p className="text-sm text-slate-500"><Link href="/estate-agents" className="hover:text-slate-900">Estate agents</Link> / <Link href={`/estate-agents/${p.agents.slug}`} className="hover:text-slate-900">{p.agents.name}</Link> / <span className="text-slate-700">{p.full_name}</span></p>
+
+        <section className="mt-4 grid gap-8 border border-slate-200 bg-white p-6 md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)_320px] lg:p-8">
+          <div className="aspect-[4/5] w-full max-w-[230px] overflow-hidden bg-slate-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {p.photo_url ? <img src={p.photo_url} alt={p.full_name} className="h-32 w-32 shrink-0 rounded-2xl object-cover" /> : <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-4xl font-bold text-slate-300">{p.full_name.slice(0, 1)}</div>}
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">{p.full_name}</h1>
-              <p className="text-slate-600">{[p.job_title, p.branches?.name].filter(Boolean).join(' · ')}</p>
-              <p className="mt-0.5 text-sm text-slate-600">at <Link href={`/estate-agents/${p.agents.slug}`} className="font-semibold text-teal-700 hover:underline">{p.agents.name}</Link></p>
-              <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                {(p.phone || p.agents.phone) && <a href={`tel:${p.phone || p.agents.phone}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#124E50] px-3 py-2 font-semibold text-white"><Phone className="h-4 w-4" />{p.phone || p.agents.phone}</a>}
-                {p.email && <a href={`mailto:${p.email}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700"><Mail className="h-4 w-4" />Email</a>}
-              </div>
-              <dl className="mt-4 grid gap-1.5 text-sm text-slate-600">
-                {(p.areas || []).length > 0 && <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /><span>Covers {p.areas.join(', ')}</span></div>}
-                {(p.languages || []).length > 0 && <div className="flex items-start gap-2"><Languages className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /><span>Speaks {p.languages.join(', ')}</span></div>}
-                {(p.qualifications || p.years_experience != null) && <div className="flex items-start gap-2"><Award className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /><span>{[p.years_experience != null ? `${p.years_experience} years in property` : null, p.qualifications].filter(Boolean).join(' · ')}</span></div>}
-              </dl>
+            {p.photo_url ? <img src={p.photo_url} alt={p.full_name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-6xl font-bold text-slate-300">{p.full_name.slice(0, 1)}</div>}
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{p.full_name}</h1>
+            <p className="mt-1 text-lg text-slate-600">{p.job_title ? `${p.job_title} at ` : 'At '}<Link href={`/estate-agents/${p.agents.slug}`} className="font-semibold text-teal-800 hover:underline">{p.agents.name}</Link>{p.agents.city ? `, ${p.agents.city}` : ''}</p>
+            {p.bio && <p className="mt-4 max-w-[68ch] whitespace-pre-line leading-relaxed text-slate-700">{p.bio}</p>}
+            <div className="mt-5 flex flex-wrap gap-2 text-sm">
+              {phone && <a href={`tel:${phone}`} className="inline-flex items-center gap-2 bg-[#124E50] px-4 py-2.5 font-semibold text-white hover:opacity-90"><Phone className="h-4 w-4" />Call {first}</a>}
+              {p.email && <a href={`mailto:${p.email}`} className="inline-flex items-center gap-2 border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-800 hover:border-slate-900"><Mail className="h-4 w-4" />Email {first}</a>}
             </div>
           </div>
-          {p.bio && <p className="mt-5 whitespace-pre-line border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-700">{p.bio}</p>}
-        </div>
+          {glance.length > 0 && (
+            <div className="md:col-span-2 lg:col-span-1">
+              <h2 className="text-lg font-bold text-slate-900">At a glance</h2>
+              <dl className="mt-2 divide-y divide-slate-100 border-t border-slate-200 text-sm">
+                {glance.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-slate-500">{k}</dt><dd className="text-right font-semibold text-slate-900">{v}</dd></div>)}
+              </dl>
+            </div>
+          )}
+        </section>
 
-        <div className="mt-2 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="min-w-0">
-        {([['Homes for sale', sale], ['Homes to rent', rent]] as const).map(([h, list]) => list.length > 0 && (
-          <section key={h}>
-            <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">{h} from {p.full_name.split(' ')[0]}</h2>
-            <div className="flex flex-col gap-4">{list.map((l) => <PropertyCard key={l.id} property={l} />)}</div>
-          </section>
-        ))}
-        {listings.length === 0 && <p className="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">{p.full_name.split(' ')[0]} has no properties listed right now.</p>}
-            <div className="mt-10"><ReviewsSection reviews={reviews} summary={rsum} title={`What customers say about ${first}`} /></div>
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 space-y-12">
+            {(p.areas || []).length > 0 && (
+              <section>
+                <h2 className={h2}>Areas {first} covers</h2>
+                <ul className="mt-3 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-1.5 border-t border-slate-200 pt-3 text-slate-700 sm:grid-cols-3">{p.areas.map((a: string) => <li key={a}>{a}</li>)}</ul>
+              </section>
+            )}
+            {([['Homes for sale', sale], ['Homes to rent', rent]] as const).map(([h, list]) => list.length > 0 && (
+              <section key={h}>
+                <h2 className={h2}>{h} from {first}</h2>
+                <div className="mt-4 grid gap-4 2xl:grid-cols-2">{list.map((l) => <PropertyCard key={l.id} property={l} />)}</div>
+              </section>
+            ))}
+            {listings.length === 0 && <p className="border-t border-slate-200 pt-4 text-sm text-slate-500">{first} has no properties listed right now.</p>}
+            <ReviewsSection reviews={reviews} summary={rsum} title={`What customers say about ${first}`} />
+            {colleagues.length > 0 && (
+              <section>
+                <div className="flex items-baseline justify-between gap-4"><h2 className={h2}>Also at {p.agents.name}</h2><Link href={`/estate-agents/${p.agents.slug}#team-h`} className="text-sm font-semibold text-teal-800 hover:underline">Whole team</Link></div>
+                <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {colleagues.map((c: any) => (
+                    <li key={c.slug}><Link href={`/agents/${c.slug}`} className="block border border-slate-200 bg-white px-4 py-3 hover:border-slate-900"><p className="font-semibold text-slate-900">{c.full_name}</p><p className="text-sm text-slate-500">{c.job_title || 'Estate agent'}</p></Link></li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
-          <aside className="mt-8 lg:sticky lg:top-24 lg:self-start"><AskAgentForm agencyId={p.agents.id} profileId={p.id} firstName={first} replyHours={st?.median_hours != null ? Number(st.median_hours) : null} /></aside>
+          <aside className="space-y-8 lg:self-start">
+            <AskAgentForm agencyId={p.agents.id} profileId={p.id} firstName={first} replyHours={st?.median_hours != null ? Number(st.median_hours) : null} />
+            <section className="border-t-2 border-slate-900 pt-3">
+              <h2 className="text-lg font-bold text-slate-900">{p.agents.name}</h2>
+              {p.agents.city && <p className="mt-1 text-sm text-slate-600">{p.agents.city}</p>}
+              <Link href={`/estate-agents/${p.agents.slug}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 hover:underline">View the agency</Link>
+            </section>
+          </aside>
         </div>
       </main>
       <PublicFooter />
