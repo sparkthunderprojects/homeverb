@@ -26,6 +26,9 @@ jobs:
         run: npx @cloudflare/next-on-pages
         env:
           NODE_OPTIONS: --max-old-space-size=12288
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Create the Pages project if it does not exist yet
         run: npx wrangler pages project create homeverb-app --production-branch main || true
         env:
