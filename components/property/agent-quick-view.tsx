@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { RouteSheet } from '@/components/property/route-sheet';
 import { BadgeCheck, Globe, Home, MapPin, Navigation, Phone } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { hostOf } from '@/lib/agency-utils';
@@ -13,6 +15,7 @@ const tint = (n: string) => { let h = 0; for (const c of n) h = (h * 31 + c.char
 /** Slide-over preview of an estate agent, opened from a pin on the map. */
 export function AgentQuickView({ agent, onClose }: { agent: NearbyAgent | null; onClose: () => void }) {
   const a = agent;
+  const [route, setRoute] = useState(false);
   const addr = a ? [a.street, a.city, a.postcode].filter(Boolean).join(', ') : '';
   return (
     <Sheet open={!!a} onOpenChange={(o) => !o && onClose()}>
@@ -33,12 +36,13 @@ export function AgentQuickView({ agent, onClose }: { agent: NearbyAgent | null; 
               {a.listing_count > 0 && <p className="flex items-center gap-2 font-semibold text-teal-700"><Home className="h-4 w-4 shrink-0" />{a.listing_count} {a.listing_count === 1 ? 'property' : 'properties'} on Homeverb</p>}
             </div>
             <div className="mt-auto flex gap-3 border-t border-slate-100 p-6">
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${a.name}, ${addr}`)}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50">Directions</a>
+              <button type="button" onClick={() => setRoute(true)} className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50">Directions</button>
               <Link href={`/estate-agents/${a.slug}`} className="flex-1 rounded-lg bg-[#124E50] px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90">Full profile</Link>
             </div>
           </>
         )}
       </SheetContent>
+      {a && <RouteSheet open={route} onClose={() => setRoute(false)} to={[a.lat, a.lng]} name={a.name} />}
     </Sheet>
   );
 }

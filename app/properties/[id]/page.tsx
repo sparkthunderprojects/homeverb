@@ -18,6 +18,7 @@ import { CostToBuy } from '@/components/property/cost-to-buy';
 import { OfferPlanner } from '@/components/property/offer-planner';
 import { AreaChecks } from '@/components/property/area-checks';
 import { NearbyPlaces } from '@/components/property/nearby-places';
+import { TravelTimes } from '@/components/property/travel-times';
 import { NearbyJobs } from '@/components/property/nearby-jobs';
 import { RelocatingLink } from '@/components/property/relocating-link';
 import { BroadbandBox } from '@/components/property/broadband-box';
@@ -247,6 +248,7 @@ export default async function PropertyDetailPage({ params, searchParams }: { par
                 <div className="xl:col-span-2 empty:hidden"><CouncilTaxBox postcode={property.postcode} band={property.council_tax_band} /></div>
               </>) },
               { id: 'area', label: 'Area & schools', content: (<>
+                <TravelTimes lat={property.latitude ?? null} lng={property.longitude ?? null} name={property.title || property.address_line_1 || 'this property'} />
                 <NearbyPlaces lat={property.latitude} lng={property.longitude} postcode={property.postcode} />
                 <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
                 <Suspense fallback={null}><NearbyUniversities lat={property.latitude ?? null} lng={property.longitude ?? null} /></Suspense>
