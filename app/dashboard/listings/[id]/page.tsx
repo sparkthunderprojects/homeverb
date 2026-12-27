@@ -5,6 +5,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { StatusBadge } from '@/components/property/status-badge';
 import { FeatureBox } from '@/components/dashboard/feature-box';
+import { ShareBox, type PostRow } from '@/components/dashboard/share-box';
+import type { Brief } from '@/lib/social-posts';
 import { Building2 } from 'lucide-react';
 
 const money = (n: number | null | undefined) => (n ? `£${Number(n).toLocaleString('en-GB')}` : null);
@@ -22,12 +24,15 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
   const { data: p } = await supabase.from('properties').select('*, property_images (url, position), branches (name)').eq('id', params.id).eq('agency_id', au.agent_id).maybeSingle();
   if (!p) notFound();
 
-  const [{ data: statRows }, { data: ag }, { data: fs }, { count: usedCount }] = await Promise.all([
+  const [{ data: statRows }, { data: ag }, { data: fs }, { count: usedCount }, { data: accs }, { data: sposts }] = await Promise.all([
     supabase.rpc('agent_listing_stats'),
     supabase.from('agents').select('status').eq('id', au.agent_id).maybeSingle(),
     supabase.from('agency_featured').select('slots').eq('agent_id', au.agent_id).maybeSingle(),
     supabase.from('properties').select('id', { count: 'exact', head: true }).eq('agency_id', au.agent_id).gt('featured_until', new Date().toISOString()),
+    supabase.from('social_accounts').select('id, platform, name, status').eq('agent_id', au.agent_id).order('platform'),
+    supabase.from('social_posts').select('id, status, scheduled_for, posted_at, external_url, error, metrics, social_accounts(platform, name)').eq('property_id', p.id).order('created_at', { ascending: false }).limit(20),
   ]);
+  const { data: agName } = await supabase.from('agents').select('name').eq('id', au.agent_id).maybeSingle();
   const st = ((statRows as any[]) || []).find((r) => r.property_id === p.id);
   const images = ((p.property_images as { url: string; position: number }[]) || []).sort((a, b) => a.position - b.position);
   const isRes = p.market === 'residential';
@@ -35,6 +40,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
   const reason = !isRes ? 'Only residential homes can be featured.' : ag?.status !== 'approved' ? 'Your agency must be approved before it can feature homes.' : 'Only homes that are available can be featured.';
   const price = p.display_price || money(p.price) || '—';
   const addr = [p.address_line_1, p.town, p.postcode].filter(Boolean).join(', ');
+  const brief: Brief = { id: p.id, address: [p.town, p.postcode].filter(Boolean).join(' ') || addr, price, beds: p.bedrooms ?? null, type: p.property_type ?? null, forRent: p.listing_type === 'rent', summary: p.description || '', agency: (agName as any)?.name || '' };
+  const postRows: PostRow[] = ((sposts as any[]) || []).map((r) => ({ id: r.id, platform: r.social_accounts?.platform, account: r.social_accounts?.name || '', status: r.status, when: new Date(r.posted_at || r.scheduled_for).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), url: r.external_url, error: r.error, metrics: r.metrics || {} })).filter((r) => r.platform);
   const feats: string[] = Array.isArray(p.features) ? p.features : [];
 
   return (
@@ -118,6 +125,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
             </section>
 
             <FeatureBox propertyId={p.id} featuredUntil={p.featured_until ?? null} slots={fs?.slots ?? 0} used={usedCount ?? 0} eligible={eligible} reason={reason} />
+
+            <ShareBox brief={brief} accounts={((accs as any[]) || []) as any} images={images.map((i) => i.url)} posts={postRows} />
 
             <section className={box} style={{ borderRadius: 3 }}>
               <h2 className="font-semibold text-slate-900">Tools for this listing</h2>

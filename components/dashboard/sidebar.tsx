@@ -32,6 +32,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/leads', label: 'Where enquiries come from' },
     { href: '/dashboard/templates', label: 'Reply templates' },
     { href: '/dashboard/marketing', label: 'Marketing' },
+    { href: '/dashboard/social', label: 'Social media' },
   ] },
   { title: 'Agency', items: [
     { href: '/dashboard/profile', label: 'Agency profile' },

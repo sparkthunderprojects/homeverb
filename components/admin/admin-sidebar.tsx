@@ -18,7 +18,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
   { title: 'Content', items: [{ href: '/admin/places', label: 'Places', badge: 'places_ready' }, { href: '/admin/articles', label: 'Articles' }] },
   { title: 'Support and growth', items: [
     { href: '/admin/support', label: 'Support', badge: 'support' }, { href: '/admin/concierge', label: 'Concierge' },
-    { href: '/admin/outreach', label: 'Outreach' }, { href: '/admin/sms', label: 'SMS' },
+    { href: '/admin/outreach', label: 'Outreach' }, { href: '/admin/social', label: 'Social networks' }, { href: '/admin/sms', label: 'SMS' },
   ] },
   { title: 'System', items: [{ href: '/admin/users', label: 'Users' }, { href: '/admin/settings', label: 'Settings' }] },
 ];
