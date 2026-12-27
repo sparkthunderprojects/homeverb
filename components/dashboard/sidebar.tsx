@@ -20,6 +20,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/lettings', label: 'Lettings dates' },
     { href: '/dashboard/maintenance', label: 'Maintenance jobs' },
     { href: '/dashboard/vendors', label: 'Sellers and landlords' },
+    { href: '/dashboard/area-pack', label: 'Area pack' },
     { href: '/dashboard/referrals', label: 'Broker referrals' },
     { href: '/dashboard/listings', label: 'Listings' },
     { href: '/dashboard/listing-checks', label: 'Listing checks' },
