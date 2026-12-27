@@ -5,6 +5,8 @@ import { RelocatingLink } from '@/components/property/relocating-link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { SearchExperience } from '@/components/property/search-experience';
+import { SearchFooter } from '@/components/search/search-footer';
+import { slugify } from '@/lib/slug';
 import type { PropertyCardData } from '@/components/property/property-card';
 import { geocodeUK, haversineMiles, parsePoly, pointInPoly, polyBounds } from '@/lib/property-utils';
 import { AGENCY_COLS } from '@/lib/agency-utils';
@@ -218,6 +220,22 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     }
   }
 
+  // Links under the results: towns inside the results, towns close by, and the council-area house prices page
+  const withinTowns = Array.from(new Set(rows.map((p: any) => String(p.town || '').trim()).filter((t) => t && t.toLowerCase() !== location.toLowerCase()))).slice(0, 8);
+  let nearbyTowns: string[] = [];
+  let housePricesSlug: string | null = null;
+  if (!poly && location) {
+    const c = agentsCentre;
+    const [near, hp] = await Promise.all([
+      c ? supabase.from('properties').select('town').eq('market', 'residential').neq('status', 'withdrawn').not('town', 'is', null)
+        .gte('latitude', c.lat - 0.15).lte('latitude', c.lat + 0.15).gte('longitude', c.lng - 0.22).lte('longitude', c.lng + 0.22).limit(300) : Promise.resolve({ data: [] as any[] }),
+      supabase.from('hpi_areas').select('slug').eq('slug', slugify(location)).maybeSingle(),
+    ]);
+    const skip = new Set([location.toLowerCase(), ...withinTowns.map((t) => t.toLowerCase())]);
+    nearbyTowns = Array.from(new Set(((near as any).data || []).map((r: any) => String(r.town || '').trim()).filter((t: string) => t && !skip.has(t.toLowerCase())))).sort().slice(0, 8) as string[];
+    housePricesSlug = (hp as any).data?.slug || null;
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <PublicNav wide />
@@ -238,6 +256,9 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
         radiusApplied={Boolean(center)}
         radiusMissed={Boolean(radius && location && !center)}
       />
+      {!poly && (
+        <SearchFooter location={location} listingType={listingType} radius={radius} within={withinTowns} nearby={nearbyTowns} housePricesSlug={housePricesSlug} />
+      )}
     </div>
   );
 }
