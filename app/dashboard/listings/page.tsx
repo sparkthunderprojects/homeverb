@@ -47,6 +47,7 @@ export default async function DashboardListingsPage() {
       bathrooms,
       property_type,
       updated_at,
+      featured_until,
       last_feed_import_at,
       branches (name),
       property_images (url, position)
@@ -185,7 +186,7 @@ export default async function DashboardListingsPage() {
                       <tr key={p.id} className="hover:bg-slate-50">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-[3px] bg-slate-100">
+                            <Link href={`/dashboard/listings/${p.id}`} className="h-10 w-10 shrink-0 overflow-hidden rounded-[3px] bg-slate-100" aria-label="View listing">
                               {primaryImage ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={primaryImage} alt="" className="h-full w-full object-cover" />
@@ -194,9 +195,9 @@ export default async function DashboardListingsPage() {
                                   <Building2 className="h-4 w-4 text-slate-400" />
                                 </div>
                               )}
-                            </div>
+                            </Link>
                             <div className="min-w-0">
-                              <p className="truncate font-medium text-slate-900">{p.title || 'Untitled'}</p>
+                              <Link href={`/dashboard/listings/${p.id}`} className="block truncate font-medium text-slate-900 hover:text-teal-800 hover:underline">{p.title || 'Untitled'}{p.featured_until && new Date(p.featured_until).getTime() > Date.now() ? <span className="ml-2 text-xs font-semibold text-teal-800">Featured</span> : null}</Link>
                               <p className="truncate text-xs text-slate-500">
                                 {p.town} {p.postcode}
                               </p>
@@ -226,7 +227,7 @@ export default async function DashboardListingsPage() {
                             ? new Date(p.last_feed_import_at).toLocaleDateString('en-GB')
                             : new Date(p.updated_at).toLocaleDateString('en-GB')}
                         </td>
-                        <td className="px-5 py-3 text-right"><Link href={`/dashboard/listings/${p.id}/edit`} className="font-semibold text-teal-700 hover:underline">Edit</Link></td>
+                        <td className="whitespace-nowrap px-5 py-3 text-right"><Link href={`/dashboard/listings/${p.id}`} className="font-semibold text-teal-700 hover:underline">View</Link><Link href={`/dashboard/listings/${p.id}/edit`} className="ml-4 font-semibold text-teal-700 hover:underline">Edit</Link></td>
                       </tr>
                     );
                   })}

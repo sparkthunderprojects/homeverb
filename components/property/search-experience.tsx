@@ -1,5 +1,6 @@
 'use client';
 
+import { FeaturedStrip } from '@/components/property/featured-strip';
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -21,6 +22,7 @@ const PAGE_SIZE = 20;
 
 export function SearchExperience({
   properties,
+  featured = [],
   totalCount,
   heading,
   nearbyAreas,
@@ -34,6 +36,7 @@ export function SearchExperience({
   jobsPanel,
 }: {
   properties: PropertyCardData[];
+  featured?: PropertyCardData[];
   totalCount: number;
   heading: string;
   nearbyAreas: string[];
@@ -133,6 +136,7 @@ export function SearchExperience({
     </div>
   );
 
+  const featuredStrip = page === 1 ? <FeaturedStrip homes={featured} onQuickView={setQuickId} /> : null;
   const quick = <QuickView properties={visible} openId={quickId} onChange={setQuickId} />;
 
   const band = (
@@ -244,6 +248,7 @@ export function SearchExperience({
           ) : (
             <div className="flex min-h-0 flex-1">
               <div className={`${mobilePane === 'map' ? 'hidden' : 'block'} w-full overflow-y-auto bg-slate-50 p-3 lg:block lg:w-[44%] lg:max-w-[720px] lg:shrink-0 xl:w-[40%]`}>
+                {featuredStrip}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                   {visible.map((property) => (
                     <PropertyCardCompact key={property.id} property={property} highlighted={hoveredId === property.id} onHover={setHoveredId} onQuickView={setQuickId} />
@@ -282,6 +287,7 @@ export function SearchExperience({
             empty
           ) : (
             <>
+              {featuredStrip}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {pageItems.map((property) => (
                   <PropertyCardCompact key={property.id} property={property} onQuickView={setQuickId} />
@@ -326,6 +332,7 @@ export function SearchExperience({
               empty
             ) : (
               <>
+                {featuredStrip}
                 <div className="flex flex-col gap-4">
                   {pageItems.map((property) => (
                     <PropertyCard key={property.id} property={property} onQuickView={setQuickId} />

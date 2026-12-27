@@ -31,18 +31,16 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   }
   const supabase = createPublicClient();
 
-  let q = supabase
-    .from('properties')
-    .select(
-      `id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode,
-       bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at,
+  const SEL_COLS = `id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode,
+       bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, featured_until,
        price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms,
        virtual_tour_url, floorplan_url, video_url, features, lease_years, ground_rent_pa, service_charge_pa, open_house_start, open_house_end, epc_rating, council_tax_band,
        property_images (url, position),
        agents:agency_id!inner (name, phone, email, status),
-       branches (name)`,
-      { count: 'exact' },
-    )
+       branches (name)`;
+  let q = supabase
+    .from('properties')
+    .select(SEL_COLS, { count: 'exact' })
     .neq('status', 'withdrawn')
     .eq('market', 'residential')
     .eq('agents.status', 'approved');
@@ -114,7 +112,16 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     .eq('market', 'residential')
     .eq('agents.status', 'approved');
   facetQ = applyBase(facetQ).limit(FACET_CAP);
-  const [{ data, count }, facetRes] = await Promise.all([q.limit(200), facetQ]);
+  // Featured homes: the same search, kept apart from the results. A stable query (no clock in it) so the cache still works; expiry is checked below.
+  let fq: any = supabase.from('properties').select(SEL_COLS).eq('status', 'available').eq('market', 'residential').eq('agents.status', 'approved').not('featured_until', 'is', null);
+  fq = applyBase(fq);
+  if (types.length) fq = fq.in('property_type', types);
+  if (minPrice) fq = fq.gte('price', minPrice);
+  if (maxPrice) fq = fq.lte('price', maxPrice);
+  if (minBeds) fq = fq.gte('bedrooms', Number(minBeds));
+  if (maxBeds) fq = fq.lte('bedrooms', Number(maxBeds));
+  const [{ data, count }, facetRes, featRes] = await Promise.all([q.limit(200), facetQ, fq.limit(12)]);
+
 
   let rows: any[] = data || [];
   if (poly) {
@@ -136,6 +143,20 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     truncated: facetTruncated,
   };
   const properties: PropertyCardData[] = rows.map((p: any) => ({
+    ...p,
+    images: p.property_images || [],
+    agency_name: p.agents?.name ?? null,
+    agency_phone: p.agents?.phone ?? null,
+    agency_email: p.agents?.email ?? null,
+    branch_name: p.branches?.name ?? null,
+  }));
+  const nowMs = Date.now();
+  let featRows: any[] = (featRes?.data || []).filter((p: any) => p.featured_until && new Date(p.featured_until).getTime() > nowMs && p.agents?.status === 'approved');
+  if (poly) featRows = featRows.filter((p) => p.latitude != null && p.longitude != null && pointInPoly(Number(p.latitude), Number(p.longitude), poly));
+  else if (center) featRows = featRows.filter((p) => p.latitude != null && p.longitude != null && haversineMiles(center.lat, center.lng, Number(p.latitude), Number(p.longitude)) <= radius);
+  // fair rotation when more than three match
+  for (let i = featRows.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [featRows[i], featRows[j]] = [featRows[j], featRows[i]]; }
+  const featured: PropertyCardData[] = featRows.slice(0, 3).map((p: any) => ({
     ...p,
     images: p.property_images || [],
     agency_name: p.agents?.name ?? null,
@@ -202,6 +223,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
       <PublicNav wide />
       <SearchExperience
         properties={properties}
+        featured={featured}
         totalCount={poly || center ? properties.length : (count ?? properties.length)}
         heading={`${listingType === 'rent' ? 'Properties to rent' : listingType === 'sale' ? 'Properties for sale' : 'Properties'}${poly ? ' in your drawn area' : location ? ` in ${location}` : ''}`}
         nearbyAreas={nearbyAreas}

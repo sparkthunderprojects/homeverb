@@ -48,7 +48,7 @@ const CANNOT = ['See a home\u2019s condition, size or improvements', 'Replace a 
 const FAQ = [
   { q: 'Why are some estate agents listed with no homes?', a: 'Our directory lists branches from public records so you can find local agents. Only branches marked \u201cOn Homeverb\u201d have joined and added their own homes.' },
   { q: 'How does AI search work?', a: 'It reads the sentence you type and turns it into the same filters you can set by hand. You can change them afterwards, and it does not make up homes.' },
-  { q: 'Does paying change where a home appears?', a: 'No. Nobody can pay to change how your results are sorted.' },
+  { q: 'Does paying change where a home appears?', a: 'No. Nobody can pay to change how your results are sorted. Agents can feature a home. Featured homes are always marked and shown in their own strip, apart from your results, and they never change the order of the list.' },
   { q: 'Why do some homes say \u201csample data\u201d?', a: 'While Homeverb is growing, some listings are examples so you can see how the site works. They are marked and are not real properties. We remove them as real agents join.' },
 ];
 
@@ -122,7 +122,7 @@ export default function HowItWorks() {
       <section className="bg-[#f0f7f5]" aria-labelledby="sell">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <h2 id="sell" className="text-3xl font-semibold tracking-tight">How Homeverb is paid for, and what is never for sale</h2>
-          <p className="mt-3 max-w-2xl text-lg text-slate-600">Searching is free. Nobody can buy a better place in your results.</p>
+          <p className="mt-3 max-w-2xl text-lg text-slate-600">Searching is free. Nobody can buy a better place in your results. Agents can feature a home, but it is always marked and shown apart from the list.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             <div className="rounded-2xl bg-[#124E50] p-8 text-white">
               <h3 className="text-2xl font-semibold">What you pay and what professionals pay</h3>

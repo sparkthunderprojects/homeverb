@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { AgencyApprovals } from '@/components/agents/agency-approvals';
 import { AdminNav } from '@/components/layout/admin-nav';
+import { FeaturedSlots } from '@/components/admin/featured-slots';
 import { Building2, Phone, Mail } from 'lucide-react';
 
 export default async function AdminAgenciesPage() {
@@ -41,6 +42,9 @@ export default async function AdminAgenciesPage() {
     .from('blm_feeds')
     .select('id, name, is_active, connection_status, last_import_status, last_import_message, last_import_at, agency_id')
     .order('created_at', { ascending: false });
+
+  const { data: slotRows } = await supabase.from('agency_featured').select('agent_id, slots');
+  const slotMap = new Map((slotRows || []).map((r: any) => [r.agent_id, r.slots as number]));
 
   return (
     <div className="min-h-screen bg-[#f4f6f8]">
@@ -92,6 +96,8 @@ export default async function AdminAgenciesPage() {
                     </div>
                   )}
                 </div>
+
+                <FeaturedSlots agentId={a.id} initial={slotMap.get(a.id) ?? 0} />
 
                 {/* Branches */}
                 {agencyBranches.length > 0 && (

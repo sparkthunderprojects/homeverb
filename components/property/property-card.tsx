@@ -29,6 +29,7 @@ export type PropertyCardData = {
   longitude?: number | null;
   images: { url: string; position: number }[];
   agency_id?: string | null;
+  featured_until?: string | null;
   agency_name?: string | null;
   agency_phone?: string | null;
   agency_email?: string | null;
