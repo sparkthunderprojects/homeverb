@@ -36,7 +36,7 @@ const content: ProductContent = {
     { title: 'Turn on commercial', text: 'Choose your uses and services in the commercial agent profile.' },
     { title: 'Add your listings', text: 'Add commercial listings by hand.' },
   ],
-  note: 'Homeverb is free to join today. We will give at least 30 days\u2019 notice before charging for anything you already use.',
+  note: 'Estate and letting agents get their first six months free from the day a branch joins. The price after that is in the agent guide, which you can download from the 360 home page.',
   other: { href: '/360', label: 'All Homeverb 360 accounts' },
 };
 

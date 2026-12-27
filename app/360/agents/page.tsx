@@ -39,7 +39,7 @@ const content: ProductContent = {
     { title: 'We check it', text: 'Your agency page goes live once it is approved.' },
     { title: 'Add your listings', text: 'Connect a feed or add homes by hand.' },
   ],
-  note: 'Homeverb is free to join today. We will give at least 30 days\u2019 notice before charging for anything you already use.',
+  note: 'Estate and letting agents get their first six months free from the day a branch joins. The price after that is in the agent guide, which you can download from the 360 home page.',
   other: { href: '/360/brokers', label: 'Mortgage brokers' },
 };
 
