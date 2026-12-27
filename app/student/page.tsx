@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { AiBox } from '@/components/search/ai-box';
 import { StudentSearchForm } from '@/components/student/student-search-form';
 import { StudentCard } from '@/components/student/student-card';
 import { STUDENT_COLS, STUDENT_MODES, type StudentRow } from '@/lib/student';
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   description: 'Find student houses, individual rooms and purpose-built student halls near your university. Rent shown per person, per week.',
 };
 
-export default async function StudentHome({ searchParams }: { searchParams: { mode?: string } }) {
+export default async function StudentHome({ searchParams }: { searchParams: { mode?: string; ai?: string } }) {
+  const ai = searchParams.ai === '1';
   const mode = STUDENT_MODES.some((m) => m.value === searchParams.mode) ? (searchParams.mode as string) : 'whole';
   const supabase = createPublicClient();
   const [{ data: unis }, { data: latest }] = await Promise.all([
@@ -33,12 +35,13 @@ export default async function StudentHome({ searchParams }: { searchParams: { mo
         <div className="relative z-10 mx-auto w-full max-w-6xl">
           <div className="inline-flex rounded-xl bg-white/10 p-1 text-sm font-semibold backdrop-blur">
             {STUDENT_MODES.map((m) => (
-              <Link key={m.value} href={`/student?mode=${m.value}`} className={`rounded-lg px-4 py-2 ${mode === m.value ? 'bg-white text-teal-800' : 'text-white/90'}`}>{m.label}</Link>
+              <Link key={m.value} href={`/student?mode=${m.value}`} className={`rounded-lg px-4 py-2 ${mode === m.value && !ai ? 'bg-white text-teal-800' : 'text-white/90'}`}>{m.label}</Link>
             ))}
+            <Link href="/student?ai=1" className={`rounded-lg px-4 py-2 ${ai ? 'bg-white text-teal-800' : 'text-white/90'}`}>AI search</Link>
           </div>
           <h1 className="mt-5 text-4xl font-extrabold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-5xl md:text-6xl">Student homes, near your university</h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-white drop-shadow sm:text-xl">Search by university. Rent shown per person, per week.</p>
-          <div className="mt-7"><StudentSearchForm unis={(unis || []) as any} mode={mode} /></div>
+          <div className="mt-7">{ai ? <div className="mx-auto max-w-4xl"><AiBox kind="student" dark unis={((unis || []) as any[]).map((u) => ({ slug: u.slug, name: u.name }))} /></div> : <StudentSearchForm unis={(unis || []) as any} mode={mode} />}</div>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {chips.map(([l, q]) => <Link key={l} href={`/student/properties?mode=${mode}&${q}`} className="rounded-[3px] bg-white/15 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur hover:bg-white/25">{l}</Link>)}
           </div>

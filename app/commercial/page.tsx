@@ -5,6 +5,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { CommercialCard, COMMERCIAL_CARD_COLS, type CommercialCardData } from '@/components/commercial/commercial-card';
 import { COMMERCIAL_USES } from '@/lib/commercial';
+import { AiBox } from '@/components/search/ai-box';
 import { Building2, Store, Warehouse, UtensilsCrossed, Stethoscope, Sprout, Layers, Boxes } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ const ICONS: Record<string, any> = { office: Building2, retail: Store, industria
 const input = 'h-12 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15';
 
 export default async function CommercialHome({ searchParams }: { searchParams: { [k: string]: string | undefined } }) {
+  const ai = searchParams.ai === '1';
   const rent = searchParams.listing_type === 'rent';
   const supabase = createPublicClient();
   const { data } = await supabase
@@ -40,19 +42,20 @@ export default async function CommercialHome({ searchParams }: { searchParams: {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0d3a3c]/85 via-[#0d3a3c]/80 to-[#0d3a3c]/90" aria-hidden />
         <div className="relative z-10 mx-auto w-full max-w-[1440px]">
           <div className="inline-flex rounded-xl bg-white/10 p-1 text-sm font-semibold backdrop-blur">
-            <Link href="/commercial" className={`rounded-lg px-4 py-2 ${!rent ? 'bg-white text-teal-800' : 'text-white/90'}`}>For sale</Link>
-            <Link href="/commercial?listing_type=rent" className={`rounded-lg px-4 py-2 ${rent ? 'bg-white text-teal-800' : 'text-white/90'}`}>To let</Link>
+            <Link href="/commercial" className={`rounded-lg px-4 py-2 ${!rent && !ai ? 'bg-white text-teal-800' : 'text-white/90'}`}>For sale</Link>
+            <Link href="/commercial?listing_type=rent" className={`rounded-lg px-4 py-2 ${rent && !ai ? 'bg-white text-teal-800' : 'text-white/90'}`}>To let</Link>
+            <Link href="/commercial?ai=1" className={`rounded-lg px-4 py-2 ${ai ? 'bg-white text-teal-800' : 'text-white/90'}`}>AI search</Link>
           </div>
           <h1 className="mt-5 text-4xl font-extrabold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-5xl md:text-6xl">Commercial property for sale and to let</h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-white drop-shadow sm:text-xl">Offices, shops, warehouses and more, listed by agents. Priced the way you compare them: per sq ft.</p>
-          <form action="/commercial/properties" className="mx-auto mt-7 grid max-w-6xl gap-2 rounded-xl bg-white p-3 text-left sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1.2fr_1fr_1fr_auto]">
+          {ai ? <div className="mx-auto mt-7 max-w-4xl"><AiBox kind="commercial" dark /></div> : <form action="/commercial/properties" className="mx-auto mt-7 grid max-w-6xl gap-2 rounded-xl bg-white p-3 text-left sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1.2fr_1fr_1fr_auto]">
             <input type="hidden" name="listing_type" value={lt} />
             <input name="location" placeholder="Town, postcode or area" aria-label="Location" className={input} />
             <select name="use" aria-label="Use" className={input}><option value="">Any use</option>{COMMERCIAL_USES.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}</select>
             <input name="min_sqft" type="number" min={0} placeholder="Min sq ft" aria-label="Minimum size in square feet" className={input} />
             <input name="max_sqft" type="number" min={0} placeholder="Max sq ft" aria-label="Maximum size in square feet" className={input} />
             <button className="h-12 rounded-lg bg-[#124E50] px-8 text-sm font-semibold text-white hover:opacity-90">Search</button>
-          </form>
+          </form>}
         </div>
       </section>
 

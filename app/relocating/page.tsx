@@ -1,6 +1,8 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AiBox } from '@/components/search/ai-box';
+import { Sparkles } from 'lucide-react';
 import { PublicNav } from '@/components/layout/public-nav';
 
 export const metadata: Metadata = {
@@ -9,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/relocating' },
 };
 
-export default function RelocatingPage({ searchParams }: { searchParams: { listing_type?: string } }) {
+export default function RelocatingPage({ searchParams }: { searchParams: { listing_type?: string; ai?: string } }) {
+  const ai = searchParams.ai === '1';
   const buy = searchParams.listing_type === 'sale';
   return (
     <div className="min-h-screen bg-slate-50">
@@ -23,15 +26,17 @@ export default function RelocatingPage({ searchParams }: { searchParams: { listi
             </div>
             <div className="mt-7 text-left">
               <div className="flex gap-1">
-                <Link href="/relocating?listing_type=sale" className={`rounded-t-xl px-5 py-2.5 text-sm font-semibold ${buy ? 'bg-white text-[#124E50]' : 'bg-white/60 text-slate-800 hover:bg-white/80'}`}>Buy</Link>
-                <Link href="/relocating" className={`rounded-t-xl px-5 py-2.5 text-sm font-semibold ${!buy ? 'bg-white text-[#124E50]' : 'bg-white/60 text-slate-800 hover:bg-white/80'}`}>Rent</Link>
+                <Link href="/relocating?listing_type=sale" className={`rounded-t-xl px-5 py-2.5 text-sm font-semibold ${buy && !ai ? 'bg-white text-[#124E50]' : 'bg-white/60 text-slate-800 hover:bg-white/80'}`}>Buy</Link>
+                <Link href="/relocating" className={`rounded-t-xl px-5 py-2.5 text-sm font-semibold ${!buy && !ai ? 'bg-white text-[#124E50]' : 'bg-white/60 text-slate-800 hover:bg-white/80'}`}>Rent</Link>
+                <Link href="/relocating?ai=1" className={`inline-flex items-center gap-1.5 rounded-t-xl px-5 py-2.5 text-sm font-semibold ${ai ? 'bg-white text-[#124E50]' : 'bg-white/60 text-slate-800 hover:bg-white/80'}`}><Sparkles className="h-4 w-4" />AI search</Link>
               </div>
+              {ai ? <AiBox kind="relocating" defaultType="rent" /> : (
               <form action="/properties" method="get" className="flex flex-col gap-3 rounded-b-2xl rounded-tr-2xl bg-white p-3 shadow-xl shadow-slate-900/20 sm:flex-row">
                 <input type="hidden" name="relocating" value="1" />
                 <input type="hidden" name="listing_type" value={buy ? 'sale' : 'rent'} />
                 <input name="location" required maxLength={80} placeholder="Town, city or postcode" aria-label="Where are you moving to" className="w-full flex-1 rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10" />
                 <button className="rounded-xl bg-teal-600 px-8 py-3 font-semibold text-white shadow-md transition hover:bg-teal-700">Search homes and jobs</button>
-              </form>
+              </form>)}
             </div>
           </div>
         </div>
