@@ -4,7 +4,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 export async function ResponseBadge({ agentId }: { agentId: string | null | undefined }) {
   if (!agentId) return null;
   const supabase = createPublicClient();
-  const { data } = await supabase.rpc('agent_response_stats', { p_agent: agentId });
+  const { data } = await supabase.rpc('agent_response_stats', { p_agent: agentId }, { get: true });
   const r = Array.isArray(data) ? data[0] : data;
   if (!r || r.replied < 3 || r.median_hours == null) return null;
   const h = Number(r.median_hours);

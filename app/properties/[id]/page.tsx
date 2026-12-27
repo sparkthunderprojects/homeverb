@@ -89,7 +89,7 @@ export default async function PropertyDetailPage({ params, searchParams }: { par
   // Everything the page needs beyond the home itself is asked for at the same time, not one after another.
   const [{ data: history }, ratioRes, compRes, insights, mortgageData, { data: similar }] = await Promise.all([
     supabase.from('property_price_history').select('kind, price, status, recorded_at').eq('property_id', property.id).order('recorded_at', { ascending: true }),
-    property.postcode && property.listing_type === 'sale' ? supabase.rpc('sector_asking_ratio', { p_postcode: property.postcode }) : Promise.resolve({ data: null }),
+    property.postcode && property.listing_type === 'sale' ? supabase.rpc('sector_asking_ratio', { p_postcode: property.postcode }, { get: true }) : Promise.resolve({ data: null }),
     property.listing_type === 'rent' && property.town && property.price
       ? supabase.from('properties').select('price').eq('listing_type', 'rent').eq('status', 'available').eq('town', property.town).eq('bedrooms', property.bedrooms ?? -1).neq('id', property.id).not('price', 'is', null).limit(60)
       : Promise.resolve({ data: null }),
