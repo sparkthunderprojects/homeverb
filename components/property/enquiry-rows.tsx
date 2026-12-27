@@ -20,6 +20,16 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
   const sb = () => createSupabaseBrowserClient();
   const [templates, setTemplates] = useState<{ id: string; title: string; body: string }[] | null>(null);
   const [msg, setMsg] = useState('');
+  const [drafting, setDrafting] = useState<string | null>(null);
+  const draftReply = async (r: EnquiryRow) => {
+    setDrafting(r.id); setErr('');
+    try {
+      const res = await fetch('/api/agent-draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enquiryId: r.id }) });
+      const j = await res.json();
+      if (!res.ok || !j.draft) { setErr(j.error || 'Could not draft that.'); return; }
+      window.location.href = `mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}&body=${encodeURIComponent(j.draft)}`;
+    } catch { setErr('Could not draft that.'); } finally { setDrafting(null); }
+  };
   const loadTemplates = async () => {
     if (templates) return;
     const { data } = await sb().from('reply_templates').select('id, title, body').eq('agency_id', agencyId).order('title').limit(100);
@@ -100,6 +110,7 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName }: { rows: Enq
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.propertyLabel}`)}`} onClick={() => r.status === 'new' && setStage(r.id, 'replied')} className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#124E50] px-3 py-1.5 font-semibold text-white"><Mail className="h-4 w-4" /> Reply</a>
               {r.phone && <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"><Phone className="h-4 w-4" /> {r.phone}</a>}
+              <button type="button" onClick={() => draftReply(r)} disabled={drafting === r.id} className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">{drafting === r.id ? 'Drafting...' : 'Draft a reply'}</button>
               <ReferToBroker enquiryId={r.id} buyerName={r.name} />
               <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => useTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
                 <option value="">{templates && templates.length === 0 ? 'No templates yet' : 'Reply with a template'}</option>
