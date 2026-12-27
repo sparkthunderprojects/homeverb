@@ -20,6 +20,7 @@ const COLUMNS: Col[] = [
       ['Find a mortgage broker', '/mortgage-brokers'],
       ['Find a conveyancer', '/conveyancers'],
       ['Postcode search', '/postcode'],
+      ['Relocating for work', '/relocating'],
       ['Mortgage calculator', '/mortgage-calculator'],
       ['Stamp duty calculator', '/stamp-duty-calculator'],
     ],

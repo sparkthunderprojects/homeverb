@@ -1,6 +1,7 @@
 export const runtime = 'edge';
 import { NearbyJobs } from '@/components/property/nearby-jobs';
 import { Suspense } from 'react';
+import { RelocatingLink } from '@/components/property/relocating-link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { SearchExperience } from '@/components/property/search-experience';
@@ -207,7 +208,9 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
         polygon={poly}
         agents={agentsNearby}
         agentsLocation={poly ? '' : location}
-        jobsPanel={!poly && location ? <Suspense fallback={null}><NearbyJobs town={location} compact /></Suspense> : null}
+        jobsPanel={!poly && location ? (one(searchParams.relocating) === '1'
+          ? <Suspense fallback={null}><NearbyJobs town={location} compact /></Suspense>
+          : <RelocatingLink place={location} href={`/properties?${new URLSearchParams([...Object.entries(searchParams).flatMap(([k, v]) => (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string').map((x) => [k, x] as [string, string])), ['relocating', '1']]).toString()}`} />) : null}
         radiusApplied={Boolean(center)}
         radiusMissed={Boolean(radius && location && !center)}
       />

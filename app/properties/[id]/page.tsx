@@ -19,6 +19,7 @@ import { OfferPlanner } from '@/components/property/offer-planner';
 import { AreaChecks } from '@/components/property/area-checks';
 import { NearbyPlaces } from '@/components/property/nearby-places';
 import { NearbyJobs } from '@/components/property/nearby-jobs';
+import { RelocatingLink } from '@/components/property/relocating-link';
 import { BroadbandBox } from '@/components/property/broadband-box';
 import { CouncilTaxBox } from '@/components/property/council-tax-box';
 import { ResponseBadge } from '@/components/property/response-badge';
@@ -68,7 +69,7 @@ const Row = ({ label, value, Icon }: { label: string; value: React.ReactNode; Ic
   </div>
 );
 
-export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
+export default async function PropertyDetailPage({ params, searchParams }: { params: { id: string }; searchParams?: { relocating?: string } }) {
   const { supabase, property } = await load(params.id);
   if (!property) notFound();
   if (property.market === 'commercial') redirect(`/commercial/properties/${property.id}`);
@@ -250,7 +251,9 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                 <Suspense fallback={null}><AreaChecks lat={property.latitude} lng={property.longitude} postcode={property.postcode} /></Suspense>
                 <Suspense fallback={null}><NearbyUniversities lat={property.latitude ?? null} lng={property.longitude ?? null} /></Suspense>
                 <BroadbandBox postcode={property.postcode} />
-                <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
+                {searchParams?.relocating === '1'
+                  ? <Suspense fallback={null}><NearbyJobs town={property.town} postcode={property.postcode} /></Suspense>
+                  : <RelocatingLink place={property.town || ''} href={`/properties/${property.id}?relocating=1`} />}
               </>) },
             ]} />
           </div>
