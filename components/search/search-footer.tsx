@@ -10,11 +10,13 @@ type Props = {
   nearby: string[];
   housePricesSlug: string | null;
   countyName?: string;
+  nearbyTitle?: string;
+  withinTitle?: string;
 };
 
 const HOUSES = 'detached,semi-detached,terraced';
 
-export function SearchFooter({ location, listingType, radius, within, nearby, housePricesSlug, countyName }: Props) {
+export function SearchFooter({ location, listingType, radius, within, nearby, housePricesSlug, countyName, nearbyTitle, withinTitle }: Props) {
   const rent = listingType === 'rent';
   const verb = rent ? 'to rent' : 'for sale';
   const where = location ? ` in ${location}` : '';
@@ -81,13 +83,13 @@ export function SearchFooter({ location, listingType, radius, within, nearby, ho
             )}
             {nearby.length > 0 && (
               <div className="mt-6 border-t border-slate-200 pt-5">
-                <h4 className="text-sm font-bold text-slate-900">Nearby {location}</h4>
+                <h4 className="text-sm font-bold text-slate-900">{nearbyTitle || `Nearby ${location}`}</h4>
                 {chip(nearby)}
               </div>
             )}
             {within.length > 0 && (
               <div className="mt-5 border-t border-slate-200 pt-5">
-                <h4 className="text-sm font-bold text-slate-900">Within {location}</h4>
+                <h4 className="text-sm font-bold text-slate-900">{withinTitle || `Within ${location}`}</h4>
                 {chip(within)}
               </div>
             )}

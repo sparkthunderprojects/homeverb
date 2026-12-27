@@ -226,6 +226,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   let nearbyTowns: string[] = [];
   let housePricesSlug: string | null = null;
   let footCounty: string | undefined;
+  let footTitles: { nearby?: string; within?: string } = {};
   if (!poly && location) {
     const c = agentsCentre;
     const listsP = footerLists(location);
@@ -238,7 +239,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     nearbyTowns = Array.from(new Set(((near as any).data || []).map((r: any) => String(r.town || '').trim()).filter((t: string) => t && !skip.has(t.toLowerCase())))).sort().slice(0, 8) as string[];
     housePricesSlug = (hp as any).data?.slug || null;
     const fl = await listsP;
-    if (fl) { withinTowns = fl.within; nearbyTowns = fl.nearby; footCounty = fl.countyName; }
+    if (fl) { withinTowns = fl.within; nearbyTowns = fl.nearby; footCounty = fl.countyName; footTitles = { nearby: fl.nearbyTitle, within: fl.withinTitle }; }
   }
 
   return (
@@ -262,7 +263,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
         radiusMissed={Boolean(radius && location && !center)}
       />
       {!poly && (
-        <SearchFooter location={location} listingType={listingType} radius={radius} within={withinTowns} nearby={nearbyTowns} housePricesSlug={housePricesSlug} countyName={footCounty} />
+        <SearchFooter location={location} listingType={listingType} radius={radius} within={withinTowns} nearby={nearbyTowns} housePricesSlug={housePricesSlug} countyName={footCounty} nearbyTitle={footTitles.nearby} withinTitle={footTitles.within} />
       )}
     </div>
   );
