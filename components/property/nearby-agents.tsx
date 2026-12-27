@@ -12,6 +12,8 @@ export type NearbyAgent = {
   miles: number;
   lat: number;
   lng: number;
+  phone?: string | null;
+  website?: string | null;
 };
 
 /** Estate agents close to what was searched. Links to the agent directory profile. */

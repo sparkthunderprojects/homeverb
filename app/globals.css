@@ -177,3 +177,6 @@ body:has(.hv-sidebar)::-webkit-scrollbar, html:has(.hv-sidebar)::-webkit-scrollb
 html:has(.hv-sidebar), html:has(aside[class*="bg-[#0c1a1c]"]) { scrollbar-width: thin; scrollbar-color: #b9c4c6 #f4f6f8; }
 html:has(.hv-sidebar)::-webkit-scrollbar-thumb { background: #b9c4c6; border-radius: 3px; border: 2px solid #f4f6f8; }
 html:has(.hv-sidebar)::-webkit-scrollbar-track { background: #f4f6f8; }
+
+.hv-agent-popup .leaflet-popup-content-wrapper { padding: 0; border-radius: 12px; }
+.hv-agent-popup .leaflet-popup-content { margin: 0; }

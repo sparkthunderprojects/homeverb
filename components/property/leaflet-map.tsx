@@ -5,6 +5,8 @@ import Link from 'next/link';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { SaveButton } from '@/components/property/saved-provider';
+import { AgentQuickView } from '@/components/property/agent-quick-view';
+import type { NearbyAgent } from '@/components/property/nearby-agents';
 import { Bed, Bath, Layers, PenLine, Ruler, X, Check } from 'lucide-react';
 import type { MapProperty } from '@/components/property/map-view';
 import { geocodeUK } from '@/lib/property-utils';
@@ -183,7 +185,7 @@ export default function LeafletMap({
   areaPolygon?: [number, number][] | null;
   onPolygon?: (pts: [number, number][] | null) => void;
   /** Estate agents near the search, shown as their own pins */
-  agents?: { slug: string; name: string; street: string | null; city: string | null; postcode: string | null; claimed: boolean; listing_count: number; miles: number; lat: number; lng: number }[];
+  agents?: NearbyAgent[];
   overlayLeft?: React.ReactNode;
   minimal?: boolean;
 }) {
@@ -197,6 +199,7 @@ export default function LeafletMap({
   const drawnKey = useRef<string>('');
   const agentLayerRef = useRef<L.LayerGroup | null>(null);
   const [showAgents, setShowAgents] = useState(true);
+  const [quickAgent, setQuickAgent] = useState<NearbyAgent | null>(null);
 
   const [coords, setCoords] = useState<Record<string, [number, number]>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -675,12 +678,24 @@ export default function LeafletMap({
     agents.forEach((a) => {
       if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng)) return;
       const addr = [a.street, a.city].filter(Boolean).join(', ') || a.postcode || '';
+      const TINTS = [['#ccfbf1', '#115e59'], ['#fef3c7', '#92400e'], ['#e0f2fe', '#075985'], ['#ffe4e6', '#9f1239'], ['#ede9fe', '#5b21b6'], ['#d1fae5', '#065f46']];
+      let h = 0;
+      for (const ch of a.name) h = (h * 31 + ch.charCodeAt(0)) | 0;
+      const [bg, fg] = TINTS[Math.abs(h) % TINTS.length];
+      const ini = a.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
       const html =
-        `<div style="font-family:system-ui,sans-serif;min-width:170px">` +
-        `<div style="font-weight:700;font-size:13px;color:#0f172a">${esc(a.name)}</div>` +
-        (addr ? `<div style="font-size:12px;color:#64748b;margin-top:2px">${esc(addr)}</div>` : '') +
-        (a.listing_count > 0 ? `<div style="font-size:12px;color:#115e59;margin-top:4px">${a.listing_count} ${a.listing_count === 1 ? 'property' : 'properties'} on Homeverb</div>` : '') +
-        `<a href="/estate-agents/${encodeURIComponent(a.slug)}" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#124E50">View agent</a></div>`;
+        `<div style="font-family:system-ui,sans-serif;width:260px;padding:14px">` +
+        `<div style="display:flex;gap:10px;align-items:flex-start">` +
+        `<div style="width:44px;height:44px;border-radius:10px;background:${bg};color:${fg};font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(ini)}</div>` +
+        `<div style="min-width:0"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a">${esc(a.name)}</div>` +
+        (addr ? `<div style="font-size:12px;color:#64748b;margin-top:3px;line-height:1.35">${esc(addr)}</div>` : '') + `</div></div>` +
+        `<div style="margin-top:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px;color:#475569">` +
+        (a.claimed ? `<span style="color:#047857;font-weight:600">On Homeverb</span>` : '') +
+        (a.listing_count > 0 ? `<span style="color:#115e59;font-weight:600">${a.listing_count} ${a.listing_count === 1 ? 'property' : 'properties'}</span>` : '') +
+        (a.phone ? `<a href="tel:${esc(a.phone)}" style="color:#475569;text-decoration:none">${esc(a.phone)}</a>` : '') + `</div>` +
+        `<div style="display:flex;gap:8px;margin-top:12px">` +
+        `<button type="button" data-quick style="flex:1;padding:8px 0;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:600;color:#0f172a;cursor:pointer">Quick view</button>` +
+        `<a href="/estate-agents/${encodeURIComponent(a.slug)}" style="flex:1;padding:8px 0;border-radius:8px;background:#124E50;font-size:12px;font-weight:600;color:#fff;text-align:center;text-decoration:none">Full profile</a></div></div>`;
       L.marker([a.lat, a.lng], {
         icon: L.divIcon({
           className: 'hv-pin-wrap',
@@ -690,7 +705,10 @@ export default function LeafletMap({
         zIndexOffset: -500,
         title: a.name,
       })
-        .bindPopup(html, { closeButton: false, offset: [0, -8] })
+        .bindPopup(html, { closeButton: false, offset: [0, -8], className: 'hv-agent-popup', minWidth: 260 })
+        .on('popupopen', (e: L.PopupEvent) => {
+          e.popup.getElement()?.querySelector('[data-quick]')?.addEventListener('click', () => { setQuickAgent(a); e.popup.close(); });
+        })
         .addTo(group);
     });
   }, [agents, showAgents]);
@@ -1029,6 +1047,7 @@ export default function LeafletMap({
           </div>
         </div>
       )}
+      <AgentQuickView agent={quickAgent} onClose={() => setQuickAgent(null)} />
     </div>
   );
 }

@@ -189,6 +189,8 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
           miles: haversineMiles(c.lat, c.lng, Number(a.latitude), Number(a.longitude)),
           lat: Number(a.latitude),
           lng: Number(a.longitude),
+          phone: (a.phone as string | null) || null,
+          website: (a.website as string | null) || null,
         }))
         .sort((a: any, b: any) => (b.listing_count > 0 ? 1 : 0) - (a.listing_count > 0 ? 1 : 0) || a.miles - b.miles)
         .slice(0, 25);
