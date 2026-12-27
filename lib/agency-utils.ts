@@ -1,5 +1,6 @@
 export type Agency = {
   id: string;
+  logo_url?: string | null;
   slug: string;
   name: string;
   category: string | null;

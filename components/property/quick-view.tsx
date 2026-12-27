@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { AgencyLogo } from '@/components/agents/agency-logo';
 import { MapPin, Phone, Mail, CalendarDays, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/property/status-badge';
@@ -206,10 +207,13 @@ function QuickBody({
 
           <NearbyPlaces lat={p.latitude} lng={p.longitude} postcode={p.postcode} />
 
-          <div className="rounded-xl border border-slate-200 p-4 text-sm">
-            <p className="font-semibold text-slate-900">{p.agency_name || 'Estate agent'}{p.branch_name ? `, ${p.branch_name}` : ''}</p>
-            {p.created_at && <p className="text-xs text-slate-500">Listed on {shortDate(p.created_at)}</p>}
-            {p.agency_phone && <p className="mt-1 text-slate-700">{p.agency_phone}</p>}
+          <div className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm">
+            <AgencyLogo name={p.agency_name || 'Estate agent'} logo={p.agency_logo} size={48} />
+            <div className="min-w-0">
+              <p className="font-semibold text-slate-900">{p.agency_name || 'Estate agent'}{p.branch_name ? `, ${p.branch_name}` : ''}</p>
+              {p.created_at && <p className="text-xs text-slate-500">Listed on {shortDate(p.created_at)}</p>}
+              {p.agency_phone && <p className="mt-1 text-slate-700">{p.agency_phone}</p>}
+            </div>
           </div>
         </div>
       </div>

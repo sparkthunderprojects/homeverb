@@ -1,5 +1,6 @@
 'use client';
 
+import { AgencyLogo } from '@/components/agents/agency-logo';
 import { useRouter } from 'next/navigation';
 import { Phone, Mail, Eye } from 'lucide-react';
 import { SaveButton } from '@/components/property/saved-provider';
@@ -66,10 +67,13 @@ export function PropertyCardCompact({
         </div>
         {monthly != null && <p className="mt-1 text-[11px] font-medium text-teal-700">est. £{monthly.toLocaleString()}/mo</p>}
         <div className="mt-1.5 min-h-[18px]"><MediaIcons p={property} /></div>
-        <p className="mt-1 text-[11px] text-slate-500">
-          {property.created_at && <>Listed on {shortDate(property.created_at)}</>}
-          {property.agency_name && <> by <span className="font-semibold text-slate-600">{property.agency_name}</span></>}
-        </p>
+        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-500">
+          {property.agency_name && <AgencyLogo name={property.agency_name} logo={property.agency_logo} size={28} />}
+          <p className="min-w-0">
+            {property.created_at && <>Listed on {shortDate(property.created_at)}</>}
+            {property.agency_name && <> by <span className="font-semibold text-slate-600">{property.agency_name}</span></>}
+          </p>
+        </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
           <CompareButton property={property} />
           {property.agency_phone && (

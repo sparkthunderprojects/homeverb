@@ -66,6 +66,12 @@ export default async function EstateAgentsPage({ searchParams }: { searchParams:
 
   const { data, count } = await query.range(0, LIMIT - 1);
   let agencies = (data || []) as unknown as Agency[];
+  const logoIds = agencies.map((a) => a.agent_id).filter(Boolean) as string[];
+  if (logoIds.length) {
+    const { data: lg } = await supabase.from('agents').select('id, logo_url').in('id', logoIds.slice(0, 200));
+    const byId = new Map((lg || []).map((x: any) => [x.id, x.logo_url as string | null]));
+    agencies = agencies.map((a) => ({ ...a, logo_url: a.agent_id ? byId.get(a.agent_id) ?? null : null }));
+  }
   let total = count ?? agencies.length;
 
   if (center) {

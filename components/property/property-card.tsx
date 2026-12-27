@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AgencyLogo } from '@/components/agents/agency-logo';
 import { useRouter } from 'next/navigation';
 import { StatusBadge } from '@/components/property/status-badge';
 import { Bed, Bath, Maximize, MapPin, Sofa, Phone, Mail, Eye } from 'lucide-react';
@@ -31,6 +32,7 @@ export type PropertyCardData = {
   agency_id?: string | null;
   featured_until?: string | null;
   agency_name?: string | null;
+  agency_logo?: string | null;
   agency_phone?: string | null;
   agency_email?: string | null;
   branch_name?: string | null;
@@ -115,9 +117,12 @@ export function PropertyCard({
         )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <div className="min-w-0 text-xs text-slate-500">
-            {property.agency_name && <span className="font-semibold text-slate-700">{property.agency_name}</span>}
-            {property.created_at && <span className="ml-2 text-slate-400">Listed on {shortDate(property.created_at)}</span>}
+          <div className="flex min-w-0 items-center gap-2.5 text-xs text-slate-500">
+            {property.agency_name && <AgencyLogo name={property.agency_name} logo={property.agency_logo} size={40} />}
+            <div className="min-w-0">
+              {property.agency_name && <p className="truncate text-[13px] font-semibold text-slate-800">{property.agency_name}</p>}
+              {property.created_at && <p className="text-slate-400">Listed on {shortDate(property.created_at)}</p>}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {onQuickView && (

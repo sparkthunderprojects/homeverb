@@ -39,7 +39,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
        price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms,
        virtual_tour_url, floorplan_url, video_url, features, lease_years, ground_rent_pa, service_charge_pa, open_house_start, open_house_end, epc_rating, council_tax_band,
        property_images (url, position),
-       agents:agency_id!inner (name, phone, email, status),
+       agents:agency_id!inner (name, phone, email, status, logo_url),
        branches (name)`;
   let q = supabase
     .from('properties')
@@ -149,6 +149,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     ...p,
     images: p.property_images || [],
     agency_name: p.agents?.name ?? null,
+    agency_logo: p.agents?.logo_url ?? null,
     agency_phone: p.agents?.phone ?? null,
     agency_email: p.agents?.email ?? null,
     branch_name: p.branches?.name ?? null,
@@ -163,6 +164,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
     ...p,
     images: p.property_images || [],
     agency_name: p.agents?.name ?? null,
+    agency_logo: p.agents?.logo_url ?? null,
     agency_phone: p.agents?.phone ?? null,
     agency_email: p.agents?.email ?? null,
     branch_name: p.branches?.name ?? null,
@@ -204,6 +206,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
       agentsNearby = (ag || [])
         .map((a: any) => ({
           slug: a.slug as string,
+          agentId: (a.agent_id as string | null) || null,
           name: a.name as string,
           street: a.street as string | null,
           city: a.city as string | null,
@@ -218,6 +221,12 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
         }))
         .sort((a: any, b: any) => (b.listing_count > 0 ? 1 : 0) - (a.listing_count > 0 ? 1 : 0) || a.miles - b.miles)
         .slice(0, 25);
+      const logoIds = agentsNearby.map((a: any) => a.agentId).filter(Boolean).slice(0, 12);
+      if (logoIds.length) {
+        const { data: lg } = await supabase.from('agents').select('id, logo_url').in('id', logoIds);
+        const byId = new Map((lg || []).map((x: any) => [x.id, x.logo_url as string | null]));
+        agentsNearby = agentsNearby.map((a: any) => ({ ...a, logo: a.agentId ? byId.get(a.agentId) ?? null : null }));
+      }
     }
   }
 

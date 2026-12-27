@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AgencyLogo } from '@/components/agents/agency-logo';
 import { BadgeCheck, MapPin, Phone, Globe, Home, Navigation } from 'lucide-react';
 import { agencyAddress, hostOf, type Agency } from '@/lib/agency-utils';
 
@@ -33,7 +34,11 @@ export function AgencyCard({
       onMouseLeave={() => onHover?.(null)}
       className={`flex gap-4 rounded-xl border bg-white card-3d ${compact ? 'p-3' : 'p-4 sm:p-5'} ${highlighted ? 'border-teal-600 ring-2 ring-teal-600/15' : 'border-slate-200'}`}
     >
-      <Avatar name={a.name} className={compact ? 'h-12 w-12 text-base' : 'h-16 w-16 sm:h-20 sm:w-20 sm:text-2xl'} />
+      {a.logo_url ? (
+        <AgencyLogo name={a.name} logo={a.logo_url} size={compact ? 48 : 80} className="rounded-xl" />
+      ) : (
+        <Avatar name={a.name} className={compact ? 'h-12 w-12 text-base' : 'h-16 w-16 sm:h-20 sm:w-20 sm:text-2xl'} />
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
           <Link href={`/estate-agents/${a.slug}`} className={`font-bold text-slate-900 hover:text-teal-700 ${compact ? 'text-sm' : 'text-base sm:text-lg'}`}>

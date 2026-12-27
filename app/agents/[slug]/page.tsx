@@ -35,9 +35,9 @@ export default async function AgentProfilePage({ params }: { params: { slug: str
 
   const { data } = await supabase
     .from('properties')
-    .select(`id, agency_id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, lease_years, ground_rent_pa, service_charge_pa, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status)`)
+    .select(`id, agency_id, listing_type, status, price, display_price, title, description, address_line_1, town, postcode, bedrooms, bathrooms, floor_area_sqm, property_type, latitude, longitude, created_at, price_qualifier, chain_free, new_home, previous_price, reduced_at, tenure, reception_rooms, lease_years, ground_rent_pa, service_charge_pa, open_house_start, open_house_end, property_images (url, position), agents:agency_id!inner (name, phone, email, status, logo_url)`)
     .eq('negotiator_id', p.id).eq('agents.status', 'approved').neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(40);
-  const listings: PropertyCardData[] = (data || []).map((x: any) => ({ ...x, images: x.property_images || [], agency_name: x.agents?.name, agency_phone: x.agents?.phone, agency_email: x.agents?.email }));
+  const listings: PropertyCardData[] = (data || []).map((x: any) => ({ ...x, images: x.property_images || [], agency_name: x.agents?.name, agency_logo: x.agents?.logo_url, agency_phone: x.agents?.phone, agency_email: x.agents?.email }));
   const [{ data: rv }, { data: st }] = await Promise.all([
     supabase.from('agency_reviews_public').select('id, rating, body, reviewer, kind, reply, created_at').eq('profile_id', p.id).order('created_at', { ascending: false }).limit(10),
     supabase.from('agency_public_stats').select('median_hours').eq('agent_id', p.agents.id).maybeSingle(),
