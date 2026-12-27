@@ -18,6 +18,17 @@ async function run() {
     const bucket = imagesBucket();
     if (bucket) { await bucket.put('_cache/version', String(Date.now())); forgetVersion(); }
   }
+  // once a day (04:00 to 04:14 UTC): remove chat attachments older than 30 days, the same time the chats themselves are deleted
+  const t = new Date();
+  if (t.getUTCHours() === 4 && t.getUTCMinutes() < 15) {
+    const bucket = imagesBucket();
+    if (bucket) {
+      const cutoff = Date.now() - 30 * 86400_000;
+      const { objects } = await bucket.list({ prefix: 'chat/', limit: 1000 }).catch(() => ({ objects: [] as { key: string }[] }));
+      const old = objects.map((o) => o.key).filter((k) => { const m = /^chat\/[^/]+\/(\d{13})-/.exec(k); return !!m && Number(m[1]) < cutoff; });
+      if (old.length) await bucket.delete(old).catch(() => {});
+    }
+  }
   return NextResponse.json({ changed: n });
 }
 export const POST = run;

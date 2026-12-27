@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/property/status-badge';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { EnquiryForm } from '@/components/property/enquiry-form';
+import { ChatButton } from '@/components/chat/chat-widget';
 import { OfferForm } from '@/components/property/offer-form';
 import { AreaPriceBox } from '@/components/hpi/area-price-box';
 import { SoldNearby } from '@/components/sold/sold-nearby';
@@ -45,7 +46,7 @@ import { StudentFacts } from '@/components/student/rooms-table';
 import { NearbyUniversities } from '@/components/student/nearby-universities';
 import { Bed, Bath, Maximize, MapPin, Building2, Sofa, Calendar, Gauge, Landmark, Video, FileText, Box, Check } from 'lucide-react';
 
-const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email, accepts_online_offers), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public), property_rooms (id, label, room_type, rent_pw, units, units_available, size_sqm, ensuite, bills_included, available_from, tenancy_months, sort)`;
+const SELECT = `*, property_images (id, url, caption, position), branches (id, name), agents:agency_id (id, name, phone, email, logo_url, accepts_online_offers), negotiator:negotiator_id (id, slug, full_name, job_title, photo_url, phone, is_public), property_rooms (id, label, room_type, rent_pw, units, units_available, size_sqm, ensuite, bills_included, available_from, tenancy_months, sort)`;
 
 async function load(id: string) {
   const supabase = createPublicClient();
@@ -272,6 +273,7 @@ export default async function PropertyDetailPage({ params, searchParams }: { par
                 </span>
               </Link>
             )}
+            {agent?.id && <ChatButton agencyId={agent.id} agencyName={agent.name || 'the agent'} logo={(agent as any).logo_url ?? null} propertyId={property.id} variant="card" />}
             <EnquiryForm profileId={property.negotiator?.id ?? null} propertyId={property.id} agencyId={agent?.id ?? null} agentName={agent?.name || 'the agent'} agentPhone={agent?.phone ?? null} title={property.title || 'this property'} listingType={property.listing_type} tenure={property.tenure} />
             {isSale && ['available', 'under_offer'].includes(property.status) && agent?.accepts_online_offers !== false && <OfferForm propertyId={property.id} askingPrice={property.price ?? null} agentName={agent?.name || 'the agent'} />}
             <ResponseBadge agentId={agent?.id} />

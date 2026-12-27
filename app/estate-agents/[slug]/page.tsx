@@ -9,6 +9,7 @@ import { PublicFooter } from '@/components/layout/public-footer';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 import { ValuationRequestForm } from '@/components/agents/valuation-request-form';
 import { OpenNow } from '@/components/agents/open-now';
+import { ChatButton } from '@/components/chat/chat-widget';
 import { Suspense } from 'react';
 import { AgencyListings } from '@/components/agents/agency-listings';
 import { AgencyBeacon } from '@/components/agents/agency-beacon';
@@ -160,6 +161,7 @@ export default async function AgencyPage({ params }: { params: { slug: string } 
 
         <div className="mt-5 flex flex-wrap gap-2">
           {phone && <a href={`tel:${phone}`} data-track="call" className="inline-flex items-center gap-2 bg-[#124E50] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"><Phone className="h-4 w-4" />{phone}</a>}
+          {a.agent_id && a.claimed && <ChatButton agencyId={a.agent_id} agencyName={a.name} logo={rich?.logo_url} />}
           {a.agent_id && <a href="#valuation" data-track="valuation_start" className={btn}>Request a free valuation</a>}
           {rich?.email && <a href={`mailto:${rich.email}`} data-track="email" className={btn}><Mail className="h-4 w-4" />Email</a>}
           {website && <a href={website} data-track="website" target="_blank" rel="noopener noreferrer nofollow" className={btn}><Globe className="h-4 w-4" />{hostOf(website)}</a>}
