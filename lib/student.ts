@@ -52,14 +52,14 @@ export type StudentRow = {
   tenancy_months: number | null; sharers: number | null; furnished: string | null;
   property_images?: { url: string; position: number }[] | null;
   property_rooms?: Room[] | null;
-  agents?: { name: string | null; pbsa?: boolean | null } | null;
+  agents?: { name: string | null; pbsa?: boolean | null; logo_url?: string | null } | null;
 };
 
 export const STUDENT_COLS = `id, status, price, title, address_line_1, town, postcode, bedrooms, latitude, longitude, available_from, created_at, furnished,
   student_mode, bills_included, guarantor_required, intl_students_ok, tenancy_months, sharers,
   property_images (url, position),
   property_rooms (id, label, room_type, rent_pw, units, units_available, size_sqm, ensuite, bills_included, available_from, tenancy_months, sort),
-  agents:agency_id!inner (name, pbsa, status)`;
+  agents:agency_id!inner (name, pbsa, status, logo_url)`;
 
 /** Weekly rent for one person. Rooms and halls: the cheapest room still free. Whole homes: the monthly rent split between the sharers. */
 export function perPersonPw(p: StudentRow): number | null {

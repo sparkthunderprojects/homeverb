@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AgencyLogo } from '@/components/agents/agency-logo';
 import { type StudentRow, perPersonPw, modeTag, gbp, roomsBills, earliestStart, walkMins, bikeMins, hasFreeRoom } from '@/lib/student';
 
 export function StudentCard({ p, miles, uni }: { p: StudentRow; miles?: number | null; uni?: string | null }) {
@@ -38,6 +39,12 @@ export function StudentCard({ p, miles, uni }: { p: StudentRow; miles?: number |
           {second.length > 0 && <span className="block">{second.join('. ')}</span>}
           {start && <span className="block">Available from {new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
         </p>
+        {p.agents?.name && (
+          <div className="mt-3 flex items-center gap-2.5 border-t border-slate-100 pt-3">
+            <AgencyLogo name={p.agents.name} logo={p.agents.logo_url} size={36} />
+            <p className="min-w-0 truncate text-xs font-semibold text-slate-700">{p.agents.name}</p>
+          </div>
+        )}
       </div>
     </Link>
   );

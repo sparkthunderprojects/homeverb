@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AgencyLogo } from '@/components/agents/agency-logo';
 import { MapPin, Phone, Mail, Maximize } from 'lucide-react';
 import { SaveButton } from '@/components/property/saved-provider';
 import { StatusBadge } from '@/components/property/status-badge';
@@ -24,7 +25,7 @@ export type CommercialCardData = {
   tenure: string | null;
   created_at: string | null;
   property_images?: { url: string; position: number }[] | null;
-  agents?: { name: string | null; phone: string | null } | null;
+  agents?: { name: string | null; phone: string | null; logo_url?: string | null } | null;
 };
 
 export function CommercialCard({ p }: { p: CommercialCardData }) {
@@ -65,10 +66,15 @@ export function CommercialCard({ p }: { p: CommercialCardData }) {
           <Link href={`/commercial/properties/${p.id}#enquire`} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#124E50] px-2.5 text-xs font-semibold text-white hover:opacity-90"><Mail className="h-3.5 w-3.5" /> Enquire</Link>
           <SaveButton id={p.id} className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-300 hover:text-red-500" />
         </div>
-        {p.agents?.name && <p className="mt-2 truncate text-[11px] text-slate-400">{p.agents.name}</p>}
+        {p.agents?.name && (
+          <div className="mt-3 flex items-center gap-2.5 border-t border-slate-100 pt-3">
+            <AgencyLogo name={p.agents.name} logo={p.agents.logo_url} size={36} />
+            <p className="min-w-0 truncate text-xs font-semibold text-slate-700">{p.agents.name}</p>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-export const COMMERCIAL_CARD_COLS = `id, listing_type, status, price, display_price, price_qualifier, title, address_line_1, town, postcode, commercial_use, floor_area_sqft, floor_area_sqm, income_pa, epc_rating, parking_spaces, tenure, created_at, property_images (url, position), agents:agency_id!inner (name, phone, status)`;
+export const COMMERCIAL_CARD_COLS = `id, listing_type, status, price, display_price, price_qualifier, title, address_line_1, town, postcode, commercial_use, floor_area_sqft, floor_area_sqm, income_pa, epc_rating, parking_spaces, tenure, created_at, property_images (url, position), agents:agency_id!inner (name, phone, status, logo_url)`;
