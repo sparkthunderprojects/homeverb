@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { StatusBadge } from '@/components/property/status-badge';
 import { FeatureBox } from '@/components/dashboard/feature-box';
+import { CardShare } from '@/components/dashboard/card-share';
 import { Building2 } from 'lucide-react';
 
 const money = (n: number | null | undefined) => (n ? `£${Number(n).toLocaleString('en-GB')}` : null);
@@ -118,6 +119,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
             </section>
 
             <FeatureBox propertyId={p.id} featuredUntil={p.featured_until ?? null} slots={fs?.slots ?? 0} used={usedCount ?? 0} eligible={eligible} reason={reason} />
+
+            <CardShare id={p.id} title={p.title || 'Property'} />
 
             <section className={box} style={{ borderRadius: 3 }}>
               <h2 className="font-semibold text-slate-900">Tools for this listing</h2>

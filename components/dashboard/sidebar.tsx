@@ -22,6 +22,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/vendors', label: 'Sellers and landlords' },
     { href: '/dashboard/referrals', label: 'Broker referrals' },
     { href: '/dashboard/listings', label: 'Listings' },
+    { href: '/dashboard/listing-checks', label: 'Listing checks' },
     { href: '/dashboard/student', label: 'Student lets' },
   ] },
   { title: 'Winning instructions', items: [
@@ -40,6 +41,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/compliance', label: 'ID and AML checklist' },
     { href: '/dashboard/sms', label: 'SMS credits' },
     { href: '/dashboard/feeds', label: 'Property feed' },
+    { href: '/dashboard/export', label: 'Export your data' },
     { href: '/dashboard/questions', label: 'Your questions' },
   ] },
 ];
