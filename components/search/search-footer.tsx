@@ -9,11 +9,12 @@ type Props = {
   within: string[];
   nearby: string[];
   housePricesSlug: string | null;
+  countyName?: string;
 };
 
 const HOUSES = 'detached,semi-detached,terraced';
 
-export function SearchFooter({ location, listingType, radius, within, nearby, housePricesSlug }: Props) {
+export function SearchFooter({ location, listingType, radius, within, nearby, housePricesSlug, countyName }: Props) {
   const rent = listingType === 'rent';
   const verb = rent ? 'to rent' : 'for sale';
   const where = location ? ` in ${location}` : '';
@@ -75,6 +76,9 @@ export function SearchFooter({ location, listingType, radius, within, nearby, ho
               <li><Link href={housePricesSlug ? `/house-prices/${housePricesSlug}` : '/house-prices'} className="inline-flex items-center gap-2 hover:underline"><Landmark className="h-4 w-4" />View house prices{where}</Link></li>
               <li><Link href={location ? `/estate-agents?q=${encodeURIComponent(location)}` : '/estate-agents'} className="inline-flex items-center gap-2 hover:underline"><Building2 className="h-4 w-4" />Estate agents{where}</Link></li>
             </ul>
+            {countyName && countyName.toLowerCase() !== location.toLowerCase() && (
+              <p className="mt-4 text-sm text-slate-600">In <Link href={url({}, countyName, false)} className={link}>{countyName}</Link></p>
+            )}
             {nearby.length > 0 && (
               <div className="mt-6 border-t border-slate-200 pt-5">
                 <h4 className="text-sm font-bold text-slate-900">Nearby {location}</h4>

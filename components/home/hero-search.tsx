@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { countySuggestions } from '@/lib/places-index';
 import { useRouter } from 'next/navigation';
 import { Search, Loader2, Sparkles } from 'lucide-react';
 import { NL_KEYS, smartParams, type NLParams } from '@/lib/nl-search';
@@ -49,7 +50,8 @@ export function HeroSearch() {
             out.push({ label: x.name_1, sub: [x.local_type, place].filter(Boolean).join(' · '), value: x.name_1, lat: x.latitude, lng: x.longitude });
             if (out.length >= 6) break;
           }
-          setSugs(out);
+          const cs = (await countySuggestions(q)).filter((c) => !out.some((o) => o.label.toLowerCase() === c.label.toLowerCase()));
+          setSugs([...cs, ...out].slice(0, 7));
         }
         setActive(-1);
       } catch {
