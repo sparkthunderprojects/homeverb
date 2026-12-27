@@ -116,15 +116,15 @@ export function PropertyCard({
           </Link>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <div className="flex min-w-0 items-center gap-2.5 text-xs text-slate-500">
+        <div className={`mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3 ${stacked ? 'flex-wrap' : 'flex-wrap xl:flex-nowrap'}`}>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 text-xs text-slate-500">
             {property.agency_name && <AgencyLogo name={property.agency_name} logo={property.agency_logo} size={40} />}
             <div className="min-w-0">
               {property.agency_name && <p className="truncate text-[13px] font-semibold text-slate-800">{property.agency_name}</p>}
               {property.created_at && <p className="text-slate-400">Listed on {shortDate(property.created_at)}</p>}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className={`flex items-center gap-1.5 ${stacked ? 'flex-wrap' : 'flex-wrap xl:shrink-0 xl:flex-nowrap'}`}>
             {onQuickView && (
               <button type="button" onClick={() => onQuickView(property.id)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700">
                 <Eye className="h-3.5 w-3.5" /> Quick view
