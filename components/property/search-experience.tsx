@@ -140,7 +140,7 @@ export function SearchExperience({
   const quick = <QuickView properties={visible} openId={quickId} onChange={setQuickId} />;
 
   const band = (
-    <div className="bg-[#16282C] pb-32 pt-5">
+    <div className="bg-[#16282C] pb-56 pt-5">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-300">
           <Link href="/" aria-label="Home" className="hover:text-white"><Home className="h-3.5 w-3.5" /></Link>
