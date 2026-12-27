@@ -31,7 +31,7 @@ export function AgencyCard({
     <div
       onMouseEnter={() => onHover?.(a.id)}
       onMouseLeave={() => onHover?.(null)}
-      className={`flex gap-4 rounded-xl border bg-white shadow-sm transition hover:shadow-md ${compact ? 'p-3' : 'p-4 sm:p-5'} ${highlighted ? 'border-teal-600 ring-2 ring-teal-600/15' : 'border-slate-200'}`}
+      className={`flex gap-4 rounded-xl border bg-white card-3d ${compact ? 'p-3' : 'p-4 sm:p-5'} ${highlighted ? 'border-teal-600 ring-2 ring-teal-600/15' : 'border-slate-200'}`}
     >
       <Avatar name={a.name} className={compact ? 'h-12 w-12 text-base' : 'h-16 w-16 sm:h-20 sm:w-20 sm:text-2xl'} />
       <div className="flex min-w-0 flex-1 flex-col">

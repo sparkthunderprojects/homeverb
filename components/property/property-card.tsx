@@ -71,7 +71,7 @@ export function PropertyCard({
   const tone = cardTone(property);
 
   return (
-    <div className={`group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md ${stacked ? '' : 'md:flex-row'}`}>
+    <div className={`group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white card-3d ${stacked ? '' : 'md:flex-row'}`}>
       <ResultGallery
         images={property.images || []}
         alt={property.title || 'Property'}

@@ -38,7 +38,7 @@ export default async function BrokerDirectory({ searchParams }: { searchParams: 
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {rows.map((b) => (
               <li key={b.id}>
-                <Link href={`/brokers/${b.slug}`} className="block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-teal-500">
+                <Link href={`/brokers/${b.slug}`} className="card-3d block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-teal-500">
                   <p className="text-lg font-semibold text-slate-900">{b.name}</p>
                   <p className="text-sm text-slate-500">{[b.city, b.whole_of_market ? 'Whole of market' : null].filter(Boolean).join(' · ')}</p>
                   {b.description && <p className="mt-2 line-clamp-3 text-sm text-slate-600">{b.description}</p>}

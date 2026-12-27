@@ -57,7 +57,7 @@ export default async function Conveyancers({ searchParams }: { searchParams: { q
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {rows.map((c) => (
               <li key={c.id}>
-                <Link href={`/conveyancers/${c.slug}`} className="block h-full border border-slate-200 bg-white p-4 hover:border-teal-600" style={{ borderRadius: 3 }}>
+                <Link href={`/conveyancers/${c.slug}`} className="card-3d block h-full border border-slate-200 bg-white p-4 hover:border-teal-600" style={{ borderRadius: 3 }}>
                   <p className="font-semibold text-slate-900">{c.name}</p>
                   <p className="text-sm text-slate-500">{[c.town, c.postcode].filter(Boolean).join(', ')}</p>
                   {c.services.length > 0 && <p className="mt-1.5 text-xs text-slate-600">{c.services.map((s) => CONVEYANCER_SERVICES[s]).join(', ')}</p>}
