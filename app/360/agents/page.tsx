@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  banner: { src: '/360/banner-agents-full.webp', bg: '#1e273b', ink: '#ffffff', dark: true, width: 2378, height: 1649 },
+  banner: { src: '/360/banner-agents-coral.webp', bg: '#ff8a6b', ink: '#1c1033', width: 2400, height: 2230 },
   kicker: 'Homeverb 360 for estate agents',
   title: 'Everything buyers and sellers send you, in one workspace.',
   lead: 'Enquiries, viewing requests, offers and valuation requests arrive in one place, next to your listings and a public page for your agency.',
