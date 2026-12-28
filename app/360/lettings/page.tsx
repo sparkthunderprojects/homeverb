@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  topBanner: { src: '/360/banner-lettings-wide.webp', bg: '#39a1ff', fit: 'contain', position: 'center' },
+  banner: { src: '/360/banner-lettings.webp', bg: '#39a1ff', ink: '#0a1f4d' },
   kicker: 'Homeverb 360 for letting agents',
   title: 'Fill your lets faster, and answer every tenant who asks.',
   lead: 'Rentals are shown with their monthly rent, and tenants ask the questions they actually have. Every enquiry and viewing request goes straight to you.',
@@ -18,7 +18,6 @@ const content: ProductContent = {
   signup: '/dashboard/signup',
   login: '/dashboard/login',
   signupLabel: 'Create an agent account',
-  preview: true,
   goals: [
     { title: 'I want more tenants enquiring', text: 'Your rentals appear in Homeverb search with rent per month.' },
     { title: 'I want fewer missed enquiries', text: 'See what has been waiting longest and reply first.' },

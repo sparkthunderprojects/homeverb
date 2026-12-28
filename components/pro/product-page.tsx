@@ -27,11 +27,11 @@ export type ProductContent = {
   /** Optional picture for the top of the page. The page switches to a light hero with dark text. */
   /** A full-width picture across the top; the heading, buttons and preview sit under it on white. */
   topBanner?: { src: string; bg: string; position?: string; fit?: 'contain'; width?: number; height?: number };
-  banner?: { src: string; bg: string; ink: string; from?: 'lg' | 'xl'; width?: number; height?: number; fade?: boolean };
+  banner?: { src: string; bg: string; ink: string; dark?: boolean; from?: 'lg' | 'xl'; width?: number; height?: number; fade?: boolean };
 };
 
 export function ProductPage({ c }: { c: ProductContent }) {
-  const light = !!c.banner || !!c.topBanner;
+  const light = (!!c.banner && !c.banner.dark) || !!c.topBanner;
   const ink = c.banner?.ink || '#0d3a3c';
   return (
     <div className="min-h-screen bg-white text-slate-900">

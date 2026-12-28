@@ -10,12 +10,11 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  topBanner: { src: '/360/banner-agents-wide.webp', bg: '#1e273b', fit: 'contain', position: 'center', width: 2378, height: 1649 },
+  banner: { src: '/360/banner-agents-right.webp', bg: '#1f2639', ink: '#ffffff', dark: true, fade: true, width: 1522, height: 1649 },
   kicker: 'Homeverb 360 for estate agents',
   title: 'Everything buyers and sellers send you, in one workspace.',
   lead: 'Enquiries, viewing requests, offers and valuation requests arrive in one place, next to your listings and a public page for your agency.',
   who: 'For estate agents. Letting agents and commercial agents have their own pages.',
-  preview: true,
   goals: [
     { title: 'I want more enquiries on my listings', text: 'List by feed or by hand. Phone and email go straight to you.' },
     { title: 'I want more valuation requests', text: 'Sellers ask your agency for a valuation from your Homeverb page.' },
