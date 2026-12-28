@@ -24,6 +24,8 @@ export type ProductContent = {
   stepsTitle?: string;
   form?: { title: string; text: string; node: ReactNode };
   secondary?: { href: string; label: string };
+  /** Optional picture for the top of the page. The page switches to a light hero with dark text. */
+  banner?: string;
 };
 
 export function ProductPage({ c }: { c: ProductContent }) {
@@ -31,12 +33,13 @@ export function ProductPage({ c }: { c: ProductContent }) {
     <div className="min-h-screen bg-white text-slate-900">
       <ProNav />
 
-      <section className="bg-[#0d3a3c] text-white">
-        <div className={`mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''}`}>
-          <div>
-            <p className="text-sm font-medium text-teal-200">{c.kicker}</p>
+      <section className={`relative overflow-hidden ${c.banner ? 'bg-[#8dd253] text-[#0b2540]' : 'bg-[#0d3a3c] text-white'}`}>
+        {c.banner && <img src={c.banner} alt="" className="absolute right-0 top-0 hidden h-full w-auto max-w-none lg:block" width={2400} height={1294} />}
+        <div className={`relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''} ${c.banner ? 'lg:min-h-[520px] lg:pb-24 lg:pt-28' : ''}`}>
+          <div className={c.banner ? 'lg:max-w-[560px]' : ''}>
+            <p className={`text-sm font-medium ${c.banner ? 'text-[#14532d]' : 'text-teal-200'}`}>{c.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{c.title}</h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-200">{c.lead}</p>
+            <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${c.banner ? 'text-[#0b2540]/90' : 'text-slate-200'}`}>{c.lead}</p>
             {c.goals && (
               <ul className="mt-7 max-w-xl space-y-2.5">
                 {c.goals.map((g) => (
@@ -52,14 +55,15 @@ export function ProductPage({ c }: { c: ProductContent }) {
                 <a href="#join" className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-[#0d3a3c] transition hover:bg-teal-50">{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></a>
               ) : (
                 <>
-                  <Link href={c.signup} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-[#0d3a3c] transition hover:bg-teal-50">{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-                  <Link href={c.login} className="rounded-lg border border-white/35 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-white/10">Sign in</Link>
+                  <Link href={c.signup} className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition ${c.banner ? 'bg-[#0b2540] text-white hover:bg-[#12385c]' : 'bg-white text-[#0d3a3c] hover:bg-teal-50'}`}>{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+                  <Link href={c.login} className={`rounded-lg border px-5 py-3 text-[15px] font-semibold transition ${c.banner ? 'border-[#0b2540]/60 text-[#0b2540] hover:bg-[#0b2540]/10' : 'border-white/35 text-white hover:bg-white/10'}`}>Sign in</Link>
                 </>
               )}
             </div>
-            <p className="mt-5 text-sm text-slate-300">{c.who}</p>
+            <p className={`mt-5 text-sm ${c.banner ? 'text-[#0b2540]/80' : 'text-slate-300'}`}>{c.who}</p>
           </div>
           {c.preview && <div className="hidden lg:block"><WorkspacePreview /></div>}
+          {c.banner && <div className="mt-10 h-56 overflow-hidden lg:hidden"><img src={c.banner} alt="" className="ml-auto h-full w-auto max-w-none" width={2400} height={1294} /></div>}
         </div>
       </section>
 
