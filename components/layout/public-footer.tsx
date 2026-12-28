@@ -40,7 +40,6 @@ const COLUMNS: Col[] = [
       ["What's my home worth?", '/home-value'],
       ['Ask agents for a valuation', '/valuation'],
       ['Connect your listings (agents)', '/feed-guide'],
-      ['Help centre for agents and brokers', '/help'],
       ['House prices by area', '/house-prices'],
       ['Sold house prices', '/sold-prices'],
       ['Compare two areas', '/compare-areas'],

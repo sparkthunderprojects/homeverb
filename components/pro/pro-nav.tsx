@@ -20,7 +20,7 @@ export function ProNav() {
           <Link href="/360/housebuilders" className={link}>Housebuilders</Link>
           <Link href="/360/brokers" className={link}>Mortgage brokers</Link>
           <Link href="/360/conveyancers" className={link}>Conveyancers</Link>
-          <Link href="/help" className={link}>Help centre</Link>
+          <Link href="/360/help" className={link}>Help centre</Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <Link href="/" className={`${link} hidden xl:block`}>Back to Homeverb</Link>
@@ -36,7 +36,7 @@ export function ProNav() {
         </div>
       </div>
       <nav className="flex overflow-x-auto border-t border-white/10 lg:hidden" aria-label="Homeverb 360 sections">
-        {[['/360/agents', 'Estate agents'], ['/360/lettings', 'Letting agents'], ['/360/commercial', 'Commercial'], ['/360/housebuilders', 'Housebuilders'], ['/360/brokers', 'Mortgage brokers'], ['/360/conveyancers', 'Conveyancers'], ['/help', 'Help centre']].map(([h, l]) => (
+        {[['/360/agents', 'Estate agents'], ['/360/lettings', 'Letting agents'], ['/360/commercial', 'Commercial'], ['/360/housebuilders', 'Housebuilders'], ['/360/brokers', 'Mortgage brokers'], ['/360/conveyancers', 'Conveyancers'], ['/360/help', 'Help centre']].map(([h, l]) => (
           <Link key={h} href={h} className="shrink-0 whitespace-nowrap px-4 py-2.5 text-center text-sm font-medium text-white/85">{l}</Link>
         ))}
       </nav>

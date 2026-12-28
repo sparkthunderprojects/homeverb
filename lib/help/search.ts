@@ -23,4 +23,4 @@ export function searchHelp(q: string, audience?: 'agents' | 'brokers', limit = 3
   return scored.slice(0, limit).map((x) => x.a);
 }
 
-export const toText = (a: HelpArticle) => `# ${a.title} (https://homeverb.co.uk/help/${a.slug})\n${a.body}`;
+export const toText = (a: HelpArticle) => `# ${a.title} (https://homeverb.co.uk/360/help/${a.slug})\n${a.body}`;

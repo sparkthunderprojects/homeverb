@@ -31,7 +31,7 @@ export function HelpSearch({ articles }: { articles: SlimArticle[] }) {
             <ul>
               {results.map((a) => (
                 <li key={a.slug} className="border-b border-slate-100 last:border-0">
-                  <a href={`/help/${a.slug}`} className="block px-4 py-3 hover:bg-slate-50"><span className="font-semibold">{a.title}</span><span className="block text-sm text-slate-600">{a.summary}</span></a>
+                  <a href={`/360/help/${a.slug}`} className="block px-4 py-3 hover:bg-slate-50"><span className="font-semibold">{a.title}</span><span className="block text-sm text-slate-600">{a.summary}</span></a>
                 </li>
               ))}
             </ul>

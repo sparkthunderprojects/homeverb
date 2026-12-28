@@ -10,7 +10,7 @@ import { HELP_CATEGORIES } from '@/lib/help/types';
 export const metadata: Metadata = {
   title: 'Help centre for estate agents and mortgage brokers | Homeverb',
   description: 'Answers for agencies and brokers on Homeverb: claiming your agency, listings, property feeds, enquiries, viewings, offers, reviews and your public page.',
-  alternates: { canonical: '/help' },
+  alternates: { canonical: '/360/help' },
 };
 
 export default function HelpIndexPage() {
@@ -33,7 +33,7 @@ export default function HelpIndexPage() {
               <p className="mb-2 mt-0.5 text-sm text-slate-600">{c.blurb}</p>
               <ul className="border-t border-slate-200">
                 {HELP_ARTICLES.filter((a) => a.category === c.key).map((a) => (
-                  <li key={a.slug} className="border-b border-slate-200"><a href={`/help/${a.slug}`} className="block py-2 text-[15px] text-teal-900 hover:underline">{a.title}</a></li>
+                  <li key={a.slug} className="border-b border-slate-200"><a href={`/360/help/${a.slug}`} className="block py-2 text-[15px] text-teal-900 hover:underline">{a.title}</a></li>
                 ))}
               </ul>
             </section>

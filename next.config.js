@@ -12,4 +12,10 @@ const nextConfig = {
   },
 };
 
+// The agent and broker help centre lives only in the 360 section. Old /help addresses go there.
+nextConfig.redirects = async () => [
+  { source: '/help', destination: '/360/help', permanent: true },
+  { source: '/help/:slug', destination: '/360/help/:slug', permanent: true },
+];
+
 module.exports = nextConfig;

@@ -184,7 +184,7 @@ export default function Page() {
           <div className="mt-6 max-w-2xl"><HelpSearch articles={HELP_ARTICLES.map((a) => ({ slug: a.slug, title: a.title, summary: a.summary, keywords: a.keywords, category: a.category }))} /></div>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {HELP_CATEGORIES.map((c) => (
-              <li key={c.key}><Link href={`/help#c-${c.key}`} className="block border border-slate-200 bg-white p-4 transition hover:border-[#124E50]" style={{ borderRadius: 4 }}><span className="block font-semibold">{c.label}</span><span className="mt-0.5 block text-sm text-slate-600">{c.blurb}</span></Link></li>
+              <li key={c.key}><Link href={`/360/help#c-${c.key}`} className="block border border-slate-200 bg-white p-4 transition hover:border-[#124E50]" style={{ borderRadius: 4 }}><span className="block font-semibold">{c.label}</span><span className="mt-0.5 block text-sm text-slate-600">{c.blurb}</span></Link></li>
             ))}
           </ul>
           <p className="mt-6 text-sm text-slate-600">Cannot find it? Use the <b>Help and support</b> button at the bottom right of this page.</p>

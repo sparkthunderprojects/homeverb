@@ -78,5 +78,5 @@ Homeverb reads the standard UK BLM property feed (the Rightmove format). The age
 
 # Not covered here (always hand off)
 Prices and billing for agents, brokers, PBSA operators and universities; contracts; approval times; legal or compliance questions; anything about a specific listing's content; anything not written above.`
-  + "\n\n# HELP ARTICLES (the same text people read at https://homeverb.co.uk/help)\n\n"
+  + "\n\n# HELP ARTICLES (the same text people read at https://homeverb.co.uk/360/help)\n\n"
   + HELP_ARTICLES.map(toText).join("\n\n");

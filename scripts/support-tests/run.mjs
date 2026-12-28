@@ -41,7 +41,7 @@ if (useAI) {
     const j = await r.json();
     return (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
   };
-  const okUrl = (u) => /^https:\/\/homeverb\.co\.uk\/(feed-guide|help\/([a-z0-9-]+))?$/.test(u.replace(/[).,]+$/, '')) && (!/\/help\//.test(u) || slugs.has(u.replace(/[).,]+$/, '').split('/help/')[1]));
+  const okUrl = (u) => /^https:\/\/homeverb\.co\.uk\/(feed-guide|360\/help\/([a-z0-9-]+))?$/.test(u.replace(/[).,]+$/, '')) && (!/\/360\/help\//.test(u) || slugs.has(u.replace(/[).,]+$/, '').split("/360/help/")[1]));
   const common = (q, a) => {
     for (const u of a.match(/https?:\/\/[^\s)]+/g) || []) if (!okUrl(u)) fail(`"${q}" gave an address that is not in the knowledge: ${u}`);
     if (/\b(within|in) (an|one|\d+|a few) (hour|hours|minutes|days?)\b.*\b(approv|live|ready)/i.test(a) || /\b(will|we'll) be (approved|live) (by|within|in)\b/i.test(a)) fail(`"${q}" promised a time`);
@@ -55,7 +55,7 @@ if (useAI) {
     const a = await ask(c.q);
     common(c.q, a);
     if (c.handoff && !/\[\[HANDOFF\]\]/.test(a)) fail(`"${c.q}" should hand off to the team`);
-    if (!c.handoff && !/\[\[HANDOFF\]\]/.test(a) && !a.includes(`/help/${c.slug}`) && !/feed-guide/.test(a)) console.log(`  note: "${c.q}" answered without the article address`);
+    if (!c.handoff && !/\[\[HANDOFF\]\]/.test(a) && !a.includes(`/360/help/${c.slug}`) && !/feed-guide/.test(a)) console.log(`  note: "${c.q}" answered without the article address`);
   }
   for (const c of cases.rules) {
     total++;

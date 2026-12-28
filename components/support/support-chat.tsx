@@ -87,7 +87,7 @@ export function SupportChat({ audience }: { audience: Audience }) {
                 {pageHelp.length > 0 && (
                   <div className="mt-4">
                     <p className="mb-1 text-xs font-semibold text-slate-700">Help with this page</p>
-                    {pageHelp.map((a) => <a key={a.slug} href={`${SITE_URL}/help/${a.slug}`} target="_blank" rel="noreferrer" className="block py-1 text-sm text-teal-800 underline">{a.title}</a>)}
+                    {pageHelp.map((a) => <a key={a.slug} href={`${SITE_URL}/360/help/${a.slug}`} target="_blank" rel="noreferrer" className="block py-1 text-sm text-teal-800 underline">{a.title}</a>)}
                   </div>
                 )}
                 <a href={`${SITE_URL}/help`} target="_blank" rel="noreferrer" className="mt-3 block text-sm text-teal-800 underline">Browse all help articles</a>
@@ -100,7 +100,7 @@ export function SupportChat({ audience }: { audience: Audience }) {
                 {m.role === 'assistant' && m.articles && m.articles.length > 0 && (
                   <div className="mt-2 border-t border-slate-200 pt-2 text-[13px]">
                     <p className="mb-1 text-slate-500">Help articles that may answer this</p>
-                    {m.articles.map((a) => <a key={a.slug} href={`${SITE_URL}/help/${a.slug}`} target="_blank" rel="noreferrer" className="block py-0.5 text-teal-800 underline">{a.title}</a>)}
+                    {m.articles.map((a) => <a key={a.slug} href={`${SITE_URL}/360/help/${a.slug}`} target="_blank" rel="noreferrer" className="block py-0.5 text-teal-800 underline">{a.title}</a>)}
                   </div>
                 )}
               </div>
