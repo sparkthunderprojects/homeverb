@@ -6,11 +6,11 @@ import { imagesBucket } from '@/lib/r2';
  *
  * Visitors never cost a database call. Every read is stored (worker memory, Cloudflare's edge cache, and R2)
  * and tagged with a "data version". The database is only asked again after someone changes public data
- * (an agent, broker or admin saves something, which calls /api/revalidate), or after 24 hours as a safety net.
+ * (an agent, broker or admin saves something, which calls /api/revalidate), or after 7 days as a safety net.
  * If the database is slow or down, the last stored copy is served instead.
  */
-const FRESH_MS = 24 * 3600_000;
-const STALE_MS = 7 * 24 * 3600_000;
+const FRESH_MS = 7 * 24 * 3600_000;
+const STALE_MS = 30 * 24 * 3600_000;
 const ORIGIN_TIMEOUT_MS = 7000;
 const VERSION_KEY = '_cache/version';
 
@@ -88,7 +88,7 @@ async function cachedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
         const e = JSON.parse(await o.text()) as Entry;
         if (now - e.at < FRESH_MS) {
           mem.set(key, e);
-          if (cache) { try { await cache.put(cacheReq, new Response(JSON.stringify(e), { headers: { 'Cache-Control': 'public, max-age=86400' } })); } catch {} }
+          if (cache) { try { await cache.put(cacheReq, new Response(JSON.stringify(e), { headers: { 'Cache-Control': 'public, max-age=604800' } })); } catch {} }
           return toResponse(e);
         }
         stale = e;
@@ -109,7 +109,7 @@ async function cachedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
     if (mem.size > 600) mem.delete(mem.keys().next().value as string);
     const json = JSON.stringify(fresh);
     if (bucket) { try { await bucket.put(r2Key, json, { httpMetadata: { contentType: 'application/json' } }); } catch {} }
-    if (cache) { try { await cache.put(cacheReq, new Response(json, { headers: { 'Cache-Control': 'public, max-age=86400' } })); } catch {} }
+    if (cache) { try { await cache.put(cacheReq, new Response(json, { headers: { 'Cache-Control': 'public, max-age=604800' } })); } catch {} }
     return toResponse(fresh);
   }
   if (stale && now - stale.at < STALE_MS) return toResponse(stale); // database slow or down: last stored copy
