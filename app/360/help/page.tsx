@@ -18,14 +18,17 @@ export default function HelpIndexPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <ProNav />
-      <section className="relative isolate bg-[#0d3a3c]">
-        <img src="/help-banner.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-bottom" width={2000} height={1333} />
-        <div className="absolute inset-0 -z-10 bg-[#0d3a3c]/60" />
-        <div className="mx-auto flex min-h-[340px] max-w-[760px] flex-col items-center justify-center px-5 py-14 text-center text-white sm:min-h-[400px] sm:px-10">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">How can we help?</h1>
-          <p className="mb-7 mt-3 max-w-xl text-lg text-teal-50">Answers for estate agencies and mortgage brokers on Homeverb. Buyers and tenants with a question about a home should use the enquiry form on that listing, which goes straight to the agency.</p>
-          <div className="w-full text-left"><HelpSearch articles={slim} /></div>
+      <section className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
+        <div className="relative isolate h-[320px] overflow-hidden sm:h-[380px]" style={{ borderRadius: 4 }}>
+          <img src="/help-banner.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: 'center 22%' }} width={2000} height={1333} />
+          <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(13,58,60,0.15) 0%, rgba(13,58,60,0.6) 75%)' }} />
+          <div className="flex h-full flex-col items-center px-5 pt-14 text-center text-white sm:pt-24">
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl" style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}>How can we help?</h1>
+            <p className="mt-3 max-w-xl text-base sm:text-lg" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>Answers for estate agencies and mortgage brokers on Homeverb.</p>
+          </div>
         </div>
+        <div className="relative z-20 mx-auto -mt-8 max-w-[720px] px-2 sm:px-0"><HelpSearch articles={slim} /></div>
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm text-slate-600">Buyers and tenants with a question about a home should use the enquiry form on that listing, which goes straight to the agency.</p>
       </section>
       <main className="mx-auto max-w-[1000px] px-5 py-10 sm:px-10">
         <div className="grid gap-x-10 gap-y-10 md:grid-cols-2">
