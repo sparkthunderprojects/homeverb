@@ -201,7 +201,7 @@ export default function HowItWorks() {
 
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-[#124E50] px-8 py-10 text-white">
-          <div><h2 className="max-w-lg text-3xl font-semibold tracking-tight">Find your next home with facts in front of you</h2><p className="mt-2 text-teal-100/90">Or read more about <Link href="/about" className="underline underline-offset-4">Homeverb</Link> and our <Link href="/help" className="underline underline-offset-4">help centre</Link>.</p></div>
+          <div><h2 className="max-w-lg text-3xl font-semibold tracking-tight">Find your next home with facts in front of you</h2><p className="mt-2 text-teal-100/90">Or read more about <Link href="/about" className="underline underline-offset-4">Homeverb</Link>.</p></div>
           <Link href="/properties" className="rounded-lg bg-[#00d4c4] px-6 py-3.5 text-[15px] font-bold text-[#06292b] hover:bg-[#2be3d5]">Start searching</Link>
         </div>
       </section>
