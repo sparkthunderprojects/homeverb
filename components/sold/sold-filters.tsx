@@ -6,7 +6,7 @@ import { ArrowDownWideNarrow, Search } from 'lucide-react';
 import { PROPERTY_TYPES } from '@/lib/sold-utils';
 import { AddressInput } from '@/components/sold/address-input';
 
-export function SoldFilters({ big = false }: { big?: boolean }) {
+export function SoldFilters({ big = false, searchOnly = false }: { big?: boolean; searchOnly?: boolean }) {
   const router = useRouter();
   const sp = useSearchParams();
   const [q, setQ] = useState(sp.get('q') || '');
@@ -42,6 +42,7 @@ export function SoldFilters({ big = false }: { big?: boolean }) {
         <button className="rounded-r-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700">Search</button>
       </form>
 
+      {!searchOnly && (
       <div className="flex flex-wrap items-center gap-2">
         {Object.entries(PROPERTY_TYPES).map(([k, label]) => (
           <button
@@ -89,6 +90,7 @@ export function SoldFilters({ big = false }: { big?: boolean }) {
           </select>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -112,7 +112,7 @@ export default async function AddressPage({ params, searchParams }: { params: { 
           <Link href="/sold-prices" className="font-medium text-teal-700 hover:underline">Sold prices</Link> / <Link href={`/sold-prices/area/${out}`} className="hover:underline">{out}</Link>
           {street && <> / <Link href={streetHref(out, street)} className="hover:underline">{titleCase(street)}</Link></>} / <span className="text-slate-700">{soldAddress({ saon: a.saon, paon: a.paon, street: a.street })}</span>
         </nav>
-        <div className="mb-5"><SoldFilters /></div>
+        <div className="mb-5"><SoldFilters searchOnly /></div>
 
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">{full}</h1>
         <p className="mt-1 text-slate-600">Sold price history from HM Land Registry</p>
