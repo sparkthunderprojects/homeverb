@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
+  banner: { src: '/360/banner-commercial.webp', bg: '#6cd3ff', ink: '#0a2540' },
   kicker: 'Homeverb 360 for commercial agents',
   title: 'Commercial listings that are priced the way businesses compare them.',
   lead: 'Offices, retail, industrial and more, shown per sq ft with size, use and terms. Businesses find you in the commercial agent search and enquire straight to you.',
