@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  banner: { src: '/360/banner-conveyancers.webp', bg: '#ffb001', ink: '#1b1340' },
+  topBanner: { src: '/360/banner-conveyancers-wide.webp', bg: '#feb000', fit: 'contain', position: 'center', width: 1354, height: 1078 },
   kicker: 'Homeverb 360 for conveyancers',
   title: 'Claim your firm\u2019s page and keep it accurate.',
   lead: 'Firms regulated by the SRA are already listed. Claim yours to add your services, the areas you cover and the contact details you want people to use.',
