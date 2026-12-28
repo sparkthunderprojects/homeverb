@@ -18,9 +18,9 @@ export default function HelpIndexPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <ProNav />
-      <section className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
+      <section>
         <div className="relative h-[440px] sm:h-[540px]">
-          <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: 4 }}>
+          <div className="absolute inset-0 overflow-hidden">
             <img src="/help-banner.webp" alt="" className="h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} width={2000} height={1333} />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(13,58,60,0.35) 0%, rgba(13,58,60,0.55) 50%, rgba(13,58,60,0.45) 100%)' }} />
           </div>
@@ -30,7 +30,7 @@ export default function HelpIndexPage() {
             <div className="w-full max-w-[720px] text-left"><HelpSearch articles={slim} /></div>
           </div>
         </div>
-        <p className="mx-auto mt-4 max-w-2xl text-center text-sm text-slate-600">Buyers and tenants with a question about a home should use the enquiry form on that listing, which goes straight to the agency.</p>
+        <p className="mx-auto mt-4 max-w-2xl px-4 text-center text-sm text-slate-600">Buyers and tenants with a question about a home should use the enquiry form on that listing, which goes straight to the agency.</p>
       </section>
       <main className="mx-auto max-w-[1000px] px-5 py-10 sm:px-10">
         <div className="grid gap-x-10 gap-y-10 md:grid-cols-2">
