@@ -25,7 +25,7 @@ export type ProductContent = {
   form?: { title: string; text: string; node: ReactNode };
   secondary?: { href: string; label: string };
   /** Optional picture for the top of the page. The page switches to a light hero with dark text. */
-  banner?: { src: string; bg: string; ink: string };
+  banner?: { src: string; bg: string; ink: string; from?: 'lg' | 'xl'; width?: number; height?: number; fade?: boolean };
 };
 
 export function ProductPage({ c }: { c: ProductContent }) {
@@ -34,9 +34,9 @@ export function ProductPage({ c }: { c: ProductContent }) {
       <ProNav />
 
       <section className={`relative overflow-hidden ${c.banner ? '' : 'bg-[#0d3a3c] text-white'}`} style={c.banner ? { backgroundColor: c.banner.bg, color: c.banner.ink } : undefined}>
-        {c.banner && <img src={c.banner.src} alt="" className="absolute right-0 top-0 hidden h-full w-auto max-w-none lg:block" width={2400} height={1294} />}
-        <div className={`relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''} ${c.banner ? 'lg:min-h-[520px] lg:pb-24 lg:pt-28' : ''}`}>
-          <div className={c.banner ? 'lg:max-w-[560px]' : ''}>
+        {c.banner && <img src={c.banner.src} alt="" className={`absolute right-0 top-0 hidden h-full w-auto max-w-none ${c.banner.from === 'xl' ? 'xl:block' : 'lg:block'}`} style={c.banner.fade ? { WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' } : undefined} width={c.banner.width || 2400} height={c.banner.height || 1294} />}
+        <div className={`relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''} ${c.banner ? (c.banner.from === 'xl' ? 'xl:min-h-[540px] xl:pb-24 xl:pt-28' : 'lg:min-h-[520px] lg:pb-24 lg:pt-28') : ''}`}>
+          <div className={c.banner ? (c.banner.from === 'xl' ? 'xl:max-w-[520px]' : 'lg:max-w-[560px]') : ''}>
             <p className={`text-sm font-medium ${c.banner ? 'opacity-80' : 'text-teal-200'}`}>{c.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{c.title}</h1>
             <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${c.banner ? 'opacity-90' : 'text-slate-200'}`}>{c.lead}</p>
@@ -63,7 +63,7 @@ export function ProductPage({ c }: { c: ProductContent }) {
             <p className={`mt-5 text-sm ${c.banner ? 'opacity-80' : 'text-slate-300'}`}>{c.who}</p>
           </div>
           {c.preview && <div className="hidden lg:block"><WorkspacePreview /></div>}
-          {c.banner && <div className="mt-10 h-56 overflow-hidden lg:hidden"><img src={c.banner.src} alt="" className="ml-auto h-full w-auto max-w-none" width={2400} height={1294} /></div>}
+          {c.banner && <div className={`mt-10 overflow-hidden ${c.banner.from === 'xl' ? 'h-64 xl:hidden' : 'h-56 lg:hidden'}`}><img src={c.banner.src} alt="" className="ml-auto h-full w-auto max-w-none" style={c.banner.fade ? { WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' } : undefined} width={c.banner.width || 2400} height={c.banner.height || 1294} /></div>}
         </div>
       </section>
 
