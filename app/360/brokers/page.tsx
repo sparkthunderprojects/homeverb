@@ -15,6 +15,11 @@ const content: ProductContent = {
   title: 'Be found by buyers who are already searching for a home.',
   lead: 'Buyers choose which broker to contact and agree to share their details with that firm only. Homeverb does not sell or auto-assign leads.',
   who: 'For FCA-authorised firms and their appointed representatives.',
+  goals: [
+    { title: 'I want buyers searching for a home to find me', text: 'Your firm is listed in the Homeverb mortgage broker directory.' },
+    { title: 'I want leads from people who asked', text: 'Everyone in your leads list asked to hear from your firm.' },
+    { title: 'I want buyers to trust my firm', text: 'We check your FCA reference number before your profile goes live.' },
+  ],
   signup: '/broker/signup',
   login: '/broker/login',
   signupLabel: 'Register your firm',

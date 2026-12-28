@@ -16,6 +16,11 @@ const content: ProductContent = {
   title: 'New homes, shown properly. Opening soon.',
   lead: 'We are building a place for developments, plots and sales-office contact. It is not open yet, and we would rather tell you that than guess at dates. Join the list and we will email you when it opens.',
   who: 'For housebuilders and developers.',
+  goals: [
+    { title: 'I want my developments shown properly', text: 'A page for each development, with its plots, their prices and their status.' },
+    { title: 'I want enquiries to reach my sales office', text: 'Enquiries go to the sales office you choose, with your phone number shown.' },
+    { title: 'I want to show what is still available', text: 'Mark each plot as available, reserved or sold.' },
+  ],
   signup: '#join',
   login: '/dashboard/login',
   signupLabel: 'Join the waiting list',

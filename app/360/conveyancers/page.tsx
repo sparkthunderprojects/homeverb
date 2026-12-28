@@ -15,6 +15,11 @@ const content: ProductContent = {
   title: 'Claim your firm\u2019s page and keep it accurate.',
   lead: 'Firms regulated by the SRA are already listed. Claim yours to add your services, the areas you cover and the contact details you want people to use.',
   who: 'For SRA-regulated conveyancing firms and licensed conveyancers.',
+  goals: [
+    { title: 'I want to claim my firm\u2019s page', text: 'Search the directory and claim it. If your firm is not listed, add it.' },
+    { title: 'I want people to use the contact details I choose', text: 'Show the phone number and email you want people to use.' },
+    { title: 'I want a fair place, not a paid one', text: 'Homeverb does not rank or recommend conveyancers, and nobody can pay to move up.' },
+  ],
   signup: '/conveyancers/join',
   login: '/conveyancers/manage',
   signupLabel: 'Find or add your firm',

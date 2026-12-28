@@ -49,8 +49,8 @@ export default function Page() {
     <div className="min-h-screen bg-white text-slate-900">
       <ProNav />
       <section className="bg-[#1e273b] text-white">
-        <div className="lg:grid lg:grid-cols-2">
-          <div className="py-14 sm:py-20 lg:py-24" style={{ paddingLeft: 'max(1rem, calc((100vw - 72rem) / 2 + 1.5rem))', paddingRight: '1.5rem' }}>
+        <div className="lg:grid lg:min-h-[880px] lg:grid-cols-2">
+          <div className="py-14 sm:py-20 lg:flex lg:flex-col lg:justify-center lg:py-12" style={{ paddingLeft: 'max(1rem, calc((100vw - 72rem) / 2 + 1.5rem))', paddingRight: '1.5rem' }}>
             <p className="text-sm font-medium text-teal-200">Homeverb 360, for property professionals</p>
             <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[56px]">Be found. Be fast. Keep every enquiry.</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-200">Homeverb 360 is where estate agents, letting agents, commercial agents, mortgage brokers and conveyancers reach people who are moving. Sign up online and get every enquiry, with no sales call.</p>
