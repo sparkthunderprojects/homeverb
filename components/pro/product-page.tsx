@@ -25,27 +25,37 @@ export type ProductContent = {
   form?: { title: string; text: string; node: ReactNode };
   secondary?: { href: string; label: string };
   /** Optional picture for the top of the page. The page switches to a light hero with dark text. */
+  /** A full-width picture across the top; the heading, buttons and preview sit under it on white. */
+  topBanner?: { src: string; bg: string; position?: string; width?: number; height?: number };
   banner?: { src: string; bg: string; ink: string; from?: 'lg' | 'xl'; width?: number; height?: number; fade?: boolean };
 };
 
 export function ProductPage({ c }: { c: ProductContent }) {
+  const light = !!c.banner || !!c.topBanner;
+  const ink = c.banner?.ink || '#0d3a3c';
   return (
     <div className="min-h-screen bg-white text-slate-900">
       <ProNav />
 
-      <section className={`relative overflow-hidden ${c.banner ? '' : 'bg-[#0d3a3c] text-white'}`} style={c.banner ? { backgroundColor: c.banner.bg, color: c.banner.ink } : undefined}>
+      {c.topBanner && (
+        <div className="h-[260px] w-full overflow-hidden sm:h-[380px] lg:h-[460px]" style={{ backgroundColor: c.topBanner.bg }}>
+          <img src={c.topBanner.src} alt="" className="h-full w-full object-cover" style={{ objectPosition: c.topBanner.position || 'center 75%' }} width={c.topBanner.width || 2400} height={c.topBanner.height || 1650} />
+        </div>
+      )}
+
+      <section className={`relative overflow-hidden ${light ? '' : 'bg-[#0d3a3c] text-white'} ${c.topBanner ? 'border-b border-slate-200' : ''}`} style={c.banner ? { backgroundColor: c.banner.bg, color: c.banner.ink } : c.topBanner ? { backgroundColor: '#ffffff', color: ink } : undefined}>
         {c.banner && <img src={c.banner.src} alt="" className={`absolute right-0 top-0 hidden h-full w-auto max-w-none ${c.banner.from === 'xl' ? 'xl:block' : 'lg:block'}`} style={c.banner.fade ? { WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' } : undefined} width={c.banner.width || 2400} height={c.banner.height || 1294} />}
         <div className={`relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''} ${c.banner ? (c.banner.from === 'xl' ? 'xl:min-h-[540px] xl:pb-24 xl:pt-28' : 'lg:min-h-[520px] lg:pb-24 lg:pt-28') : ''}`}>
           <div className={c.banner ? (c.banner.from === 'xl' ? 'xl:max-w-[520px]' : 'lg:max-w-[560px]') : ''}>
-            <p className={`text-sm font-medium ${c.banner ? 'opacity-80' : 'text-teal-200'}`}>{c.kicker}</p>
+            <p className={`text-sm font-medium ${light ? 'opacity-80' : 'text-teal-200'}`}>{c.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{c.title}</h1>
-            <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${c.banner ? 'opacity-90' : 'text-slate-200'}`}>{c.lead}</p>
+            <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${light ? 'opacity-90' : 'text-slate-200'}`}>{c.lead}</p>
             {c.goals && (
               <ul className="mt-7 max-w-xl space-y-2.5">
                 {c.goals.map((g) => (
-                  <li key={g.title} className="rounded-xl border border-white/20 bg-white/10 px-4 py-3">
+                  <li key={g.title} className={`rounded-xl border px-4 py-3 ${light ? 'border-slate-200 bg-slate-50' : 'border-white/20 bg-white/10'}`}>
                     <span className="block font-semibold">{g.title}</span>
-                    <span className="block text-sm text-teal-100/80">{g.text}</span>
+                    <span className={`block text-sm ${light ? 'text-slate-600' : 'text-teal-100/80'}`}>{g.text}</span>
                   </li>
                 ))}
               </ul>
@@ -55,12 +65,12 @@ export function ProductPage({ c }: { c: ProductContent }) {
                 <a href="#join" className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-[#0d3a3c] transition hover:bg-teal-50">{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></a>
               ) : (
                 <>
-                  <Link href={c.signup} className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition ${c.banner ? 'text-white hover:opacity-90' : 'bg-white text-[#0d3a3c] hover:bg-teal-50'}`} style={c.banner ? { backgroundColor: c.banner.ink } : undefined}>{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-                  <Link href={c.login} className={`rounded-lg border px-5 py-3 text-[15px] font-semibold transition ${c.banner ? 'hover:bg-black/5' : 'border-white/35 text-white hover:bg-white/10'}`} style={c.banner ? { borderColor: c.banner.ink, color: c.banner.ink } : undefined}>Sign in</Link>
+                  <Link href={c.signup} className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition ${light ? 'text-white hover:opacity-90' : 'bg-white text-[#0d3a3c] hover:bg-teal-50'}`} style={light ? { backgroundColor: ink } : undefined}>{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+                  <Link href={c.login} className={`rounded-lg border px-5 py-3 text-[15px] font-semibold transition ${light ? 'hover:bg-black/5' : 'border-white/35 text-white hover:bg-white/10'}`} style={light ? { borderColor: ink, color: ink } : undefined}>Sign in</Link>
                 </>
               )}
             </div>
-            <p className={`mt-5 text-sm ${c.banner ? 'opacity-80' : 'text-slate-300'}`}>{c.who}</p>
+            <p className={`mt-5 text-sm ${light ? 'opacity-80' : 'text-slate-300'}`}>{c.who}</p>
           </div>
           {c.preview && <div className="hidden lg:block"><WorkspacePreview /></div>}
           {c.banner && <div className={`mt-10 overflow-hidden ${c.banner.from === 'xl' ? 'h-64 xl:hidden' : 'h-56 lg:hidden'}`}><img src={c.banner.src} alt="" className="ml-auto h-full w-auto max-w-none" style={c.banner.fade ? { WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' } : undefined} width={c.banner.width || 2400} height={c.banner.height || 1294} /></div>}

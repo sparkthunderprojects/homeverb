@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
+  topBanner: { src: '/360/banner-agents.webp', bg: '#1f2639', position: 'center 75%' },
   kicker: 'Homeverb 360 for estate agents',
   title: 'Everything buyers and sellers send you, in one workspace.',
   lead: 'Enquiries, viewing requests, offers and valuation requests arrive in one place, next to your listings and a public page for your agency.',
