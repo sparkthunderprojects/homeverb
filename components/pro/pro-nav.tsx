@@ -23,7 +23,6 @@ export function ProNav() {
           <Link href="/360/help" className={link}>Help centre</Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <Link href="/" className={`${link} hidden 2xl:block`}>Back to Homeverb</Link>
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-[#0d3a3c] transition hover:bg-teal-50 [&::-webkit-details-marker]:hidden">
               Sign in <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
