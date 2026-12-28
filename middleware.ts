@@ -49,7 +49,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const ua = request.headers.get('user-agent') || '';
-  const soldPc = path.startsWith('/sold-prices/postcode/');
+  const soldPc = path.startsWith('/sold-prices/postcode/') || path.startsWith('/sold-prices/home/');
   if (soldPc && BOT_UA.test(ua) && !SEARCH_BOT.test(ua)) return new NextResponse('Automated crawling of this section is not allowed.', { status: 429, headers: { 'Retry-After': '86400', 'Cache-Control': 'public, max-age=3600' } });
   const heavy = path.startsWith('/postcode/') || (search.length > 1 && SEARCH_SPACES.some((p) => path === p || path === `${p}/`));
   if (heavy && (!ua || BOT_UA.test(ua))) return new NextResponse('Too many requests from automated clients. Use the sitemap for pages that can be crawled.', { status: 429, headers: { 'Retry-After': '86400', 'Cache-Control': 'public, max-age=3600' } });

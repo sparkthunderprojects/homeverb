@@ -8,6 +8,7 @@ import { SellCta } from '@/components/sold/sell-cta';
 import { SoldFilters } from '@/components/sold/sold-filters';
 import { SOLD_ATTRIBUTION } from '@/components/sold/sale-list';
 import { PROPERTY_TYPES, gbp, niceDate, pctChange, soldAddress } from '@/lib/sold-utils';
+import { addressHref } from '@/lib/sold-address';
 import { getSectorRaw, pcFromSlug, summarise, toSales, type Sale } from '@/lib/sold-store';
 
 export async function generateMetadata({ params }: { params: { pc: string } }): Promise<Metadata> {
@@ -46,7 +47,7 @@ export default async function PostcodePage({ params }: { params: { pc: string } 
             return (
               <li key={`${a.saon}|${a.paon}|${a.street}`} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-semibold text-slate-900">{soldAddress(a)}</h2>
+                  <h2 className="font-semibold text-slate-900"><Link href={addressHref(a)} className="hover:text-teal-700 hover:underline">{soldAddress(a)}</Link></h2>
                   <p className="text-xs text-slate-500">{[PROPERTY_TYPES[a.type], a.tenure === 'F' ? 'Freehold' : a.tenure === 'L' ? 'Leasehold' : null].filter(Boolean).join(' · ')}</p>
                 </div>
                 <table className="mt-2 w-full text-sm">

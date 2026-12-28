@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { PROPERTY_TYPES, gbp, niceDate, pctChange, soldAddress, titleCase } from '@/lib/sold-utils';
-import { pcSlug, type Sale } from '@/lib/sold-store';
+import { type Sale } from '@/lib/sold-store';
+import { addressHref } from '@/lib/sold-address';
 
 export function SaleList({ sales }: { sales: Sale[] }) {
   return (
@@ -10,7 +11,7 @@ export function SaleList({ sales }: { sales: Sale[] }) {
         return (
           <li key={`${r.pc}-${r.date}-${r.paon}-${r.saon}-${i}`} className="flex items-start justify-between gap-4 p-4 transition hover:bg-slate-50">
             <div className="min-w-0">
-              <Link href={`/sold-prices/postcode/${pcSlug(r.pc)}`} className="block font-semibold text-slate-900 hover:text-teal-700">{soldAddress(r)}</Link>
+              <Link href={addressHref(r)} className="block font-semibold text-slate-900 hover:text-teal-700">{soldAddress(r)}</Link>
               <p className="text-sm text-slate-500">{r.pc}</p>
               <p className="mt-1 text-xs text-slate-500">
                 {[PROPERTY_TYPES[r.type], r.tenure === 'F' ? 'Freehold' : r.tenure === 'L' ? 'Leasehold' : null, r.isNew ? 'New build' : null].filter(Boolean).join(' · ')}

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowDownWideNarrow, Search } from 'lucide-react';
 import { PROPERTY_TYPES } from '@/lib/sold-utils';
+import { AddressInput } from '@/components/sold/address-input';
 
 export function SoldFilters({ big = false }: { big?: boolean }) {
   const router = useRouter();
@@ -34,11 +35,11 @@ export function SoldFilters({ big = false }: { big?: boolean }) {
           e.preventDefault();
           push((p) => setOrDel(p, 'q', q.trim()));
         }}
-        className={`flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white focus-within:border-teal-600 ${big ? 'max-w-2xl' : 'max-w-xl'}`}
+        className={`flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-teal-600 ${big ? 'max-w-2xl' : 'max-w-xl'}`}
       >
         <Search className="ml-3 h-5 w-5 shrink-0 text-slate-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Postcode, town, or street + postcode (e.g. High Street LS25)" aria-label="Search sold prices" className="min-w-0 flex-1 px-3 py-3 text-sm outline-none placeholder:text-slate-400" />
-        <button className="bg-teal-600 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700">Search</button>
+        <AddressInput value={q} onChange={setQ} placeholder="Postcode, town, or your address (e.g. 80 Russell Road Newbury)" className="w-full min-w-0 px-3 py-3 text-sm outline-none placeholder:text-slate-400" />
+        <button className="rounded-r-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700">Search</button>
       </form>
 
       <div className="flex flex-wrap items-center gap-2">

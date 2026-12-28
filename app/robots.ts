@@ -7,6 +7,6 @@ const BASE = SITE_URL;
 export default function robots(): MetadataRoute.Robots {
   const common = ['/dashboard/', '/admin/', '/broker/', '/api/', '/shortlist/', '/report/', '/embed/'];
   // AI crawlers were fetching about 900,000 sold-price postcode pages a day. They may read the rest of the site, but not these.
-  const ai = { userAgent: ['ClaudeBot', 'GPTBot', 'CCBot', 'Amazonbot', 'Bytespider', 'PerplexityBot', 'meta-externalagent', 'Applebot-Extended', 'DataForSeoBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'PetalBot'], allow: '/', disallow: [...common, '/postcode/', '/sold-prices/postcode/', '/sold-prices?', '/properties?', '/estate-agents?'], crawlDelay: 10 };
+  const ai = { userAgent: ['ClaudeBot', 'GPTBot', 'CCBot', 'Amazonbot', 'Bytespider', 'PerplexityBot', 'meta-externalagent', 'Applebot-Extended', 'DataForSeoBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'PetalBot'], allow: '/', disallow: [...common, '/postcode/', '/sold-prices/postcode/', '/sold-prices/home/', '/sold-prices?', '/properties?', '/estate-agents?'], crawlDelay: 10 };
   return { rules: [ai, { userAgent: '*', allow: '/', disallow: ['/dashboard/', '/admin/', '/broker/', '/api/', '/shortlist/', '/report/', '/embed/', '/postcode/', '/properties?', '/estate-agents?', '/commercial/properties?', '/student?', '/sold-prices?', '/*?q='] }], sitemap: [`${BASE}/sitemap.xml`, `${BASE}/sitemap-schools.xml`] };
 }
