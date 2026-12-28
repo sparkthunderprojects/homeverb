@@ -18,11 +18,13 @@ export default function HelpIndexPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <ProNav />
-      <section className="bg-[#124E50] px-5 py-12 text-white sm:px-10">
-        <div className="mx-auto max-w-[1000px]">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight">Help centre</h1>
-          <p className="mb-5 mt-3 max-w-2xl text-lg text-teal-50">Answers for estate agencies and mortgage brokers on Homeverb. Buyers and tenants with a question about a home should use the enquiry form on that listing, which goes straight to the agency.</p>
-          <HelpSearch articles={slim} />
+      <section className="relative isolate bg-[#0d3a3c]">
+        <img src="/help-banner.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-bottom" width={2000} height={1333} />
+        <div className="absolute inset-0 -z-10 bg-[#0d3a3c]/60" />
+        <div className="mx-auto flex min-h-[340px] max-w-[760px] flex-col items-center justify-center px-5 py-14 text-center text-white sm:min-h-[400px] sm:px-10">
+          <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">How can we help?</h1>
+          <p className="mb-7 mt-3 max-w-xl text-lg text-teal-50">Answers for estate agencies and mortgage brokers on Homeverb. Buyers and tenants with a question about a home should use the enquiry form on that listing, which goes straight to the agency.</p>
+          <div className="w-full text-left"><HelpSearch articles={slim} /></div>
         </div>
       </section>
       <main className="mx-auto max-w-[1000px] px-5 py-10 sm:px-10">
