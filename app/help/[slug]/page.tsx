@@ -1,7 +1,7 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PublicNav } from '@/components/layout/public-nav';
+import { ProNav } from '@/components/pro/pro-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { SupportChat } from '@/components/support/support-chat';
 import { ArticleBody } from '@/components/help/article-body';
@@ -33,7 +33,7 @@ export default function HelpArticlePage({ params }: { params: { slug: string } }
   };
   return (
     <div className="min-h-screen bg-slate-50">
-      <PublicNav />
+      <ProNav />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <div className="mx-auto grid max-w-[1000px] gap-10 px-5 py-9 sm:px-10 lg:grid-cols-[minmax(0,1fr)_260px]">
         <main className="min-w-0">

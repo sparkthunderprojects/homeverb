@@ -5,6 +5,10 @@ import { ArrowRight, Download } from 'lucide-react';
 import { ProNav } from '@/components/pro/pro-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { SITE_URL } from '@/lib/site';
+import { SupportChat } from '@/components/support/support-chat';
+import { HelpSearch } from '@/components/help/help-search';
+import { HELP_ARTICLES } from '@/lib/help/articles';
+import { HELP_CATEGORIES } from '@/lib/help/types';
 
 export const metadata: Metadata = {
   title: 'Homeverb 360 for property professionals | Homeverb',
@@ -173,6 +177,20 @@ export default function Page() {
         </div>
       </section>
 
+      <section className="bg-slate-50" aria-labelledby="help">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <h2 id="help" className="text-3xl font-semibold tracking-tight">Help centre</h2>
+          <p className="mt-3 max-w-2xl text-lg text-slate-600">{HELP_ARTICLES.length} answers for agencies and brokers, from claiming your firm to the property feed. Search, or browse by topic.</p>
+          <div className="mt-6 max-w-2xl"><HelpSearch articles={HELP_ARTICLES.map((a) => ({ slug: a.slug, title: a.title, summary: a.summary, keywords: a.keywords, category: a.category }))} /></div>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {HELP_CATEGORIES.map((c) => (
+              <li key={c.key}><Link href={`/help#c-${c.key}`} className="block border border-slate-200 bg-white p-4 transition hover:border-[#124E50]" style={{ borderRadius: 4 }}><span className="block font-semibold">{c.label}</span><span className="mt-0.5 block text-sm text-slate-600">{c.blurb}</span></Link></li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm text-slate-600">Cannot find it? Use the <b>Help and support</b> button at the bottom right of this page.</p>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-labelledby="start">
         <h2 id="start" className="text-3xl font-semibold tracking-tight">Start in about 10 minutes</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -200,6 +218,7 @@ export default function Page() {
         </div>
       </section>
       <PublicFooter />
+      <SupportChat audience="agents" />
     </div>
   );
 }

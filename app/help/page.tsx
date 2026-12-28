@@ -1,6 +1,6 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
-import { PublicNav } from '@/components/layout/public-nav';
+import { ProNav } from '@/components/pro/pro-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { SupportChat } from '@/components/support/support-chat';
 import { HelpSearch } from '@/components/help/help-search';
@@ -17,7 +17,7 @@ export default function HelpIndexPage() {
   const slim = HELP_ARTICLES.map((a) => ({ slug: a.slug, title: a.title, summary: a.summary, keywords: a.keywords, category: a.category }));
   return (
     <div className="min-h-screen bg-slate-50">
-      <PublicNav />
+      <ProNav />
       <section className="bg-[#124E50] px-5 py-12 text-white sm:px-10">
         <div className="mx-auto max-w-[1000px]">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">Help centre</h1>
