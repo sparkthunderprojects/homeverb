@@ -3,6 +3,12 @@ import { updateSession } from '@/lib/supabase/middleware';
 
 const ROOT = 'homeverb.co.uk';
 
+// Crawlers and scrapers that walk every postcode and every search URL. Each of those pages is different, so none can be stored,
+// and each one costs database reads. Real visitors are not affected: only requests that name themselves as a bot or script,
+// and only on these page spaces. Listings, agencies, areas, sold prices and guides stay open to everyone (they are in the sitemap).
+const BOT_UA = /bot|crawl|spider|slurp|scrape|fetch|scan|python|curl|wget|httpclient|axios|okhttp|go-http|java\/|libwww|node-|headless|phantom|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|claudebot|ccbot|amazonbot|dataforseo|barkrowler/i;
+const SEARCH_SPACES = ['/properties', '/estate-agents', '/commercial/properties', '/student', '/sold-prices', '/mortgage-brokers', '/conveyancers'];
+
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
@@ -34,6 +40,10 @@ export async function middleware(request: NextRequest) {
     const isFile = /\.[a-z0-9]+$/i.test(path.split('/').pop() || '');
     if (!owner && !isFile) return NextResponse.redirect(`https://${ROOT}${path}${search}`, 307);
   }
+
+  const ua = request.headers.get('user-agent') || '';
+  const heavy = path.startsWith('/postcode/') || (search.length > 1 && SEARCH_SPACES.some((p) => path === p || path === `${p}/`));
+  if (heavy && (!ua || BOT_UA.test(ua))) return new NextResponse('Too many requests from automated clients. Use the sitemap for pages that can be crawled.', { status: 429, headers: { 'Retry-After': '86400', 'Cache-Control': 'public, max-age=3600' } });
 
   // Only the signed-in areas need a session check (it costs a call to the auth service).
   // Public pages skip it entirely, which is most of the traffic.
