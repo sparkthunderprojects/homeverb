@@ -2,18 +2,18 @@ import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
 
-const link = 'whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white';
+const link = 'whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white';
 
 /** Slim header for the Homeverb 360 pages. Sign-in lives here, not in the main site header. */
 export function ProNav() {
   return (
     <header className="sticky top-0 z-40 bg-[#0d3a3c] text-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
-        <Link href="/360" className="mr-4 flex items-center gap-3" aria-label="Homeverb 360">
+        <Link href="/360" className="mr-3 flex shrink-0 items-center gap-3" aria-label="Homeverb 360">
           <HomeverbLogo tone="light" height={26} />
-          <span className="rounded-md border border-white/30 px-2 py-0.5 text-sm font-semibold tracking-wide">360</span>
+          <span className="shrink-0 rounded-md border border-white/30 px-2 py-0.5 text-sm font-semibold tracking-wide">360</span>
         </Link>
-        <nav className="hidden items-center lg:flex" aria-label="Homeverb 360">
+        <nav className="hidden min-w-0 items-center xl:flex" aria-label="Homeverb 360">
           <Link href="/360/agents" className={link}>Estate agents</Link>
           <Link href="/360/lettings" className={link}>Letting agents</Link>
           <Link href="/360/commercial" className={link}>Commercial</Link>
@@ -23,7 +23,7 @@ export function ProNav() {
           <Link href="/360/help" className={link}>Help centre</Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <Link href="/" className={`${link} hidden xl:block`}>Back to Homeverb</Link>
+          <Link href="/" className={`${link} hidden 2xl:block`}>Back to Homeverb</Link>
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-[#0d3a3c] transition hover:bg-teal-50 [&::-webkit-details-marker]:hidden">
               Sign in <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
@@ -35,7 +35,7 @@ export function ProNav() {
           </details>
         </div>
       </div>
-      <nav className="flex overflow-x-auto border-t border-white/10 lg:hidden" aria-label="Homeverb 360 sections">
+      <nav className="flex overflow-x-auto border-t border-white/10 xl:hidden" aria-label="Homeverb 360 sections">
         {[['/360/agents', 'Estate agents'], ['/360/lettings', 'Letting agents'], ['/360/commercial', 'Commercial'], ['/360/housebuilders', 'Housebuilders'], ['/360/brokers', 'Mortgage brokers'], ['/360/conveyancers', 'Conveyancers'], ['/360/help', 'Help centre']].map(([h, l]) => (
           <Link key={h} href={h} className="shrink-0 whitespace-nowrap px-4 py-2.5 text-center text-sm font-medium text-white/85">{l}</Link>
         ))}
