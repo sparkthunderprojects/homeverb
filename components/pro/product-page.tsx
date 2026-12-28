@@ -26,7 +26,7 @@ export type ProductContent = {
   secondary?: { href: string; label: string };
   /** Optional picture for the top of the page. The page switches to a light hero with dark text. */
   /** A full-width picture across the top; the heading, buttons and preview sit under it on white. */
-  topBanner?: { src: string; bg: string; position?: string; width?: number; height?: number };
+  topBanner?: { src: string; bg: string; position?: string; fit?: 'contain'; width?: number; height?: number };
   banner?: { src: string; bg: string; ink: string; from?: 'lg' | 'xl'; width?: number; height?: number; fade?: boolean };
 };
 
@@ -39,7 +39,7 @@ export function ProductPage({ c }: { c: ProductContent }) {
 
       {c.topBanner && (
         <div className="h-[260px] w-full overflow-hidden sm:h-[380px] lg:h-[460px]" style={{ backgroundColor: c.topBanner.bg }}>
-          <img src={c.topBanner.src} alt="" className="h-full w-full object-cover" style={{ objectPosition: c.topBanner.position || 'center 75%' }} width={c.topBanner.width || 2400} height={c.topBanner.height || 1650} />
+          <img src={c.topBanner.src} alt="" className={`h-full w-full ${c.topBanner.fit === 'contain' ? 'object-contain' : 'object-cover'}`} style={{ objectPosition: c.topBanner.position || 'center 75%' }} width={c.topBanner.width || 2400} height={c.topBanner.height || 1650} />
         </div>
       )}
 
