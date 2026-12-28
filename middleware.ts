@@ -7,6 +7,8 @@ const ROOT = 'homeverb.co.uk';
 // and each one costs database reads. Real visitors are not affected: only requests that name themselves as a bot or script,
 // and only on these page spaces. Listings, agencies, areas, sold prices and guides stay open to everyone (they are in the sitemap).
 const BOT_UA = /bot|crawl|spider|slurp|scrape|fetch|scan|python|curl|wget|httpclient|axios|okhttp|go-http|java\/|libwww|node-|headless|phantom|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|claudebot|ccbot|amazonbot|dataforseo|barkrowler/i;
+// Search engines we want on the sold-price postcode pages (a few thousand hits a day). Everything else that names itself a bot is turned away there.
+const SEARCH_BOT = /googlebot|google-inspectiontool|bingbot|applebot\/|duckduckbot/i;
 const SEARCH_SPACES = ['/properties', '/estate-agents', '/commercial/properties', '/student', '/sold-prices', '/mortgage-brokers', '/conveyancers'];
 
 export async function middleware(request: NextRequest) {
@@ -42,6 +44,8 @@ export async function middleware(request: NextRequest) {
   }
 
   const ua = request.headers.get('user-agent') || '';
+  const soldPc = path.startsWith('/sold-prices/postcode/');
+  if (soldPc && BOT_UA.test(ua) && !SEARCH_BOT.test(ua)) return new NextResponse('Automated crawling of this section is not allowed.', { status: 429, headers: { 'Retry-After': '86400', 'Cache-Control': 'public, max-age=3600' } });
   const heavy = path.startsWith('/postcode/') || (search.length > 1 && SEARCH_SPACES.some((p) => path === p || path === `${p}/`));
   if (heavy && (!ua || BOT_UA.test(ua))) return new NextResponse('Too many requests from automated clients. Use the sitemap for pages that can be crawled.', { status: 429, headers: { 'Retry-After': '86400', 'Cache-Control': 'public, max-age=3600' } });
 
