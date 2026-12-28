@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  banner: { src: '/360/banner-lettings.webp', bg: '#39a1ff', ink: '#0a1f4d' },
+  banner: { src: '/360/banner-lettings-wide.webp', bg: '#39a1ff', ink: '#0a1f4d', width: 1360, height: 1160 },
   kicker: 'Homeverb 360 for letting agents',
   title: 'Fill your lets faster, and answer every tenant who asks.',
   lead: 'Rentals are shown with their monthly rent, and tenants ask the questions they actually have. Every enquiry and viewing request goes straight to you.',

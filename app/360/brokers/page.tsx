@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  banner: { src: '/360/banner-mortgage.webp', bg: '#8dd253', ink: '#0b2540' },
+  banner: { src: '/360/banner-mortgage-wide.webp', bg: '#8dd252', ink: '#0b2540', width: 1303, height: 964 },
   kicker: 'Homeverb 360 for mortgage brokers',
   title: 'Be found by buyers who are already searching for a home.',
   lead: 'Buyers choose which broker to contact and agree to share their details with that firm only. Homeverb does not sell or auto-assign leads.',

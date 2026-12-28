@@ -44,9 +44,8 @@ export function ProductPage({ c }: { c: ProductContent }) {
       )}
 
       <section className={`relative overflow-hidden ${light ? '' : 'bg-[#0d3a3c] text-white'} ${c.topBanner ? 'border-b border-slate-200' : ''}`} style={c.banner ? { backgroundColor: c.banner.bg, color: c.banner.ink } : c.topBanner ? { backgroundColor: '#ffffff', color: ink } : undefined}>
-        {c.banner && <img src={c.banner.src} alt="" className={`absolute right-0 top-0 hidden h-full w-auto max-w-none ${c.banner.from === 'xl' ? 'xl:block' : 'lg:block'}`} style={c.banner.fade ? { WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' } : undefined} width={c.banner.width || 2400} height={c.banner.height || 1294} />}
-        <div className={`relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''} ${c.banner ? (c.banner.from === 'xl' ? 'xl:min-h-[540px] xl:pb-24 xl:pt-28' : 'lg:min-h-[520px] lg:pb-24 lg:pt-28') : ''}`}>
-          <div className={c.banner ? (c.banner.from === 'xl' ? 'xl:max-w-[520px]' : 'lg:max-w-[560px]') : ''}>
+        <div className={`relative ${c.banner ? (c.banner.from === 'xl' ? 'xl:grid xl:grid-cols-2' : 'lg:grid lg:grid-cols-2') : 'mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20'} ${c.preview ? 'grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]' : ''}`}>
+          <div className={c.banner ? 'py-14 sm:py-20 lg:py-24' : ''} style={c.banner ? { paddingLeft: 'max(1rem, calc((100vw - 72rem) / 2 + 1.5rem))', paddingRight: '1.5rem' } : undefined}>
             <p className={`text-sm font-medium ${light ? 'opacity-80' : 'text-teal-200'}`}>{c.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{c.title}</h1>
             <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${light ? 'opacity-90' : 'text-slate-200'}`}>{c.lead}</p>
@@ -73,7 +72,8 @@ export function ProductPage({ c }: { c: ProductContent }) {
             <p className={`mt-5 text-sm ${light ? 'opacity-80' : 'text-slate-300'}`}>{c.who}</p>
           </div>
           {c.preview && <div className="hidden lg:block"><WorkspacePreview /></div>}
-          {c.banner && <div className={`mt-10 overflow-hidden ${c.banner.from === 'xl' ? 'h-64 xl:hidden' : 'h-56 lg:hidden'}`}><img src={c.banner.src} alt="" className="ml-auto h-full w-auto max-w-none" style={c.banner.fade ? { WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' } : undefined} width={c.banner.width || 2400} height={c.banner.height || 1294} /></div>}
+          {c.banner && <div className={`hidden items-center justify-center p-6 ${c.banner.from === 'xl' ? 'xl:flex' : 'lg:flex'}`}><img src={c.banner.src} alt="" className="max-h-[560px] w-full object-contain" width={c.banner.width || 2400} height={c.banner.height || 1294} /></div>}
+          {c.banner && <div className={`px-4 pb-10 ${c.banner.from === 'xl' ? 'h-64 xl:hidden' : 'h-56 lg:hidden'}`}><img src={c.banner.src} alt="" className="h-full w-full object-contain object-right" width={c.banner.width || 2400} height={c.banner.height || 1294} /></div>}
         </div>
       </section>
 

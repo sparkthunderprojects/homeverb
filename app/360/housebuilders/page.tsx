@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const content: ProductContent = {
-  banner: { src: '/360/banner-housebuilders.webp', bg: '#ffffff', ink: '#0d3a3c', from: 'xl', width: 1800, height: 1433, fade: true },
+  banner: { src: '/360/banner-housebuilders-new.webp', bg: '#ffbe2e', ink: '#15100c', from: 'xl', width: 1339, height: 1210 },
   kicker: 'Homeverb 360 for housebuilders',
   title: 'New homes, shown properly. Opening soon.',
   lead: 'We are building a place for developments, plots and sales-office contact. It is not open yet, and we would rather tell you that than guess at dates. Join the list and we will email you when it opens.',

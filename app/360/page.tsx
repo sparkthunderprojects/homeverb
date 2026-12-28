@@ -48,9 +48,9 @@ export default function Page() {
   return (
     <div className="min-h-screen bg-white text-slate-900">
       <ProNav />
-      <section className="bg-[#0d3a3c] text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_1fr]">
-          <div>
+      <section className="bg-[#1e273b] text-white">
+        <div className="lg:grid lg:grid-cols-2">
+          <div className="py-14 sm:py-20 lg:py-24" style={{ paddingLeft: 'max(1rem, calc((100vw - 72rem) / 2 + 1.5rem))', paddingRight: '1.5rem' }}>
             <p className="text-sm font-medium text-teal-200">Homeverb 360, for property professionals</p>
             <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[56px]">Be found. Be fast. Keep every enquiry.</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-200">Homeverb 360 is where estate agents, letting agents, commercial agents, mortgage brokers and conveyancers reach people who are moving. Sign up online and get every enquiry, with no sales call.</p>
@@ -65,9 +65,11 @@ export default function Page() {
               ))}
             </ul>
           </div>
-          <div className="hidden lg:block">
-            <img src="/360/dashboard.jpg" alt="Example agent dashboard showing what needs doing today" className="w-full shadow-2xl" style={{ borderRadius: 6 }} width={1150} height={820} />
-            <p className="mt-2 text-xs text-teal-100/70">Example data shown for illustration.</p>
+          <div className="hidden items-center justify-center p-6 lg:flex">
+            <img src="/360/banner-agents-full.webp" alt="" className="max-h-[560px] w-full object-contain" width={2378} height={1649} />
+          </div>
+          <div className="px-4 pb-10 lg:hidden">
+            <img src="/360/banner-agents-full.webp" alt="" className="mx-auto max-h-64 w-full object-contain" width={2378} height={1649} />
           </div>
         </div>
       </section>
@@ -93,6 +95,10 @@ export default function Page() {
       <section className="mx-auto max-w-6xl px-4 pb-6 sm:px-6" aria-labelledby="workspace">
         <h2 id="workspace" className="text-3xl font-semibold tracking-tight">One workspace, from first enquiry to keys</h2>
         <p className="mt-3 max-w-2xl text-lg text-slate-600">The tools line up with the way a deal actually runs.</p>
+        <div className="mt-8 max-w-3xl">
+          <img src="/360/dashboard.jpg" alt="Example agent dashboard showing what needs doing today" className="w-full shadow-xl" style={{ borderRadius: 6 }} width={1150} height={820} />
+          <p className="mt-2 text-xs text-slate-500">Example data shown for illustration.</p>
+        </div>
 
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
           <div>
