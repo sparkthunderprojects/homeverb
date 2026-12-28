@@ -13,7 +13,7 @@ export function ProNav() {
           <HomeverbLogo tone="light" height={26} />
           <span className="shrink-0 rounded-md border border-white/30 px-2 py-0.5 text-sm font-semibold tracking-wide">360</span>
         </Link>
-        <nav className="hidden min-w-0 items-center xl:flex" aria-label="Homeverb 360">
+        <nav className="hidden min-w-0 items-center 2xl:flex" aria-label="Homeverb 360">
           <Link href="/360/agents" className={link}>Estate agents</Link>
           <Link href="/360/lettings" className={link}>Letting agents</Link>
           <Link href="/360/commercial" className={link}>Commercial</Link>
@@ -34,7 +34,7 @@ export function ProNav() {
           </details>
         </div>
       </div>
-      <nav className="flex overflow-x-auto border-t border-white/10 xl:hidden" aria-label="Homeverb 360 sections">
+      <nav className="flex overflow-x-auto border-t border-white/10 2xl:hidden" aria-label="Homeverb 360 sections">
         {[['/360/agents', 'Estate agents'], ['/360/lettings', 'Letting agents'], ['/360/commercial', 'Commercial'], ['/360/housebuilders', 'Housebuilders'], ['/360/brokers', 'Mortgage brokers'], ['/360/conveyancers', 'Conveyancers'], ['/360/help', 'Help centre']].map(([h, l]) => (
           <Link key={h} href={h} className="shrink-0 whitespace-nowrap px-4 py-2.5 text-center text-sm font-medium text-white/85">{l}</Link>
         ))}
