@@ -21,6 +21,11 @@ export async function middleware(request: NextRequest) {
   // so existing links, emails and payment returns keep working. Preview hosts (pages.dev, localhost) are left alone.
   const hostname = (request.headers.get('host') || '').toLowerCase().split(':')[0];
   const search = request.nextUrl.search;
+  // The plain Cloudflare addresses (homeverb-app.pages.dev and the old homeverb.pages.dev) bypass the firewall rules on homeverb.co.uk,
+  // and crawlers were reaching them directly. Send everything there to the real site (API paths are left alone).
+  if ((hostname === 'homeverb-app.pages.dev' || hostname === 'homeverb.pages.dev') && !path.startsWith('/api/')) {
+    return NextResponse.redirect(`https://${ROOT}${path}${search}`, 308);
+  }
   const onMain = hostname === ROOT || hostname === `www.${ROOT}`;
   const sub = hostname.startsWith('agents.') ? 'agents' : hostname.startsWith('brokers.') ? 'brokers' : null;
   const owner = path === '/dashboard' || path.startsWith('/dashboard/') ? 'agents' : path === '/broker' || path.startsWith('/broker/') ? 'brokers' : null;
