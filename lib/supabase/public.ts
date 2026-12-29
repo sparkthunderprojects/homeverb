@@ -4,7 +4,7 @@ import { imagesBucket } from '@/lib/r2';
 /**
  * Read-only Supabase client for public pages (no cookies, anonymous).
  *
- * Visitors never cost a database call. Every read is stored (worker memory, Cloudflare's edge cache, and R2)
+ * Visitors never cost a database call. Every read is stored (worker memory and Cloudflare's edge cache; R2 only holds the small version marker)
  * and tagged with a "data version". The database is only asked again after someone changes public data
  * (an agent, broker or admin saves something, which calls /api/revalidate), and otherwise never (answers are kept until something changes).
  * If the database is slow or down, the last stored copy is served instead.
@@ -23,7 +23,7 @@ let down = 0; // set when the database failed recently
 let versionMemo: { v: string; at: number } | null = null;
 async function dataVersion(): Promise<string> {
   const now = Date.now();
-  if (versionMemo && now - versionMemo.at < 15_000) return versionMemo.v;
+  if (versionMemo && now - versionMemo.at < 120_000) return versionMemo.v;
   let v = versionMemo?.v || '0';
   try {
     const b = imagesBucket();
@@ -77,24 +77,8 @@ async function cachedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
     } catch {}
   }
 
-  // 3. R2 (shared by every location, so the database is asked once per change worldwide)
-  const bucket = imagesBucket();
-  const r2Key = `_cache/${key}.json`;
+  // (R2 is no longer used to store answers: every unique query became a paid write. Only the small version marker lives there.)
   let stale: Entry | null = m || null;
-  if (bucket) {
-    try {
-      const o = await bucket.get(r2Key);
-      if (o) {
-        const e = JSON.parse(await o.text()) as Entry;
-        if (now - e.at < FRESH_MS) {
-          mem.set(key, e);
-          if (cache) { try { await cache.put(cacheReq, new Response(JSON.stringify(e), { headers: { 'Cache-Control': 'public, max-age=31536000' } })); } catch {} }
-          return toResponse(e);
-        }
-        stale = e;
-      }
-    } catch {}
-  }
 
   // 4. the database (one request shared by everyone waiting on the same query)
   if (Date.now() < down) {
@@ -108,7 +92,6 @@ async function cachedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
     mem.set(key, fresh);
     if (mem.size > 600) mem.delete(mem.keys().next().value as string);
     const json = JSON.stringify(fresh);
-    if (bucket) { try { await bucket.put(r2Key, json, { httpMetadata: { contentType: 'application/json' } }); } catch {} }
     if (cache) { try { await cache.put(cacheReq, new Response(json, { headers: { 'Cache-Control': 'public, max-age=31536000' } })); } catch {} }
     return toResponse(fresh);
   }
