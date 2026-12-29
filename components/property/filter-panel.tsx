@@ -307,7 +307,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
       <div className={`fixed inset-0 z-[100] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`}>
         {/* Backdrop */}
         <div
-          className={`fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity duration-300 ${
+          className={`fixed inset-0 glass-overlay transition-opacity duration-300 ${
             open ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={close}
@@ -316,7 +316,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
 
         {/* Panel Container */}
         <div
-          className={`fixed inset-y-0 left-0 flex w-full max-w-md transform sm:max-w-[560px] lg:max-w-[640px] bg-white shadow-2xl transition-transform duration-300 ease-in-out ${
+          className={`fixed inset-y-0 left-0 flex w-full max-w-md transform sm:max-w-[560px] lg:max-w-[640px] glass-panel border-r transition-transform duration-300 ease-in-out ${
             open ? 'translate-x-0' : '-translate-x-full'
           }`}
           role="dialog"
@@ -325,7 +325,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
         >
           <div className="flex h-full w-full flex-col overflow-y-auto">
             {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b glass-bar px-5 py-4">
               <div>
                 <h2 className="text-base font-semibold text-slate-900">Filters</h2>
                 <p className="text-xs text-slate-500" aria-live="polite">
@@ -360,7 +360,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                       className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition ${
                         draft.listing_type === opt.value
                           ? 'border-teal-600 bg-teal-600 text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                          : 'border-white/60 bg-white/55 text-slate-700 hover:bg-white/80'
                       }`}
                     >
                       {opt.label}
@@ -378,7 +378,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                   onChange={(e) => update({ location: e.target.value }, 800)}
                   onKeyDown={(e) => { if (e.key === 'Enter') flush(); }}
                   placeholder="Town, city, postcode or area"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10"
+                  className="w-full rounded-lg border border-slate-300/70 bg-white/60 px-3 py-2 text-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10"
                 />
               </div>
 
@@ -389,7 +389,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                   {propertyTypeOptions.map((t) => (
                     <label
                       key={t.value}
-                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm transition hover:border-slate-300"
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/60 bg-white/45 px-3 py-2 text-sm transition hover:bg-white/70"
                     >
                       <input
                         type="checkbox"
@@ -415,7 +415,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                       className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
                         isPriceRangeSelected(range)
                           ? 'border-teal-600 bg-teal-600 text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                          : 'border-white/60 bg-white/55 text-slate-700 hover:bg-white/80'
                       }`}
                     >
                       {range.label}
@@ -433,7 +433,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                     <select
                       value={draft.min_bedrooms}
                       onChange={(e) => update({ min_bedrooms: e.target.value })}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-teal-600"
+                      className="w-full rounded-lg border border-slate-300/70 bg-white/60 px-3 py-2 text-sm outline-none transition focus:border-teal-600"
                     >
                       {bedroomOptions.map((o) => (
                         <option key={o.value} value={o.value}>
@@ -447,7 +447,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                     <select
                       value={draft.max_bedrooms}
                       onChange={(e) => update({ max_bedrooms: e.target.value })}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-teal-600"
+                      className="w-full rounded-lg border border-slate-300/70 bg-white/60 px-3 py-2 text-sm outline-none transition focus:border-teal-600"
                     >
                       {bedroomOptions.map((o) => (
                         <option key={o.value} value={o.value}>
@@ -465,7 +465,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                 <select
                   value={draft.radius}
                   onChange={(e) => update({ radius: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                  className="w-full rounded-lg border border-slate-300/70 bg-white/60 px-3 py-2 text-sm outline-none focus:border-teal-600"
                 >
                   <option value="">This area only</option>
                   {['0.25', '0.5', '1', '3', '5', '10', '15', '20', '30', '40'].map((r) => (
@@ -495,7 +495,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                             role="radio"
                             aria-checked={draft[k] === m}
                             onClick={() => update({ [k]: m })}
-                            className={`px-3 py-2 transition ${draft[k] === m ? 'bg-[#124E50] text-white' : 'bg-white text-slate-800 hover:bg-slate-50'}`}
+                            className={`px-3 py-2 transition ${draft[k] === m ? 'bg-[#124E50] text-white' : 'bg-white/55 text-slate-800 hover:bg-white/80'}`}
                           >
                             {ml}
                           </button>
@@ -517,7 +517,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                   onChange={(e) => update({ keywords: e.target.value }, 600)}
                   onKeyDown={(e) => { if (e.key === 'Enter') flush(); }}
                   placeholder={'e.g. conservatory or "double garage"'}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                  className="w-full rounded-lg border border-slate-300/70 bg-white/60 px-3 py-2 text-sm outline-none focus:border-teal-600"
                 />
                 <p className="mt-1 text-xs text-slate-500">Search for phrases by using quotation marks e.g. &ldquo;double garage&rdquo;, or exclude terms by prefixing them with a minus sign e.g. -studio. Homes must mention every word you add.</p>
               </div>
@@ -544,7 +544,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
                 <label className="mb-2 block text-sm font-semibold text-slate-900">Show only</label>
                 <div className="space-y-2">
                   {([['chain_free', 'Chain free'], ['reduced', 'Reduced price'], ['open_house', 'Open house coming up'], ['complete', 'Complete listings only (size, EPC, tenure, council tax)'], ['no_ground_rent', 'No ground rent']] as const).map(([k, l]) => (
-                    <label key={k} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
+                    <label key={k} className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/60 bg-white/45 px-3 py-2 text-sm text-slate-700">
                       <input
                         type="checkbox"
                         checked={draft[k]}
@@ -564,11 +564,11 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
             </div>
 
             {/* Footer */}
-            <div className="sticky bottom-0 z-10 flex gap-3 border-t border-slate-200 bg-white px-5 py-4">
+            <div className="sticky bottom-0 z-10 flex gap-3 border-t glass-bar px-5 py-4">
               <button
                 type="button"
                 onClick={clearFilters}
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="flex-1 rounded-lg border border-slate-300/70 bg-white/55 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-white/80"
               >
                 Clear Filters
               </button>

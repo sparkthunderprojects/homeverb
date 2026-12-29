@@ -191,3 +191,37 @@ html:has(.hv-sidebar)::-webkit-scrollbar-track { background: #f4f6f8; }
   transform: translateY(-2px);
 }
 @media (prefers-reduced-motion: reduce) { .card-3d:hover { transform: none; } }
+
+/* Glass slide-outs: frosted, see-through panels for every off-canvas drawer and sheet.
+   The page behind shows through, blurred and slightly brightened. Falls back to a solid
+   panel where backdrop blur is missing, or when the visitor asks for less transparency. */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.glass-bar {
+  background: rgba(255, 255, 255, 0.38);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.glass-overlay {
+  background: rgba(15, 23, 42, 0.28);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel { background: rgba(255, 255, 255, 0.97); }
+  .glass-bar { background: rgba(255, 255, 255, 0.97); }
+  .glass-overlay { background: rgba(15, 23, 42, 0.5); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel, .glass-bar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-overlay { background: rgba(15, 23, 42, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

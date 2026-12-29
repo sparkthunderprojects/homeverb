@@ -20,7 +20,7 @@ const isImage = (u: string) => /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u);
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-slate-50 px-3 py-2">
+    <div className="rounded-lg bg-white/55 px-3 py-2">
       <p className="text-[11px] text-slate-500">{label}</p>
       <p className="text-sm font-semibold capitalize text-slate-900">{value}</p>
     </div>
@@ -141,7 +141,7 @@ function QuickBody({
           <div className="absolute right-3 top-3"><StatusBadge status={p.status} /></div>
         </div>
         {tab === 'photos' && images.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto bg-white p-1">
+          <div className="flex gap-1 overflow-x-auto bg-white/40 p-1">
             {images.map((im, i) => (
               <button key={im.url + i} type="button" onClick={() => setPhoto(i)} aria-label={`Show photo ${i + 1}`} className={`h-14 w-20 shrink-0 overflow-hidden ${i === photo ? 'ring-2 ring-teal-600 ring-offset-1' : ''}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -218,7 +218,7 @@ function QuickBody({
         </div>
       </div>
 
-      <div className="space-y-2 border-t border-slate-200 bg-white p-4">
+      <div className="space-y-2 border-t glass-bar p-4">
         <div className="grid grid-cols-3 gap-2">
           <ContactAgentButton property={p} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-[#124E50] text-sm font-semibold text-white hover:opacity-90">
             <Mail className="h-4 w-4" /> Email agent

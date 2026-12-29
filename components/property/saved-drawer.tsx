@@ -84,14 +84,14 @@ export function SavedDrawer() {
 
   return (
     <div className={`fixed inset-0 z-[150] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} aria-hidden={!open}>
-      <div onClick={closeDrawer} className={`absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} />
+      <div onClick={closeDrawer} className={`absolute inset-0 glass-overlay transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={tab === 'saved' ? 'Saved homes' : 'Recently viewed homes'}
-        className={`absolute inset-y-0 right-0 flex w-full max-w-md transform flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`absolute inset-y-0 right-0 flex w-full max-w-md transform flex-col glass-panel border-l transition-transform duration-300 ease-in-out ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <div className="flex items-center justify-between border-b glass-bar px-4 py-3">
           <h2 className="text-base font-bold text-slate-900">{tab === 'saved' ? 'Saved homes' : 'Recently viewed'}</h2>
           <button onClick={closeDrawer} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
             <X className="h-5 w-5" />
@@ -116,7 +116,7 @@ export function SavedDrawer() {
               {rows.map((r) => {
                 const img = r.property_images?.slice().sort((a, b) => a.position - b.position)[0]?.url;
                 return (
-                  <li key={r.id} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-teal-300">
+                  <li key={r.id} className="flex gap-3 rounded-xl border border-white/60 bg-white/55 p-2.5 transition hover:border-teal-300">
                     <Link href={`/properties/${r.id}`} onClick={closeDrawer} className="block h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {img && <img src={img} alt={r.title || 'Property'} loading="lazy" className="h-full w-full object-cover" />}
