@@ -46,7 +46,7 @@ export function AuthShell({ audience, title, subtitle, children, footer, mode = 
         // eslint-disable-next-line @next/next/no-img-element
         <img src={theme.art} alt="" aria-hidden className="pointer-events-none absolute -bottom-10 right-4 hidden w-[600px] max-w-none select-none xl:block 2xl:right-[6%]" />
       )}
-      <Link href={pro ? '/360' : '/'} className={`relative flex items-center gap-3 ${theme ? 'rounded-xl bg-white px-4 py-2 shadow-sm' : ''}`} aria-label={pro ? 'Homeverb 360' : 'Homeverb home'}>
+      <Link href={pro ? '/360' : '/'} className={`relative flex items-center gap-3`} aria-label={pro ? 'Homeverb 360' : 'Homeverb home'}>
         <HomeverbLogo tone={theme ? 'dark' : 'light'} height={26} />
         {pro && <span className="rounded-md border px-2 py-0.5 text-sm font-semibold tracking-wide" style={{ borderColor: theme!.ink, color: theme!.ink }}>360</span>}
       </Link>
