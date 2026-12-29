@@ -45,7 +45,7 @@ export default async function GuidesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main>
         <section className="bg-[#eaf6f4]">
-          <div className="mx-auto max-w-3xl px-4 pt-12 text-center sm:px-6 lg:pt-14">
+          <div className="mx-auto max-w-5xl px-4 pt-12 text-center sm:px-6 lg:pt-14">
             <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-[#124E50] sm:text-5xl lg:text-[56px]">Property guides that say it plainly</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-700">Buying, selling or renting for the first time? Start with where you are and we will point you to the right guide. Every one shows when its figures were last checked.</p>
             <div className="mx-auto max-w-xl text-left">
