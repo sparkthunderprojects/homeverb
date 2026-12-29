@@ -6,7 +6,7 @@ import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { ARTICLE_LIST_COLUMNS, DEFAULT_CATEGORIES, longDate } from '@/lib/guides/types';
 import { SITE_URL } from '@/lib/site';
-import { HeroArt, MiniHouses, styleFor } from '@/components/guides/art';
+import { HeroArt, MiniHouses, PATHS, PATH_STYLE, styleFor } from '@/components/guides/art';
 import { GuideSearch } from '@/components/guides/guide-search';
 
 export const metadata: Metadata = {
@@ -16,16 +16,6 @@ export const metadata: Metadata = {
 };
 
 const START_HERE: (string | RegExp)[] = ['first-time-buyer-guide', 'stamp-duty-explained', /deposit/i, 'selling-your-house-step-by-step', 'how-to-rent-a-home-checklist', /survey/i];
-const PATHS = [
-  { title: "I'm saving for my first home", text: 'Deposits, schemes, and what to budget', href: '/guides/first-time-buyer-guide', cat: 'Buying' },
-  { title: "I've found a home to buy", text: 'Offers, surveys, conveyancing, completion', href: '#buying', cat: 'Buying' },
-  { title: "I'm selling my home", text: 'Agents, getting ready, costs and tax', href: '#selling', cat: 'Selling' },
-  { title: "I'm renting a home", text: 'Your rights, deposits and checklists', href: '#renting', cat: 'Renting' },
-];
-const PATH_STYLE = [
-  { bg: '#d9f2ee', t: '#124E50', m: '#0d9488' }, { bg: '#fde7c2', t: '#8a4b08', m: '#d97706' },
-  { bg: '#dcebf7', t: '#1e4e79', m: '#3b82c4' }, { bg: '#fbe0d8', t: '#9a3a22', m: '#e0684a' },
-];
 const idOf = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 
@@ -118,7 +108,12 @@ export default async function GuidesPage() {
                   {shown.map((a) => (
                     <li key={a.slug}>
                       <Link href={`/guides/${a.slug}`} className="flex h-full flex-col overflow-hidden rounded-[3px] border border-slate-200 bg-white transition hover:border-teal-500">
-                        <div className="flex h-28 items-center justify-center" style={{ background: st.bg }}><MiniHouses main={st.fg} accent={st.fg} width={76} /></div>
+                        {a.cover_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={a.cover_url} alt="" loading="lazy" className="h-28 w-full object-cover" />
+                        ) : (
+                          <div className="flex h-28 items-center justify-center" style={{ background: st.bg }}><MiniHouses main={st.fg} accent={st.fg} width={76} /></div>
+                        )}
                         <div className="p-5">
                           <h3 className="text-base font-bold leading-snug text-slate-900">{a.title}</h3>
                           <p className="mt-2 text-sm leading-snug text-slate-600">{a.description}</p>

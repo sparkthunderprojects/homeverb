@@ -7,6 +7,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { HeroSearch } from '@/components/home/hero-search';
+import { HomeGuides } from '@/components/home/guides-section';
 import { PropertyCard, type PropertyCardData } from '@/components/property/property-card';
 
 export default async function HomePage() {
@@ -21,7 +22,8 @@ export default async function HomePage() {
     .limit(6);
   const townsQ = supabase.from('properties').select('town, agents:agency_id!inner(status)').eq('market', 'residential').eq('agents.status', 'approved').neq('status', 'withdrawn').not('town', 'is', null).limit(500);
   const countQ = supabase.from('agency_directory_public').select('id', { count: 'exact', head: true });
-  const [{ data }, { data: towns }, { count: agencyCount }] = await Promise.all([latestQ, townsQ, countQ]);
+  const guidesQ = supabase.from('articles').select('slug,title,category,cover_url,checked_on').eq('status', 'published').limit(100);
+  const [{ data }, { data: towns }, { count: agencyCount }, { data: guideRows }] = await Promise.all([latestQ, townsQ, countQ, guidesQ]);
   const latest: PropertyCardData[] = (data || []).map((p: any) => ({ ...p, images: p.property_images || [], agency_name: p.agents?.name, agency_logo: p.agents?.logo_url, agency_phone: p.agents?.phone, agency_email: p.agents?.email }));
 
   const tally = new Map<string, number>();
@@ -85,6 +87,8 @@ export default async function HomePage() {
           <div className="grid gap-4 lg:grid-cols-2">{latest.map((p) => <PropertyCard key={p.id} property={p} stacked />)}</div>
         </section>
       )}
+
+      <HomeGuides list={(guideRows || []) as any[]} />
 
       {areas.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

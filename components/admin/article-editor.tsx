@@ -230,6 +230,7 @@ export function ArticleEditor({ article, others, authorName }: { article: Articl
 
         <div className={sectionBox}>
           <p className={label}>Cover image</p>
+          <p className="mt-1 text-xs text-slate-500">Shown on the guides page card, on the home page and at the top of the article. A wide image, about 1200 by 630, works best. JPG, PNG or WebP, up to 8 MB.</p>
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="mt-2 h-32 w-full rounded-[3px] object-cover" />

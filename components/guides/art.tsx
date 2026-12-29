@@ -48,3 +48,14 @@ export function HeroArt() {
     </svg>
   );
 }
+
+export const PATHS = [
+  { title: "I'm saving for my first home", text: 'Deposits, schemes, and what to budget', href: '/guides/first-time-buyer-guide', cat: 'Buying' },
+  { title: "I've found a home to buy", text: 'Offers, surveys, conveyancing, completion', href: '#buying', cat: 'Buying' },
+  { title: "I'm selling my home", text: 'Agents, getting ready, costs and tax', href: '#selling', cat: 'Selling' },
+  { title: "I'm renting a home", text: 'Your rights, deposits and checklists', href: '#renting', cat: 'Renting' },
+];
+export const PATH_STYLE = [
+  { bg: '#d9f2ee', t: '#124E50', m: '#0d9488' }, { bg: '#fde7c2', t: '#8a4b08', m: '#d97706' },
+  { bg: '#dcebf7', t: '#1e4e79', m: '#3b82c4' }, { bg: '#fbe0d8', t: '#9a3a22', m: '#e0684a' },
+];
