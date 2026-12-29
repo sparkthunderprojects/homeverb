@@ -136,7 +136,7 @@ export default async function GuidePage({ params }: { params: { slug: string } }
               </div>
             )}
 
-            <article className="[&>h2:first-child]:mt-0"><Markdown source={a.body} /></article>
+            <article className="mt-10 [&>h2:first-child]:mt-0"><Markdown source={a.body} /></article>
 
             {a.faqs?.length > 0 && (
               <section className="mt-14">
