@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AiBox } from '@/components/search/ai-box';
 import { Sparkles } from 'lucide-react';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 
 export const metadata: Metadata = {
   title: 'Relocating for work: find a home and see local jobs',
@@ -45,6 +46,7 @@ export default function RelocatingPage({ searchParams }: { searchParams: { listi
         <p className="text-sm text-slate-600">Jobs only appear when you search this way, so normal searches stay clear.</p>
         <p className="mt-2 text-xs text-slate-500">Job listings come from Reed, and applications are made on reed.co.uk. Homeverb does not recommend any employer.</p>
       </main>
+      <PublicFooter />
     </div>
   );
 }

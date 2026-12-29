@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { AiBox } from '@/components/search/ai-box';
 import { StudentSearchForm } from '@/components/student/student-search-form';
 import { StudentCard } from '@/components/student/student-card';
@@ -73,6 +74,7 @@ export default async function StudentHome({ searchParams }: { searchParams: { mo
         </div>
         <p className="mt-6 text-xs text-slate-500">Walking and cycling times are estimates from the straight-line distance to the university&apos;s main campus. They are not routed journeys.</p>
       </main>
+      <PublicFooter />
     </div>
   );
 }

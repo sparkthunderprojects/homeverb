@@ -1,6 +1,7 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { StampDutyCalculator } from '@/components/property/stamp-duty-calculator';
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function Page() {
         <p className="mb-5 text-sm text-slate-600">England and Northern Ireland rates. Scotland and Wales have their own taxes.</p>
         <StampDutyCalculator />
       </main>
+      <PublicFooter />
     </div>
   );
 }

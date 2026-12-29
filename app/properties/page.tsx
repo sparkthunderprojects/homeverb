@@ -6,6 +6,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
 import { SearchExperience } from '@/components/property/search-experience';
 import { SearchFooter } from '@/components/search/search-footer';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { slugify } from '@/lib/slug';
 import { footerLists } from '@/lib/places-index';
 import type { PropertyCardData } from '@/components/property/property-card';
@@ -311,6 +312,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
       {!poly && (
         <SearchFooter location={location} listingType={listingType} radius={radius} within={withinTowns} nearby={nearbyTowns} housePricesSlug={housePricesSlug} countyName={footCounty} nearbyTitle={footTitles.nearby} withinTitle={footTitles.within} />
       )}
+      <PublicFooter />
     </div>
   );
 }

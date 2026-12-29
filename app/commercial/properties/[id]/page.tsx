@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { StatusBadge } from '@/components/property/status-badge';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { EnquiryForm } from '@/components/property/enquiry-form';
@@ -236,6 +237,7 @@ export default async function CommercialListingPage({ params }: { params: { id: 
           </div>
         </div>
       </div>
+      <PublicFooter />
       <div className="h-20 lg:hidden" />
       <MobileContactBar phone={agent?.phone ?? null} />
     </div>

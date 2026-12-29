@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { COMMERCIAL_SERVICES, COMMERCIAL_USES, serviceLabel, useLabel } from '@/lib/commercial';
 import { geocodeUK, haversineMiles } from '@/lib/property-utils';
 import { MapPin, Phone, Globe } from 'lucide-react';
@@ -117,6 +118,7 @@ export default async function CommercialAgentsPage({ searchParams }: { searchPar
         )}
         <p className="mt-6 text-xs text-slate-500">Only agents who have chosen to list as commercial agents appear here. Homeverb does not rank agents.</p>
       </main>
+      <PublicFooter />
     </div>
   );
 }

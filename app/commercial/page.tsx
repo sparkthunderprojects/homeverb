@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { CommercialCard, COMMERCIAL_CARD_COLS, type CommercialCardData } from '@/components/commercial/commercial-card';
 import { COMMERCIAL_USES } from '@/lib/commercial';
 import { AiBox } from '@/components/search/ai-box';
@@ -93,6 +94,7 @@ export default async function CommercialHome({ searchParams }: { searchParams: {
           </div>
         </div>
       </div>
+      <PublicFooter />
     </div>
   );
 }

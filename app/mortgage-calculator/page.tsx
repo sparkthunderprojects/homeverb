@@ -1,6 +1,7 @@
 export const runtime = 'edge';
 import type { Metadata } from 'next';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { MortgageCalculator } from '@/components/property/mortgage-widget';
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function Page({ searchParams }: { searchParams: { price?: string 
         <p className="mb-5 text-sm text-slate-600">Work out what a home could cost each month, plus the stamp duty on the purchase.</p>
         <MortgageCalculator initialPrice={price} />
       </main>
+      <PublicFooter />
     </div>
   );
 }

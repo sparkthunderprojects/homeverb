@@ -1,6 +1,7 @@
 export const runtime = 'edge';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { StatusBadge } from '@/components/property/status-badge';
 import { CompareBarWrapper } from '@/components/property/compare-bar-wrapper';
 import Link from 'next/link';
@@ -210,6 +211,7 @@ export default async function ComparePage({
             Browse Properties
           </Link>
         </div>
+        <PublicFooter />
         <CompareBarWrapper />
       </div>
     );
@@ -371,6 +373,7 @@ export default async function ComparePage({
         </div>
       </div>
 
+      <PublicFooter />
       <CompareBarWrapper />
     </div>
   );

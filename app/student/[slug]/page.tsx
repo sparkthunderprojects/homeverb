@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { StudentCard } from '@/components/student/student-card';
 import { STUDENT_COLS, type StudentRow, milesBetween } from '@/lib/student';
 
@@ -76,6 +77,7 @@ export default async function UniversityPage({ params }: { params: { slug: strin
         )}
         <p className="text-xs text-slate-500">Times are estimates from the straight-line distance to the main campus. Check the real route before you sign.</p>
       </main>
+      <PublicFooter />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PublicNav } from '@/components/layout/public-nav';
+import { PublicFooter } from '@/components/layout/public-footer';
 import { StudentSearchForm } from '@/components/student/student-search-form';
 import { StudentCard } from '@/components/student/student-card';
 import { STUDENT_COLS, STUDENT_MODES, type StudentRow, perPersonPw, milesBetween, withinToMiles, earliestStart, roomsBills, modeLabel } from '@/lib/student';
@@ -107,6 +108,7 @@ export default async function StudentSearchPage({ searchParams }: { searchParams
         )}
         <p className="mt-8 text-xs text-slate-500">Times are estimates from the straight-line distance to the university&apos;s main campus (walking at 3 mph, cycling at 10 mph, routes 30% longer than a straight line). Check the real route before you sign.</p>
       </main>
+      <PublicFooter />
     </div>
   );
 }
