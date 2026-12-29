@@ -225,3 +225,26 @@ html:has(.hv-sidebar)::-webkit-scrollbar-track { background: #f4f6f8; }
   .glass-panel, .glass-bar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-overlay { background: rgba(15, 23, 42, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Glass cards on the coloured professional sign-in pages (lighter than .glass-panel, so the page colour and picture show through) */
+.glass-auth {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.30) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 30px 70px -30px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.glass-auth-soft {
+  background: rgba(255, 255, 255, 0.26);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-auth { background: rgba(255, 255, 255, 0.92); }
+  .glass-auth-soft { background: rgba(255, 255, 255, 0.6); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-auth { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-auth-soft { background: rgba(255, 255, 255, 0.7); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

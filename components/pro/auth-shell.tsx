@@ -44,7 +44,7 @@ export function AuthShell({ audience, title, subtitle, children, footer, mode = 
       {!theme && <Rings />}
       {theme && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={theme.art} alt="" aria-hidden className="pointer-events-none absolute -bottom-10 -right-24 hidden w-[560px] max-w-none select-none xl:block 2xl:right-[4%]" />
+        <img src={theme.art} alt="" aria-hidden className="pointer-events-none absolute -bottom-10 right-4 hidden w-[600px] max-w-none select-none xl:block 2xl:right-[6%]" />
       )}
       <Link href={pro ? '/360' : '/'} className={`relative flex items-center gap-3 ${theme ? 'rounded-xl bg-white px-4 py-2 shadow-sm' : ''}`} aria-label={pro ? 'Homeverb 360' : 'Homeverb home'}>
         <HomeverbLogo tone={theme ? 'dark' : 'light'} height={26} />
@@ -64,8 +64,8 @@ export function AuthShell({ audience, title, subtitle, children, footer, mode = 
                 key={key}
                 href={mode === 'signup' ? signup : signin}
                 aria-current={on ? 'page' : undefined}
-                className={`flex flex-col gap-2.5 rounded-2xl border-2 p-4 transition sm:gap-3 sm:p-5 ${on ? 'bg-white shadow-lg' : 'border-black/15 bg-white/35 hover:bg-white/60'}`}
-                style={on ? { borderColor: theme!.ink } : undefined}
+                className={`flex flex-col gap-2.5 rounded-2xl border-2 p-4 transition sm:gap-3 sm:p-5 ${on ? 'glass-auth' : 'glass-auth-soft hover:bg-white/45'}`}
+                style={on ? { borderColor: theme!.ink, borderWidth: 2 } : undefined}
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-[10px]" style={on ? { backgroundColor: theme!.ink, color: '#fff' } : { backgroundColor: t.ink, color: '#fff', opacity: 0.88 }}>
                   <Icon className="h-[22px] w-[22px]" aria-hidden />
@@ -78,10 +78,10 @@ export function AuthShell({ audience, title, subtitle, children, footer, mode = 
         </nav>
       )}
 
-      <div className={`relative mt-6 w-full rounded-[20px] bg-white p-6 text-slate-900 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.55)] sm:p-9 ${pro && footer ? 'max-w-[728px] lg:grid lg:grid-cols-[1fr_240px] lg:gap-9' : pro ? 'max-w-[480px]' : 'max-w-[460px]'}`}>
+      <div className={`relative mt-6 w-full rounded-[20px] p-6 text-slate-900 sm:p-9 ${theme ? 'glass-auth' : 'bg-white shadow-[0_30px_70px_-30px_rgba(0,0,0,0.55)]'} ${pro && footer ? 'max-w-[728px] lg:grid lg:grid-cols-[1fr_240px] lg:gap-9' : pro ? 'max-w-[480px]' : 'max-w-[460px]'}`}>
         <div>{children}</div>
         {footer && (
-          <div className="mt-6 space-y-3 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-600 lg:mt-0 lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0">{footer}</div>
+          <div className="mt-6 space-y-3 border-t border-slate-900/10 pt-6 text-sm leading-relaxed text-slate-700 lg:mt-0 lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-slate-900/10 lg:border-t-0 lg:pl-9 lg:pt-0">{footer}</div>
         )}
       </div>
 
@@ -94,7 +94,7 @@ export function AuthShell({ audience, title, subtitle, children, footer, mode = 
   );
 }
 
-export const authInput = 'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-[15px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[var(--auth-accent,#124E50)] focus:ring-4 focus:ring-black/10';
+export const authInput = 'w-full rounded-lg border border-slate-300/80 bg-white/75 px-3.5 py-3 text-[15px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[var(--auth-accent,#124E50)] focus:ring-4 focus:ring-black/10';
 export const authLabel = 'mb-1.5 block text-sm font-medium text-slate-800';
 export const authButton = 'w-full rounded-lg bg-[var(--auth-accent,#124E50)] px-4 py-3 text-[15px] font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-4 focus:ring-black/20 disabled:opacity-60';
 export const authError = 'mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700';
