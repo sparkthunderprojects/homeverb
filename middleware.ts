@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
+import { CONVEYANCER_HOST_LIVE, isConveyancerAreaPath } from '@/lib/hosts';
 
 const ROOT = 'homeverb.co.uk';
 
@@ -28,7 +29,25 @@ export async function middleware(request: NextRequest) {
   }
   const onMain = hostname === ROOT || hostname === `www.${ROOT}`;
   const sub = hostname.startsWith('agents.') ? 'agents' : hostname.startsWith('brokers.') ? 'brokers' : null;
+  const onConv = hostname.startsWith('conveyancers.');
+  const convPath = isConveyancerAreaPath(path);
   const owner = path === '/dashboard' || path.startsWith('/dashboard/') ? 'agents' : path === '/broker' || path.startsWith('/broker/') ? 'brokers' : null;
+
+  // Conveyancers: their sign-in, join and claim pages live on conveyancers.homeverb.co.uk (the public directory stays on the main site)
+  if (CONVEYANCER_HOST_LIVE && onMain && convPath) return NextResponse.redirect(`https://conveyancers.${ROOT}${path}${search}`, 307);
+  if (onConv) {
+    const rewriteTo = (to: string, q?: string) => {
+      const url = request.nextUrl.clone();
+      url.pathname = to;
+      if (q !== undefined) url.search = q;
+      return NextResponse.rewrite(url);
+    };
+    if (path === '/') return NextResponse.redirect(`https://${hostname}/conveyancers/manage`, 307);
+    if (path === '/login') return rewriteTo('/login', request.nextUrl.searchParams.get('redirect') ? undefined : `?redirect=/conveyancers/manage${request.nextUrl.searchParams.get('error') ? `&error=${encodeURIComponent(request.nextUrl.searchParams.get('error')!)}` : ''}`);
+    if (path === '/signup') return rewriteTo('/conveyancers/join');
+    const isFile = /\.[a-z0-9]+$/i.test(path.split('/').pop() || '');
+    if (!convPath && !isFile) return NextResponse.redirect(`https://${ROOT}${path}${search}`, 307);
+  }
 
   if (onMain && owner) return NextResponse.redirect(`https://${owner}.${ROOT}${path}${search}`, 307);
 
@@ -40,8 +59,8 @@ export async function middleware(request: NextRequest) {
       url.pathname = to;
       return NextResponse.rewrite(url);
     };
-    // The conveyancer sign-in is the main site's /login; on these addresses /login means this area's own sign-in, so send conveyancers across
-    if (path === '/login' && (request.nextUrl.searchParams.get('redirect') || '').startsWith('/conveyancers')) return NextResponse.redirect(`https://${ROOT}${path}${search}`, 307);
+    // The conveyancer sign-in is a different address; on these hosts /login means this area's own sign-in, so send conveyancers across
+    if (path === '/login' && (request.nextUrl.searchParams.get('redirect') || '').startsWith('/conveyancers')) return NextResponse.redirect(CONVEYANCER_HOST_LIVE ? `https://conveyancers.${ROOT}/login${search}` : `https://${ROOT}${path}${search}`, 307);
     if (path === '/') return rewriteTo(home);
     if (path === '/login') return rewriteTo(`${base}/login`);
     if (path === '/signup') return rewriteTo(`${base}/signup`);

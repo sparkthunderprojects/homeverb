@@ -1,13 +1,15 @@
 import Link from 'next/link';
-import { FileText, Home, Landmark } from 'lucide-react';
+import { Building2, FileText, Home, Landmark } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
+import { CONVEYANCER_ORIGIN } from '@/lib/hosts';
 
-export type Audience = 'agents' | 'brokers' | 'conveyancers' | 'general';
+export type Audience = 'agents' | 'brokers' | 'conveyancers' | 'housebuilders' | 'general';
 
 const ROLES = [
   { key: 'agents', label: 'Estate agents', line: 'Listings, enquiries, viewings and offers.', Icon: Home, signin: '/dashboard/login', signup: '/dashboard/signup' },
   { key: 'brokers', label: 'Mortgage brokers', line: 'Leads, appointments and cases from buyers who chose you.', Icon: Landmark, signin: '/broker/login', signup: '/broker/signup' },
-  { key: 'conveyancers', label: 'Conveyancers', line: 'Your firm profile and the enquiries sent to it.', Icon: FileText, signin: '/login?redirect=/conveyancers/manage', signup: '/conveyancers/join' },
+  { key: 'conveyancers', label: 'Conveyancers', line: 'Your firm profile and the enquiries sent to it.', Icon: FileText, signin: `${CONVEYANCER_ORIGIN}/login?redirect=/conveyancers/manage`, signup: `${CONVEYANCER_ORIGIN}/conveyancers/join` },
+  { key: 'housebuilders', label: 'House builders', line: 'Your developments, plots and the buyers interested in them.', Icon: Building2, signin: '/housebuilders/login', signup: '/360/housebuilders' },
 ] as const;
 
 /** Each role uses the colours and picture from its own 360 banner (same values as the 360 product pages). */
@@ -15,6 +17,7 @@ const THEMES = {
   agents: { bg: '#ff8a6b', ink: '#1c1033', art: '/360/banner-agents-coral.webp' },
   brokers: { bg: '#8dd252', ink: '#0b2540', art: '/360/banner-mortgage-wide.webp' },
   conveyancers: { bg: '#feb000', ink: '#1b1340', art: '/360/banner-conveyancers-wide.webp' },
+  housebuilders: { bg: '#b39bff', ink: '#15100c', art: '/360/banner-housebuilders-violet.webp' },
 } as const;
 
 /** Echoes the 360 mark: faint concentric rings behind the page (account pages without a role). */
@@ -55,7 +58,7 @@ export function AuthShell({ audience, title, subtitle, children, footer, mode = 
       <p className={`relative mt-2.5 max-w-lg text-center text-base ${theme ? 'opacity-85' : 'text-teal-100/90'}`}>{subtitle}</p>
 
       {pro && (
-        <nav aria-label="Choose how you work with Homeverb" className="relative mt-8 grid w-full max-w-[728px] gap-3 sm:grid-cols-3 sm:gap-4">
+        <nav aria-label="Choose how you work with Homeverb" className="relative mt-8 grid w-full max-w-[960px] gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {ROLES.map(({ key, label, line, Icon, signin, signup }) => {
             const on = key === audience;
             const t = THEMES[key];
