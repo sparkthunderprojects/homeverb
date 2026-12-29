@@ -29,11 +29,11 @@ export function explainMessage(message: string | null | undefined): Explained[] 
   return out;
 }
 
-const FRIENDLY: Record<number, string> = { 400: 'The upload was empty or had no usable file in it.', 413: 'The file was over 90 MB.', 422: 'The file was not a readable BLM, or had no properties.', 500: 'We could not save the file.' };
+const FRIENDLY: Record<number, string> = { 402: 'The upload was refused because the agency has not set up its Homeverb subscription yet.', 400: 'The upload was empty or had no usable file in it.', 413: 'The file was over 90 MB.', 422: 'The file was not a readable BLM, or had no properties.', 500: 'We could not save the file.' };
 export function explainAttempt(status: number, error: string | null | undefined): Explained {
   const e = explainMessage(error);
   if (e.length) return e[0];
-  return { what: error && error.length < 200 ? error : FRIENDLY[status] || `The upload was rejected (status ${status}).`, fix: status === 413 ? 'Send a smaller file, or send photos as https:// web addresses.' : status === 500 ? 'Try again. If it keeps happening, send the question to the Homeverb team.' : undefined };
+  return { what: error && error.length < 200 ? error : FRIENDLY[status] || `The upload was rejected (status ${status}).`, fix: status === 402 ? 'An owner or manager can set up the Direct Debit under Subscription in the dashboard. Uploads are accepted straight after.' : status === 413 ? 'Send a smaller file, or send photos as https:// web addresses.' : status === 500 ? 'Try again. If it keeps happening, send the question to the Homeverb team.' : undefined };
 }
 
 export const QUIET_DAYS = 7;
