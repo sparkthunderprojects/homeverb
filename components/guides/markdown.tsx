@@ -30,7 +30,7 @@ export function Inline({ text }: { text: string }) {
       const mm = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(tok)!;
       const src = safeHref(mm[2]);
       // eslint-disable-next-line @next/next/no-img-element
-      if (src) out.push(<img key={i++} src={src} alt={mm[1]} loading="lazy" className="my-2 inline-block max-w-full rounded-lg" />);
+      if (src) out.push(<img key={i++} src={src} alt={mm[1]} loading="lazy" className="my-2 inline-block max-w-full rounded-[3px]" />);
     } else if (tok.startsWith('[')) {
       const mm = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(tok)!;
       const href = safeHref(mm[2]);
@@ -83,7 +83,7 @@ export function Markdown({ source }: { source: string }) {
 
     if (/^##\s+/.test(line)) {
       const id = heads[h++]?.id;
-      nodes.push(<h2 key={k++} id={id} className="mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900">{line.replace(/^##\s+/, '').replace(/\*\*/g, '')}</h2>);
+      nodes.push(<h2 key={k++} id={id} className="mt-12 scroll-mt-24 text-[28px] font-extrabold tracking-tight text-slate-900">{line.replace(/^##\s+/, '').replace(/\*\*/g, '')}</h2>);
       i++; continue;
     }
     if (/^###\s+/.test(line)) {
@@ -98,7 +98,7 @@ export function Markdown({ source }: { source: string }) {
       const text = block.join(' ').trim();
       const t = /^\*\*([^*]+)\*\*\s*(.*)$/.exec(text);
       nodes.push(
-        <aside key={k++} className="my-6 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm leading-relaxed text-slate-700">
+        <aside key={k++} className="my-6 rounded-[3px] border border-teal-200 bg-teal-50 p-5 text-base leading-relaxed text-slate-700">
           {t ? <><p className="font-semibold text-teal-900">{t[1]}</p>{t[2] && <p className="mt-1"><Inline text={t[2]} /></p>}</> : <p><Inline text={text} /></p>}
         </aside>,
       );
@@ -111,13 +111,13 @@ export function Markdown({ source }: { source: string }) {
       const rows: string[][] = [];
       while (i < lines.length && isTableRow(lines[i])) { rows.push(cells(lines[i])); i++; }
       nodes.push(
-        <div key={k++} className="my-6 overflow-x-auto rounded-xl border border-slate-200">
+        <div key={k++} className="my-6 overflow-x-auto rounded-[3px] border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-700">
-              <tr>{head.map((c, j) => <th key={j} className="px-4 py-2.5 font-semibold"><Inline text={c} /></th>)}</tr>
+            <thead className="bg-[#124E50] text-white">
+              <tr>{head.map((c, j) => <th key={j} className="px-4 py-3 font-semibold"><Inline text={c} /></th>)}</tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((r, ri) => <tr key={ri}>{r.map((c, j) => <td key={j} className="px-4 py-2.5 align-top text-slate-700"><Inline text={c} /></td>)}</tr>)}
+              {rows.map((r, ri) => <tr key={ri}>{r.map((c, j) => <td key={j} className="px-4 py-3 align-top text-slate-800"><Inline text={c} /></td>)}</tr>)}
             </tbody>
           </table>
         </div>,
@@ -141,7 +141,7 @@ export function Markdown({ source }: { source: string }) {
     const para: string[] = [];
     while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|>|---+\s*$|\s*[-*]\s+|\s*\d+[.)]\s+)/.test(lines[i]) && !isTableRow(lines[i])) { para.push(lines[i].trim()); i++; }
     if (!para.length) { i++; continue; }
-    nodes.push(<p key={k++} className="my-4 leading-relaxed text-slate-700"><Inline text={para.join(' ')} /></p>);
+    nodes.push(<p key={k++} className="my-4 text-[17.5px] leading-[1.7] text-slate-800"><Inline text={para.join(' ')} /></p>);
   }
   return <>{nodes}</>;
 }
