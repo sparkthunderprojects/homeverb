@@ -14,6 +14,9 @@ export default async function LoginPage({
     data: { user },
   } = await supabase.auth.getUser();
 
+  const wantPath = searchParams.redirect || '';
+  const forFirm = wantPath.startsWith('/conveyancers');
+
   if (user) {
     const { data: agentUser } = await supabase
       .from('agent_users')
@@ -27,13 +30,18 @@ export default async function LoginPage({
       .eq('id', user.id)
       .maybeSingle();
 
-    if (agentUser) redirect('/dashboard/listings');
-    if (adminUser) redirect('/admin');
-    const want = searchParams.redirect || '';
-    redirect(want.startsWith('/') && !want.startsWith('//') ? want : '/account');
+    // Someone who is already an agent or admin and follows the conveyancer sign-in sees that page (they may want a different account),
+    // rather than being sent to their own dashboard.
+    if (forFirm && (agentUser || adminUser)) {
+      // fall through and show the sign-in page
+    } else {
+      if (agentUser) redirect('/dashboard/listings');
+      if (adminUser) redirect('/admin');
+      const want = searchParams.redirect || '';
+      redirect(want.startsWith('/') && !want.startsWith('//') ? want : '/account');
+    }
   }
 
-  const forFirm = (searchParams.redirect || '').startsWith('/conveyancers');
   return (
     <AuthShell
       audience={forFirm ? 'conveyancers' : 'general'}
