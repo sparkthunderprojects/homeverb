@@ -2,6 +2,7 @@ export const runtime = 'edge';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/auth/login-form';
+import { AuthShell, authLink } from '@/components/pro/auth-shell';
 
 export default async function LoginPage({
   searchParams,
@@ -32,31 +33,23 @@ export default async function LoginPage({
     redirect(want.startsWith('/') && !want.startsWith('//') ? want : '/account');
   }
 
+  const forFirm = (searchParams.redirect || '').startsWith('/conveyancers');
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 px-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Homeverb
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Sign in to your account
-          </p>
-        </div>
-        <LoginForm
-          error={searchParams.error}
-          redirectPath={searchParams.redirect}
-        />
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don't have an account?{' '}
-          <a
-            href="/signup"
-            className="font-medium text-slate-900 underline underline-offset-4 hover:text-slate-700"
-          >
-            Sign up
-          </a>
-        </p>
-      </div>
-    </div>
+    <AuthShell
+      audience={forFirm ? 'conveyancers' : 'general'}
+      title={forFirm ? 'Sign in' : 'Sign in to your account'}
+      subtitle={forFirm ? "Manage your firm's profile and the enquiries sent to it." : 'Welcome back to Homeverb.'}
+      footer={forFirm ? (
+        <>
+          <p className="font-semibold text-slate-900">Not listed yet?</p>
+          <p><a href="/conveyancers/join" className={authLink}>Join the directory</a></p>
+          <p>Already have an account but no firm yet? <a href="/signup" className={authLink}>Create one</a></p>
+        </>
+      ) : (
+        <p className="text-center">Don&apos;t have an account? <a href="/signup" className={authLink}>Sign up</a></p>
+      )}
+    >
+      <LoginForm error={searchParams.error} redirectPath={searchParams.redirect} />
+    </AuthShell>
   );
 }

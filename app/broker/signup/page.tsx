@@ -27,6 +27,7 @@ export default function BrokerSignupPage() {
 
   return (
     <AuthShell
+      mode="signup"
       audience="brokers"
       title="Register your firm"
       subtitle="For FCA-authorised firms and their appointed representatives. You'll add your firm's details next."

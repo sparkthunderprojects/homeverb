@@ -34,6 +34,7 @@ export default async function AgentSignupPage({
 
   return (
     <AuthShell
+      mode="signup"
       audience="agents"
       title="Create your account"
       subtitle="Next, find your agency and claim it, or add it if it isn't listed."
