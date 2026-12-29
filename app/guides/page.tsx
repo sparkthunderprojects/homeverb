@@ -6,7 +6,7 @@ import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { ARTICLE_LIST_COLUMNS, DEFAULT_CATEGORIES, longDate } from '@/lib/guides/types';
 import { SITE_URL } from '@/lib/site';
-import { HeroArt, MiniHouses, PATHS, PATH_STYLE, styleFor } from '@/components/guides/art';
+import { MiniHouses, PATHS, PATH_STYLE, styleFor } from '@/components/guides/art';
 import { GuideSearch } from '@/components/guides/guide-search';
 
 export const metadata: Metadata = {
@@ -45,13 +45,16 @@ export default async function GuidesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main>
         <section className="bg-[#eaf6f4]">
-          <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:px-10 lg:pt-14">
-            <div className="pb-10 lg:pb-14">
-              <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-[#124E50] sm:text-5xl lg:text-[56px]">Property guides that say it plainly</h1>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-700">Buying, selling or renting for the first time? Start with where you are and we will point you to the right guide. Every one shows when its figures were last checked.</p>
+          <div className="mx-auto max-w-3xl px-4 pt-12 text-center sm:px-6 lg:pt-14">
+            <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-[#124E50] sm:text-5xl lg:text-[56px]">Property guides that say it plainly</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-700">Buying, selling or renting for the first time? Start with where you are and we will point you to the right guide. Every one shows when its figures were last checked.</p>
+            <div className="mx-auto max-w-xl text-left">
               <GuideSearch items={list.map((a) => ({ slug: a.slug, title: a.title, category: a.category }))} />
             </div>
-            <div className="hidden self-end lg:block"><HeroArt /></div>
+          </div>
+          <div className="relative mt-10 h-[200px] overflow-hidden sm:h-[300px] lg:h-[440px]" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/guides-city-banner.webp" alt="" width={2000} height={858} className="absolute bottom-0 left-1/2 w-[900px] max-w-none -translate-x-1/2 sm:w-[1300px] lg:w-[1440px] 2xl:w-[1600px]" />
           </div>
         </section>
 
