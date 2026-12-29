@@ -40,6 +40,8 @@ export async function middleware(request: NextRequest) {
       url.pathname = to;
       return NextResponse.rewrite(url);
     };
+    // The conveyancer sign-in is the main site's /login; on these addresses /login means this area's own sign-in, so send conveyancers across
+    if (path === '/login' && (request.nextUrl.searchParams.get('redirect') || '').startsWith('/conveyancers')) return NextResponse.redirect(`https://${ROOT}${path}${search}`, 307);
     if (path === '/') return rewriteTo(home);
     if (path === '/login') return rewriteTo(`${base}/login`);
     if (path === '/signup') return rewriteTo(`${base}/signup`);
