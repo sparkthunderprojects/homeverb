@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { X, SlidersHorizontal } from 'lucide-react';
 import { modeFromParam, modeToParam, TEXT_SWITCHES, TEXT_SWITCH_KEYS, type Mode } from '@/lib/keyword-search';
@@ -84,6 +85,8 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
   const router = useRouter();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Memoize current filters to prevent unnecessary re-render state resets
   const current: FilterState = useMemo(() => {
@@ -303,8 +306,9 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
         )}
       </button>
 
-      {/* Slide-over Drawer Wrapper */}
-      <div className={`fixed inset-0 z-[100] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+      {/* Slide-over Drawer Wrapper: placed on the page body so no parent layer can hide its top */}
+      {mounted && createPortal(
+      <div className={`fixed inset-0 z-[200] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`}>
         {/* Backdrop */}
         <div
           className={`fixed inset-0 glass-overlay transition-opacity duration-300 ${
@@ -316,7 +320,7 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
 
         {/* Panel Container */}
         <div
-          className={`fixed inset-y-0 left-0 flex w-full max-w-md transform sm:max-w-[560px] lg:max-w-[640px] glass-panel border-r transition-transform duration-300 ease-in-out ${
+          className={`fixed inset-y-0 left-0 flex w-full max-w-md transform sm:max-w-[560px] lg:max-w-[640px] glass-panel transition-transform duration-300 ease-in-out ${
             open ? 'translate-x-0' : '-translate-x-full'
           }`}
           role="dialog"
@@ -582,7 +586,8 @@ export function FilterPanel({ resultCount, triggerClassName }: { resultCount: nu
             </div>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body)}
     </>
   );
 }
