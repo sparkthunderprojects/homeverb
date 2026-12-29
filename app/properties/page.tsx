@@ -14,6 +14,7 @@ import { AGENCY_COLS } from '@/lib/agency-utils';
 import { redirect } from 'next/navigation';
 import { isPlainPlace, NL_KEYS, parseSearch } from '@/lib/nl-search';
 import { journeyArea, journeyTimes, JOURNEY_WORDS, type JourneyMode } from '@/lib/journey';
+import { modeFromParam, parseKeywords, TEXT_SWITCHES, TEXT_SWITCH_KEYS } from '@/lib/keyword-search';
 
 const FACET_CAP = 2000;
 type SP = { [key: string]: string | string[] | undefined };
@@ -61,7 +62,7 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
   const maxBeds = one(searchParams.max_bedrooms);
   const sort = one(searchParams.sort);
   const radius = uniRow ? Number(one(searchParams.radius)) || 2 : Number(one(searchParams.radius)) || 0;
-  const keywords = one(searchParams.keywords).split(',').map((k) => k.replace(/[,()%*\\]/g, ' ').trim()).filter(Boolean).slice(0, 3);
+  const keywords = parseKeywords(one(searchParams.keywords));
   const tenure = one(searchParams.tenure);
   // A position picked from the search suggestions beats guessing from the place name
   const pLat = Number(one(searchParams.lat));
@@ -97,10 +98,21 @@ export default async function PropertiesSearchPage({ searchParams }: { searchPar
       const t = `%${location}%`;
       qq = qq.or(`town.ilike.${t},postcode.ilike.${t},title.ilike.${t},address_line_1.ilike.${t},county.ilike.${t},description.ilike.${t}`);
     }
-    for (const k of keywords) qq = qq.or(`title.ilike.%${k}%,description.ilike.%${k}%`);
+    for (const k of keywords.include) qq = qq.or(`title.ilike.%${k}%,description.ilike.%${k}%`);
+    // excluded words: keep homes with no description too (a missing value must not drop the home)
+    for (const k of keywords.exclude) qq = qq.or(`title.is.null,title.not.ilike.%${k}%`).or(`description.is.null,description.not.ilike.%${k}%`);
     if (tenure === 'freehold' || tenure === 'leasehold') qq = qq.eq('tenure', tenure);
     if (one(searchParams.chain_free) === '1') qq = qq.eq('chain_free', true);
-    if (one(searchParams.new_home) === '1') qq = qq.eq('new_home', true);
+    // include / exclude / show only: 1 = only, 0 = exclude
+    const newHome = modeFromParam(one(searchParams.new_home));
+    if (newHome === 'only') qq = qq.eq('new_home', true);
+    else if (newHome === 'exclude') qq = qq.or('new_home.is.null,new_home.eq.false');
+    for (const key of TEXT_SWITCH_KEYS) {
+      const mode = modeFromParam(one(searchParams[key]));
+      const terms = TEXT_SWITCHES[key].terms;
+      if (mode === 'only') qq = qq.or(terms.flatMap((t) => [`title.ilike.%${t}%`, `description.ilike.%${t}%`]).join(','));
+      else if (mode === 'exclude') for (const t of terms) qq = qq.or(`title.is.null,title.not.ilike.%${t}%`).or(`description.is.null,description.not.ilike.%${t}%`);
+    }
     const minLease = Number(one(searchParams.min_lease)) || 0;
     if (minLease) qq = qq.gte('lease_years', minLease);
     if (one(searchParams.no_ground_rent) === '1') qq = qq.or('ground_rent_pa.eq.0,tenure.eq.freehold');
