@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import { PublicNav } from '@/components/layout/public-nav';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { PlaceMapCard } from '@/components/places/place-map';
+import { AffordabilityPanel, type AffordabilityData } from '@/components/places/affordability-panel';
 import { createPublicClient } from '@/lib/supabase/public';
 import { PLACE_COLS, PLACE_SECTIONS, paras, type PlaceProfile } from '@/lib/places-profile';
 import { SITE_URL } from '@/lib/site';
@@ -51,9 +52,10 @@ export default async function PlacePage({ params }: { params: { slug: string } }
   const { data: hpi } = await sb.from('hpi_latest').select('code, name, slug, average_price, change_12m, month').eq('level', 'local_authority').eq('name', p.local_authority).maybeSingle();
   const council = hpi ? await json<Record<string, { n: string; p: string; l: string[]; b: number[] }>>(`${SITE_URL}/council-tax/index.json`) : null;
   const ct = hpi && council ? council[(hpi as any).code] : null;
+  const afford = hpi ? await json<AffordabilityData>(`${SITE_URL}/affordability/${(hpi as any).code}.json`) : null;
   const price = hpi ? Number((hpi as any).average_price) : null;
   const q = encodeURIComponent(p.name);
-  const nav: [string, string][] = [['History', 'history'], ['Getting around', 'transport'], ['Schools', 'education'], ['Things to see', 'culture'], ['Living here', 'living'], ['House prices', 'prices']];
+  const nav: [string, string][] = [['History', 'history'], ['Getting around', 'transport'], ['Schools', 'education'], ['Things to see', 'culture'], ['Living here', 'living'], ['House prices', 'prices'], ...(afford ? [['Affordability', 'affordability'] as [string, string]] : [])];
   const s = p.sections;
   const ld = {
     '@context': 'https://schema.org', '@type': 'Place', name: p.name, description: p.summary, url: `${SITE_URL}/place/${p.slug}`,
@@ -92,6 +94,7 @@ export default async function PlacePage({ params }: { params: { slug: string } }
             <Block id="economy" title="Economy" text={s.economy} />
             <Block id="amenities" title="Shops and local services" text={s.amenities} />
             <Block id="living" title={`Living in ${p.name}`} text={s.living}>{p.lists.housing && <List items={p.lists.housing.map((i) => ({ head: i.name, note: i.note }))} />}</Block>
+            {afford && <AffordabilityPanel d={afford} place={p.name} />}
           </div>
           <aside>
             {p.latitude && p.longitude && <PlaceMapCard lat={Number(p.latitude)} lng={Number(p.longitude)} name={p.name} />}
