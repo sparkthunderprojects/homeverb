@@ -321,8 +321,8 @@ export function ChatInbox({ userId, agencyId, agencyName, isManager, branches, s
       {err && <p role="alert" className="mb-3 text-sm text-red-700">{err}</p>}
 
       {tab === 'inbox' && (
-        <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_280px]">
-          <div className={`flex h-[740px] flex-col overflow-hidden rounded-[3px] border border-slate-200 bg-white ${sel ? 'max-lg:hidden' : ''}`}>
+        <div className="hv-chat-grid grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_280px]">
+          <div className={`hv-chat-pane flex h-[740px] flex-col overflow-hidden rounded-[3px] border border-slate-200 bg-white ${sel ? 'max-lg:hidden' : ''}`}>
             <div className="flex gap-4 border-b border-slate-200 px-3.5 pt-3 text-[13px] font-semibold text-slate-600">
               {([['open', `Open (${open.length})`], ['waiting', `Waiting (${waiting.length})`], ['closed', 'Closed']] as const).map(([k, l]) => (
                 <button key={k} type="button" onClick={() => setFilter(k)} className={`pb-2.5 ${filter === k ? 'border-b-[3px] border-[#124E50] text-[#124E50]' : 'border-b-[3px] border-transparent'}`}>{l}</button>
@@ -345,7 +345,7 @@ export function ChatInbox({ userId, agencyId, agencyName, isManager, branches, s
             </ul>
           </div>
 
-          <div className={`flex h-[740px] flex-col overflow-hidden rounded-[3px] border border-slate-200 bg-white ${!sel ? 'max-lg:hidden' : ''}`}>
+          <div className={`hv-chat-pane flex h-[740px] flex-col overflow-hidden rounded-[3px] border border-slate-200 bg-white ${!sel ? 'max-lg:hidden' : ''}`}>
             {!cur ? (
               <div className="m-auto max-w-sm p-8 text-center text-sm text-slate-500">
                 <p className="font-semibold text-slate-800">Choose a chat</p>

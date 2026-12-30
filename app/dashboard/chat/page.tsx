@@ -21,7 +21,7 @@ export default async function ChatPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+      <main className="hv-msg mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <ChatInbox
           userId={user.id}
           agencyId={au.agent_id}
