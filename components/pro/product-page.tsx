@@ -66,6 +66,7 @@ export function ProductPage({ c }: { c: ProductContent }) {
                 <>
                   <Link href={c.signup} className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition ${light ? 'text-white hover:opacity-90' : 'bg-white text-[#0d3a3c] hover:bg-teal-50'}`} style={light ? { backgroundColor: ink } : undefined}>{c.signupLabel} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
                   <Link href={c.login} className={`rounded-lg border px-5 py-3 text-[15px] font-semibold transition ${light ? 'hover:bg-black/5' : 'border-white/35 text-white hover:bg-white/10'}`} style={light ? { borderColor: ink, color: ink } : undefined}>Sign in</Link>
+                  {c.secondary && <Link href={c.secondary.href} className="px-2 py-3 text-[15px] font-semibold underline underline-offset-4 hover:opacity-80">{c.secondary.label}</Link>}
                 </>
               )}
             </div>

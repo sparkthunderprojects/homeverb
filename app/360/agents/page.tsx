@@ -23,6 +23,7 @@ const content: ProductContent = {
   signup: '/dashboard/signup',
   login: '/dashboard/login',
   signupLabel: 'Create an agent account',
+  secondary: { href: '/360/agents/guide', label: 'See everything it does' },
   features: [
     { title: 'One inbox for enquiries', text: 'Every enquiry is listed with how long it has been waiting, so nothing sits unanswered.' },
     { title: 'Viewings and offers', text: 'Viewing requests and offers made through Homeverb are collected in their own lists, with a count of what is new.' },
