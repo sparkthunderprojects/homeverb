@@ -153,6 +153,23 @@ export function AgentGuide() {
         </div>
       </section>
 
+      <section className="bg-[#fff6f1] px-4 pb-8 sm:px-6">
+        <div className="mx-auto max-w-6xl rounded-3xl border-2 p-8 sm:p-12" style={{ borderColor: INK }}>
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#4a4260]">Leads</p>
+          <h2 className="mt-2 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">Included in your subscription, not charged by the lead.</h2>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-700">When someone asks your agency for a valuation, books a viewing or sends an enquiry from your Homeverb page or listings, it lands in your workspace. There is no fee per lead.</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {[['Valuation requests', 'Owners ask your agency directly from your page.'], ['Enquiries and viewings', 'From your listings, all in one inbox.'], ['Live chat', 'Visitors who start a chat, saved as an enquiry if they leave their details.']].map(([t, d]) => (
+              <div key={t} className="rounded-2xl bg-[#fff6f1] p-5">
+                <h3 className="text-lg font-semibold">{t}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{d}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-slate-600">We do not promise a number of leads or a conversion rate. What arrives depends on your listings and your area.</p>
+        </div>
+      </section>
+
       <section className="bg-[#fff6f1] px-4 pb-4 sm:px-6">
         <div className="mx-auto max-w-6xl rounded-3xl p-8 text-white sm:p-12" style={{ backgroundColor: INK }}>
           <h2 className="text-3xl font-semibold tracking-tight">Built to stay in your hands</h2>
