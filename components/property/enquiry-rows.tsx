@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { ReferToBroker } from '@/components/property/refer-to-broker';
@@ -14,6 +14,14 @@ const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numer
 const stageOf = (r: EnquiryRow) => (STAGES.some((s) => s.key === r.status) ? r.status : r.responded_at ? 'replied' : 'new');
 
 export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], myProfileId = null }: { rows: EnquiryRow[]; agencyId: string; agencyName: string; team?: { id: string; name: string }[]; myProfileId?: string | null }) {
+  const [look, setLook] = useState(false);
+  const [selId, setSelId] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => setLook(document.documentElement.getAttribute('data-agent-look') === 'new');
+    read();
+    window.addEventListener('hv-agent-look', read);
+    return () => window.removeEventListener('hv-agent-look', read);
+  }, []);
   const [who, setWho] = useState<'all' | 'mine' | 'none'>('all');
   const [rows, setRows] = useState(initial.map((r) => ({ ...r, status: stageOf(r) })));
   const [filter, setFilter] = useState<string>('all');
@@ -84,27 +92,8 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
     if (error) { setErr('Could not save who handles that.'); setRows((l) => l.map((x) => (x.id === r.id ? { ...x, assigned_to: prev } : x))); }
   };
   const count = (k: string) => rows.filter((r) => r.status === k).length;
-
-  return (
-    <div>
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {[{ key: 'all', label: 'All' }, ...STAGES].map((s) => (
-          <button key={s.key} onClick={() => setFilter(s.key)} aria-pressed={filter === s.key} className={`rounded-full border px-3 py-1 text-xs font-semibold ${filter === s.key ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50'}`}>
-            {s.label} {s.key === 'all' ? rows.length : count(s.key)}
-          </button>
-        ))}
-      </div>
-      {team.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
-          {([['all', 'Everyone'], ['mine', 'Mine'], ['none', 'Unassigned']] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setWho(k)} aria-pressed={who === k} disabled={k === 'mine' && !myProfileId} className={`rounded-[3px] border px-3 py-1 font-semibold disabled:opacity-40 ${who === k ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 text-slate-600'}`}>{l}</button>
-          ))}
-        </div>
-      )}
-      {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
-      {msg && <p className="mb-3 text-sm text-teal-800">{msg}</p>}
-      <ul className="space-y-3">
-        {shown.map((r) => (
+  const selRow = shown.find((r) => r.id === selId) || shown[0] || null;
+  const card = (r: EnquiryRow) => (
           <li key={r.id} className={`rounded-[3px] border bg-white p-4 ${r.status === 'new' ? 'border-teal-300' : 'border-slate-200'}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -144,8 +133,47 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
             </div>
             <textarea defaultValue={r.agent_note || ''} onBlur={(e) => saveNote(r.id, e.target.value)} rows={1} maxLength={500} placeholder="Private note (only your team sees this)" className="mt-3 w-full rounded-[3px] border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-600" />
           </li>
+  );
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-1.5">
+        {[{ key: 'all', label: 'All' }, ...STAGES].map((s) => (
+          <button key={s.key} onClick={() => setFilter(s.key)} aria-pressed={filter === s.key} className={`rounded-full border px-3 py-1 text-xs font-semibold ${filter === s.key ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50'}`}>
+            {s.label} {s.key === 'all' ? rows.length : count(s.key)}
+          </button>
         ))}
-      </ul>
+      </div>
+      {team.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
+          {([['all', 'Everyone'], ['mine', 'Mine'], ['none', 'Unassigned']] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setWho(k)} aria-pressed={who === k} disabled={k === 'mine' && !myProfileId} className={`rounded-[3px] border px-3 py-1 font-semibold disabled:opacity-40 ${who === k ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 text-slate-600'}`}>{l}</button>
+          ))}
+        </div>
+      )}
+      {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
+      {msg && <p className="mb-3 text-sm text-teal-800">{msg}</p>}
+      {look ? (
+        <div className="hv-mail">
+          <ul className="hv-mail-list" aria-label="Enquiries">
+            {shown.map((r) => (
+              <li key={r.id}>
+                <button type="button" onClick={() => setSelId(r.id)} aria-pressed={(selRow?.id) === r.id} className={`hv-mail-row ${r.status === 'new' ? 'hv-mail-new' : ''}`}>
+                  <span className="hv-mail-top"><b>{r.name}</b><small>{fmt(r.created_at)}</small></span>
+                  <span className="hv-mail-prop">{r.propertyLabel}</span>
+                  <span className="hv-mail-snip">{r.message}</span>
+                </button>
+              </li>
+            ))}
+            {shown.length === 0 && <li className="hv-muted" style={{ padding: 16 }}>Nothing in this view.</li>}
+          </ul>
+          <div className="hv-mail-detail">{selRow ? <ul>{card(selRow)}</ul> : <p className="hv-muted">Choose an enquiry on the left.</p>}</div>
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {shown.map(card)}
+        </ul>
+      )}
     </div>
   );
 }
