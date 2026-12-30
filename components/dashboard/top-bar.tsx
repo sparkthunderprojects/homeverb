@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GROUPS } from '@/components/dashboard/sidebar';
-import { ThemeToggle } from '@/components/agents/agent-theme';
+import { LookToggle, ThemeToggle } from '@/components/agents/agent-theme';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 
 const ALL = GROUPS.flatMap((g) => g.items);
@@ -34,6 +34,7 @@ export function AgentTopBar({ userEmail }: { userEmail: string }) {
         <div className="ml-auto flex items-center gap-4">
           <Link href="/360/help" className="hidden text-slate-600 underline-offset-4 hover:underline sm:block">Help</Link>
           <Link href="/dashboard/listings/new" className="ag-btn px-3 py-1.5">New listing</Link>
+          <LookToggle />
           <ThemeToggle />
           <span className="hidden text-slate-500 xl:block">{userEmail}</span>
           <SignOutButton redirect="/dashboard/login" />
