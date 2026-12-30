@@ -10,6 +10,7 @@ import { PriceLine } from '@/components/dashboard/price-line';
 import { GetStarted } from '@/components/dashboard/get-started';
 import { FeedAlerts } from '@/components/dashboard/feed-alerts';
 import { SITE_URL } from '@/lib/site';
+import { TodayHeader } from '@/components/dashboard/today-header';
 
 const hoursAgo = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
 
@@ -125,6 +126,9 @@ export default async function DashboardOverview() {
           />
         )}
 
+        <TodayHeader agencyName={agent?.name || ''} waiting={waiting.length} answered7={enquiries.filter((e) => new Date(e.created_at).getTime() >= Date.now() - 7 * 86_400_000 && e.responded_at).length} total7={enquiries.filter((e) => new Date(e.created_at).getTime() >= Date.now() - 7 * 86_400_000).length} oldestHours={oldest ? hoursAgo(oldest.created_at) : null} nv={nv ? { day: when(nv.starts_at).day, time: when(nv.starts_at).time, who: nv.visitor_name, where: labelById.get(nv.property_id) || '' } : null} offers={newOffers || 0} valuations={newVals || 0} tasks={tasksDue || 0} viewingRequests={reqViews || 0} />
+
+        <div className="hv-classic-head">
         <h1 className="ag-display max-w-3xl text-[34px] font-semibold leading-[1.1] text-slate-900 sm:text-5xl">
           {waiting.length === 0
             ? 'Every enquiry has had a reply.'
@@ -134,6 +138,7 @@ export default async function DashboardOverview() {
           {nv ? <>Next viewing: {when(nv.starts_at).day} at {when(nv.starts_at).time}, {nv.visitor_name}{labelById.get(nv.property_id) ? ` at ${labelById.get(nv.property_id)}` : ''}.</> : <>No viewings booked. <Link href="/dashboard/viewings" className="ag-action underline underline-offset-4">Book one</Link>.</>}
           {(newVals || 0) > 0 && <> {newVals} new valuation {newVals === 1 ? 'request' : 'requests'} to answer.</>}
         </p>
+        </div>
 
         {needs.length > 0 && (
           <section className="mt-8" aria-label="Needs you today">

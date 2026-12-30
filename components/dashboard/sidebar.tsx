@@ -4,6 +4,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { HomeverbLogo } from '@/components/brand/logo';
+import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
+
+// Icon tile per page, shown in the New look only (hidden in the classic look by CSS).
+const ICONS: Record<string, [LucideIcon, string]> = {
+  '/dashboard': [Home, '#007AFF'], '/dashboard/today': [Sun, '#FF9500'], '/dashboard/calendar': [CalendarDays, '#FF3B30'], '/dashboard/tasks': [CheckSquare, '#34C759'],
+  '/dashboard/contacts': [Users, '#8E8E93'], '/dashboard/applicants': [UserSearch, '#5AC8FA'], '/dashboard/enquiries': [MessageSquare, '#FF9500'], '/dashboard/chat': [MessagesSquare, '#34C759'],
+  '/dashboard/viewings': [Clock, '#AF52DE'], '/dashboard/open-house': [DoorOpen, '#FF2D55'], '/dashboard/offers': [Star, '#FF2D55'], '/dashboard/progression': [GitBranch, '#5856D6'],
+  '/dashboard/lettings': [KeyRound, '#FF9500'], '/dashboard/maintenance': [Wrench, '#8E8E93'], '/dashboard/vendors': [Briefcase, '#A2845E'], '/dashboard/area-pack': [Map, '#34C759'],
+  '/dashboard/branch-board': [BarChart3, '#5AC8FA'], '/dashboard/emails': [Mail, '#007AFF'], '/dashboard/referrals': [Handshake, '#30B0C7'], '/dashboard/listings': [Building2, '#34C759'],
+  '/dashboard/listing-checks': [ClipboardCheck, '#FF9500'], '/dashboard/bulk': [Layers, '#5856D6'], '/dashboard/quiet': [MoonStar, '#8E8E93'], '/dashboard/past-clients': [History, '#A2845E'],
+  '/dashboard/route': [Route, '#007AFF'], '/dashboard/rota': [CalendarClock, '#AF52DE'], '/dashboard/student': [GraduationCap, '#5856D6'], '/dashboard/demand': [TrendingUp, '#FF3B30'],
+  '/dashboard/valuations': [Calculator, '#34C759'], '/dashboard/feedback': [ThumbsUp, '#FF9500'], '/dashboard/reviews': [Award, '#FFCC00'], '/dashboard/leads': [Megaphone, '#FF2D55'],
+  '/dashboard/templates': [Reply, '#5AC8FA'], '/dashboard/marketing': [Sparkles, '#AF52DE'], '/dashboard/profile': [UserCircle, '#8E8E93'], '/dashboard/team': [UsersRound, '#5856D6'],
+  '/dashboard/load': [Gauge, '#FF9500'], '/dashboard/compliance': [ShieldCheck, '#34C759'], '/dashboard/sms': [Smartphone, '#34C759'], '/dashboard/feeds': [Rss, '#8E8E93'],
+  '/dashboard/subscription': [CreditCard, '#1D1D1F'], '/dashboard/export': [Download, '#007AFF'], '/dashboard/questions': [HelpCircle, '#5AC8FA'],
+};
 
 export const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: 'Day to day', items: [
@@ -89,7 +105,10 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
               return (
                 <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined}
                   className={`flex items-center justify-between rounded-[3px] px-2 py-1.5 font-medium ${on ? 'bg-[#1e4144] text-white' : 'text-[#c4d8d9] hover:bg-[#173638] hover:text-white'}`}>
-                  <span>{label}</span>
+                  <span className="flex items-center gap-2.5">
+                    {ICONS[href] && (() => { const [I, c] = ICONS[href]; return <span className="hv-ico" style={{ background: c }} aria-hidden="true"><I size={13} strokeWidth={2.2} color="#fff" /></span>; })()}
+                    <span>{label}</span>
+                  </span>
                   {n > 0 && <span className="rounded-[3px] bg-amber-400 px-1.5 text-[11px] font-bold text-amber-950">{n}</span>}
                 </Link>
               );
