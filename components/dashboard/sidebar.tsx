@@ -95,7 +95,7 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
   const flipSide = () => setCollapsed((c) => { const v = !c; try { localStorage.setItem('hv_agent_side', v ? 'collapsed' : 'open'); } catch {} return v; });
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   useEffect(() => {
-    const read = () => setLook(document.documentElement.getAttribute('data-agent-look') === 'new');
+    const read = () => { try { setLook(localStorage.getItem('hv_agent_look') === 'new'); } catch { setLook(false); } };
     read();
     window.addEventListener('hv-agent-look', read);
     return () => window.removeEventListener('hv-agent-look', read);
@@ -105,7 +105,7 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
   const nav = (
     <div className="flex h-full flex-col bg-[#0f2b2d] text-sm">
       <div className="hv-top flex items-center pr-3">
-        <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 pb-4 pt-5">
+        <Link href="/dashboard" onClick={() => setOpen(false)} className="hv-brand-extra flex items-center gap-2 px-4 pb-4 pt-5">
           <HomeverbLogo tone="light" height={26} />
           <span className="hv-brand-extra rounded-[3px] bg-[#1b3336] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">AGENTS</span>
         </Link>
