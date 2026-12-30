@@ -12,7 +12,7 @@ export default async function QuestionsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="hv-msg mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Your questions</h1>
         <p className="mb-6 mt-1 max-w-2xl text-sm text-slate-500">Questions you sent to the Homeverb team from the Help panel, and the replies. Replies are also emailed to the address you used.</p>
         {rows.length === 0 ? <p className="text-sm text-slate-600">You have not sent any questions yet. Use the Help button at the bottom of any page.</p> : (

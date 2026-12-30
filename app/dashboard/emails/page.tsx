@@ -16,7 +16,7 @@ export default async function EmailsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="hv-msg mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Emails</h1>
         <p className="mt-1 mb-6 max-w-2xl text-sm text-slate-600">Automatic emails Homeverb can send for you. All are off until you switch them on. {ag?.email ? `Replies and the weekly summary go to ${ag.email}.` : 'Add an email address to your agency profile first so replies reach you.'}</p>
         <EmailSwitches initial={{ digest: !!ag?.weekly_digest, reminders: !!ag?.viewing_reminders, feedback: !!ag?.viewing_feedback_ask }} />
