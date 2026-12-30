@@ -382,3 +382,25 @@ html[data-agent-look='new'] .hv-cal > aside button.rounded-lg { border-radius: 9
 html[data-agent-look='new'] .hv-cal [role='group'] { background: rgba(120,120,128,0.12); border-radius: 10px; }
 html[data-agent-look='new'] .hv-cal [role='group'] button[aria-pressed='true'] { border-radius: 8px; }
 html[data-agent-look='new'] .hv-cal input[type='checkbox'] { accent-color: #007AFF; }
+
+/* ---- New look: Overview "Needs you" and "Coming up" cards ---- */
+.hv-two { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); margin: 18px 0 8px; }
+@media (max-width: 900px) { .hv-two { grid-template-columns: 1fr; } }
+.hv-card-list { padding: 24px 26px; }
+.hv-card-title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
+.hv-need { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--ag-rule); }
+.hv-card-list li:first-child .hv-need { border-top: 0; }
+.hv-circle { width: 26px; height: 26px; border-radius: 999px; border: 2px solid rgba(60,60,67,0.3); flex: none; }
+.hv-circle-red { border-color: #FF3B30; }
+.hv-need-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hv-need-text b { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+.hv-need-text small { color: var(--ag-muted); font-size: 0.95rem; }
+.hv-need-act, .hv-link { color: #007AFF; font-weight: 500; }
+.hv-tl li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 8px 0; }
+.hv-tl-time { color: var(--ag-muted); font-size: 0.9rem; }
+.hv-tl-chip { display: flex; flex-direction: column; background: rgba(175,82,222,0.13); color: #6B2C91; border-radius: 12px; padding: 10px 14px; }
+.hv-tl-chip b { font-size: 0.98rem; } .hv-tl-chip small { font-size: 0.85rem; opacity: 0.85; }
+.hv-tl-more { display: inline-block; margin-top: 10px; }
+.hv-tabs { display: inline-flex; gap: 4px; background: rgba(120,120,128,0.12); border-radius: 12px; padding: 3px; margin: 0 0 14px; font-size: 14px; font-weight: 500; }
+.hv-tabs > * { padding: 6px 14px; border-radius: 9px; }
+.hv-tab-on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }

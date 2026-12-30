@@ -3,8 +3,9 @@ import Link from 'next/link';
 type NV = { day: string; time: string; who: string; where: string } | null;
 
 /** Shown only in the New look (hidden by CSS otherwise). Re-presents numbers the Overview already has; adds no queries and removes nothing. */
-export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHours, nv, offers, valuations, tasks, viewingRequests }: {
+export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHours, nv, offers, valuations, tasks, viewingRequests, needs, waitingList, timeline }: {
   agencyName: string; waiting: number; answered7: number; total7: number; oldestHours: number | null; nv: NV; offers: number; valuations: number; tasks: number; viewingRequests: number;
+  needs: { n: number; text: string; href: string }[]; waitingList: { id: string; name: string; where: string; hours: number }[]; timeline: { id: string; time: string; day: string; title: string; who: string }[];
 }) {
   const hour = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/London' }));
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -13,6 +14,7 @@ export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHour
   const C = 2 * Math.PI * 34;
   return (
     <div className="hv-today">
+      <div className="hv-tabs" role="group" aria-label="Views"><span className="hv-tab-on">Today</span><Link href="/dashboard/today">Full day sheet</Link><Link href="/dashboard/calendar">Calendar</Link></div>
       <h1 className="hv-today-title">{greet}</h1>
       <p className="hv-today-sub">{date}{agencyName ? ` · ${agencyName}` : ''}</p>
       <div className="hv-widgets">
@@ -42,6 +44,39 @@ export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHour
             <li><Link href="/dashboard/tasks">{tasks} {tasks === 1 ? 'task' : 'tasks'} due or overdue</Link></li>
           </ul>
         </div>
+      </div>
+      <div className="hv-two">
+        <section className="hv-widget hv-card-list" aria-label="Needs you">
+          <h2 className="hv-card-title">Needs you</h2>
+          {waitingList.length === 0 && needs.every((x) => x.n === 0) && <p className="hv-muted">Nothing waiting. Every enquiry has had a reply.</p>}
+          <ul>
+            {waitingList.map((e) => (
+              <li key={e.id}><Link href="/dashboard/enquiries" className="hv-need">
+                <span className={`hv-circle ${e.hours >= 24 ? 'hv-circle-red' : ''}`} />
+                <span className="hv-need-text"><b>Reply to {e.name}</b><small>{e.where} · waiting {e.hours} h{e.hours >= 24 ? ' · overdue' : ''}</small></span>
+                <span className="hv-need-act">Reply</span>
+              </Link></li>
+            ))}
+            {needs.filter((x) => x.n > 0).map((x) => (
+              <li key={x.href}><Link href={x.href} className="hv-need">
+                <span className="hv-circle" />
+                <span className="hv-need-text"><b>{x.n} {x.text}</b></span>
+                <span className="hv-need-act">Open</span>
+              </Link></li>
+            ))}
+          </ul>
+        </section>
+        <section className="hv-widget hv-card-list" aria-label="Coming up">
+          <h2 className="hv-card-title">Coming up</h2>
+          {timeline.length === 0 ? <p className="hv-muted">No viewings booked. <Link href="/dashboard/viewings" className="hv-link">Book one</Link></p> : (
+            <ul className="hv-tl">
+              {timeline.map((v) => (
+                <li key={v.id}><span className="hv-tl-time">{v.day === 'Today' ? v.time : `${v.day} ${v.time}`}</span><Link href="/dashboard/viewings" className="hv-tl-chip"><b>{v.title}</b><small>{v.who}</small></Link></li>
+              ))}
+            </ul>
+          )}
+          <Link href="/dashboard/calendar" className="hv-link hv-tl-more">Open the calendar</Link>
+        </section>
       </div>
     </div>
   );
