@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { StatusBadge } from '@/components/property/status-badge';
 import { Building2, TrendingUp, Home, Rss } from 'lucide-react';
+import { ListingsGallery } from '@/components/dashboard/listings-gallery';
 
 export default async function DashboardListingsPage() {
   const supabase = await createSupabaseServerClient();
@@ -145,8 +146,19 @@ export default async function DashboardListingsPage() {
           </div>
         </div>
 
-        {/* Properties table */}
-        <div className="overflow-hidden rounded-[3px] border border-slate-200 bg-white">
+        <ListingsGallery items={allProperties.map((p: any) => {
+          const imgs = [...(p.property_images || [])].sort((a: any, b: any) => a.position - b.position);
+          return {
+            id: p.id, title: p.title || 'Untitled', town: p.town || '', postcode: p.postcode || '', type: p.listing_type || '', beds: p.bedrooms ?? null, status: p.status,
+            price: p.display_price || (p.price ? `£${p.price.toLocaleString()}` : '—'), branch: (p.branches as any)?.[0]?.name || (p.branches as any)?.name || '',
+            views: stats.get(p.id)?.views_30d ?? 0, saves: stats.get(p.id)?.saves_30d ?? 0, enquiries: stats.get(p.id)?.enquiries_30d ?? 0,
+            updated: new Date(p.last_feed_import_at || p.updated_at).toLocaleDateString('en-GB'), featured: Boolean(p.featured_until && new Date(p.featured_until).getTime() > Date.now()),
+            image: imgs[0]?.url || null, reference: p.reference || '',
+          };
+        })} />
+
+        {/* Properties table (classic look; the New look shows the cards above) */}
+        <div className="hv-classic-table overflow-hidden rounded-[3px] border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-base font-semibold text-slate-900">Your Properties</h2>
             <p className="mt-0.5 text-sm text-slate-500">
