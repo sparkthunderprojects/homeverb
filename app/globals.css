@@ -368,3 +368,39 @@ html[data-agent-look='new'] .hv-sidebar .hv-grp-head .hv-grp-n { color: #8E8E93;
 html[data-agent-look='new'] .hv-sidebar span.hv-count { background: #FF3B30 !important; color: #fff !important; border-radius: 999px !important; }
 /* Agency name wraps instead of cutting off */
 html[data-agent-look='new'] .hv-sidebar .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ---- New look: Calendar (its own full-screen layout) ---- */
+html[data-agent-look='new'] .hv-cal { background: radial-gradient(1200px 600px at 85% -10%, #E4EEFF 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #F1E8FF 0%, transparent 55%), #F5F5F7; }
+html[data-agent-look='new'] .hv-cal > nav { background: rgba(255,255,255,0.6) !important; backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border-right: 1px solid rgba(60,60,67,0.12); width: 60px; }
+html[data-agent-look='new'] .hv-cal > nav a { color: #6E6E73 !important; border-radius: 10px !important; }
+html[data-agent-look='new'] .hv-cal > nav a:hover { background: rgba(0,0,0,0.06) !important; color: #1D1D1F !important; }
+html[data-agent-look='new'] .hv-cal > nav a[aria-current='page'] { background: #007AFF !important; color: #fff !important; }
+html[data-agent-look='new'] .hv-cal > nav a:first-child { background: linear-gradient(135deg, #5AC8FA, #007AFF) !important; color: #fff !important; border-radius: 10px !important; }
+html[data-agent-look='new'] .hv-cal > aside { background: rgba(255,255,255,0.45) !important; backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border-right: 1px solid rgba(60,60,67,0.1); }
+html[data-agent-look='new'] .hv-cal > aside > div > b { font-size: 17px; letter-spacing: -0.01em; }
+html[data-agent-look='new'] .hv-cal > aside button.rounded-lg { border-radius: 999px; background: #007AFF; }
+html[data-agent-look='new'] .hv-cal [role='group'] { background: rgba(120,120,128,0.12); border-radius: 10px; }
+html[data-agent-look='new'] .hv-cal [role='group'] button[aria-pressed='true'] { border-radius: 8px; }
+html[data-agent-look='new'] .hv-cal input[type='checkbox'] { accent-color: #007AFF; }
+
+/* ---- New look: Overview "Needs you" and "Coming up" cards ---- */
+.hv-two { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); margin: 18px 0 8px; }
+@media (max-width: 900px) { .hv-two { grid-template-columns: 1fr; } }
+.hv-card-list { padding: 24px 26px; }
+.hv-card-title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
+.hv-need { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--ag-rule); }
+.hv-card-list li:first-child .hv-need { border-top: 0; }
+.hv-circle { width: 26px; height: 26px; border-radius: 999px; border: 2px solid rgba(60,60,67,0.3); flex: none; }
+.hv-circle-red { border-color: #FF3B30; }
+.hv-need-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hv-need-text b { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+.hv-need-text small { color: var(--ag-muted); font-size: 0.95rem; }
+.hv-need-act, .hv-link { color: #007AFF; font-weight: 500; }
+.hv-tl li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 8px 0; }
+.hv-tl-time { color: var(--ag-muted); font-size: 0.9rem; }
+.hv-tl-chip { display: flex; flex-direction: column; background: rgba(175,82,222,0.13); color: #6B2C91; border-radius: 12px; padding: 10px 14px; }
+.hv-tl-chip b { font-size: 0.98rem; } .hv-tl-chip small { font-size: 0.85rem; opacity: 0.85; }
+.hv-tl-more { display: inline-block; margin-top: 10px; }
+.hv-tabs { display: inline-flex; gap: 4px; background: rgba(120,120,128,0.12); border-radius: 12px; padding: 3px; margin: 0 0 14px; font-size: 14px; font-weight: 500; }
+.hv-tabs > * { padding: 6px 14px; border-radius: 9px; }
+.hv-tab-on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }

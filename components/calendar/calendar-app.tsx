@@ -185,7 +185,7 @@ export function CalendarApp({ agencyId, agencyName, slotMinutes, calendarToken, 
     ? visible.filter((o) => o.id !== sel.item.id && o.assignedTo === sel.item.assignedTo && o.start < sel.item.end && o.end > sel.item.start).map((o) => o.title) : [] : [];
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-[var(--ag-paper)] text-[var(--ag-ink)]">
+    <div className="hv-cal flex h-[100dvh] overflow-hidden bg-[var(--ag-paper)] text-[var(--ag-ink)]">
       <nav aria-label="Agent workspace" className="flex w-[52px] shrink-0 flex-col items-center gap-1 bg-[#0E3F41] py-3">
         <Link href="/dashboard" aria-label="Back to the workspace overview" className="mb-3 flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#5eead4] text-sm font-extrabold text-[#0E3F41]">H</Link>
         {RAIL.map(({ href, label, Icon, on }) => (
