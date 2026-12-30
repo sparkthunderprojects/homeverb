@@ -630,3 +630,19 @@ html[data-agent-look='new'] .hv-feed .border-t { border-color: rgba(0,0,0,0.06);
 html[data-agent-look='new'] .hv-feed .rounded-\[3px\] { border-radius: 12px; }
 html[data-agent-look='new'] .hv-feed .space-y-6 > div > div:first-child { background: transparent; border-bottom: 1px solid rgba(0,0,0,0.06); }
 html[data-agent-look='new'] .hv-feed .grid.gap-px { background: transparent; gap: 0; }
+
+/* ---- Agent Sold prices ---- */
+.hv-sold-in { width: 100%; border: 1px solid rgba(0,0,0,0.1); background: #fff; border-radius: 999px; padding: 13px 22px; font-size: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.06); }
+.hv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+.hv-chip { padding: 6px 14px; border-radius: 999px; background: rgba(120,120,128,0.12); font-size: 13px; font-weight: 500; color: #1d1d1f; text-decoration: none; }
+.hv-chip.on { background: #007AFF; color: #fff; }
+.hv-chip-gap { width: 14px; }
+.hv-sold-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.hv-sold-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid rgba(60,60,67,0.08); }
+.hv-sold-head span { color: #8E8E93; font-size: 13px; }
+.hv-sold-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 150px 190px; gap: 12px; align-items: center; padding: 13px 22px; border-bottom: 1px solid rgba(60,60,67,0.08); font-size: 14px; }
+.hv-sold-row b { font-size: 16px; }
+.hv-sold-row small, .hv-sold-near small { display: block; color: #8E8E93; font-size: 12.5px; font-weight: 400; }
+.hv-sold-near { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(60,60,67,0.08); font-size: 13.5px; text-decoration: none; color: inherit; }
+.hv-sold-near em { font-style: normal; color: #007AFF; font-weight: 600; }
+@media (max-width: 900px) { .hv-sold-grid { grid-template-columns: 1fr; } .hv-sold-row { grid-template-columns: 1fr 1fr; } }

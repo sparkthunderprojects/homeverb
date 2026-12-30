@@ -9,7 +9,7 @@ type Suggestion = { kind: 'address' | 'street' | 'postcode' | 'town'; label: str
 const ICON = { address: Home, street: Route, postcode: MapPin, town: MapPin } as const;
 
 /** Search box with predictive suggestions: type a street address with a town or postcode and pick the home. */
-export function AddressInput({ value, onChange, placeholder, className = '' }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
+export function AddressInput({ value, onChange, placeholder, className = '', mapHref }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string; mapHref?: (href: string) => string }) {
   const router = useRouter();
   const [items, setItems] = useState<Suggestion[]>([]);
   const [hint, setHint] = useState('');
@@ -41,7 +41,7 @@ export function AddressInput({ value, onChange, placeholder, className = '' }: {
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
-  const go = (s: Suggestion) => { setOpen(false); router.push(s.href); };
+  const go = (s: Suggestion) => { setOpen(false); router.push(mapHref ? mapHref(s.href) : s.href); };
   const showList = open && (items.length > 0 || hint);
 
   return (

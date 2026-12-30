@@ -8,13 +8,13 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 
 ## 1. Shell (on every page)
 
-- [ ] Left sidebar with all 44 links in 3 groups (section 2); active page highlighted; scrolls on its own
+- [ ] Left sidebar with all 45 links in 3 groups (section 2); active page highlighted; scrolls on its own
 - [ ] Agency block at the top of the sidebar: agency logo (or initials), agency name, branch name, links to Overview
 - [ ] HOMEVERB logo and 'AGENTS' tag at the top, links to Overview
 - [ ] Number badges on: Enquiries, Valuations, Viewings, Offers, Tasks, Lettings dates (counts refresh on each page load)
 - [ ] Link at the foot of the sidebar: 'See the public agent directory' (/estate-agents)
 - [ ] Mobile: 'Menu' button opens the sidebar as a drawer, with a Close link
-- [ ] Top bar 'Jump to a page' search box over all 44 links; Ctrl K / Cmd K focuses it; Enter opens the first match; Escape clears; shows up to 6 matches
+- [ ] Top bar 'Jump to a page' search box over all 45 links; Ctrl K / Cmd K focuses it; Enter opens the first match; Escape clears; shows up to 6 matches
 - [ ] Top bar: Help link (/360/help)
 - [ ] Top bar: 'New listing' button (/dashboard/listings/new)
 - [ ] Top bar: Light / Dark / Match my device toggle (remembered in the browser)
@@ -574,6 +574,15 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - [ ] Click a pin: card with photo, price, address, enquiries / views / saves (30 days), View and Edit links
 - [ ] "In this view" list follows the map; clicking a row flies to the pin
 - [ ] Listings with no position are counted as "without a position"
+
+#### 45. Sold prices (added Dec 2026)
+`/dashboard/sold-prices`
+- [ ] Opens and loads with no error (heading: "Sold prices")
+- [ ] Search box suggests addresses, streets and postcodes as you type; picking one shows the sales on that street or postcode
+- [ ] Period chips (2 years, 5 years, all) and property type chips
+- [ ] Sales list newest first with change since the previous sale at that address; link to each home's history page
+- [ ] Summary: middle sold price, range, local 12-month trend; "not a valuation" wording; Print
+- [ ] "Near your listings": sales this year in each live listing's postcode sector
 
 #### 43. Your questions  
 `/dashboard/questions`
