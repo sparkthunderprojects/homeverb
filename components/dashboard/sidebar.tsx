@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
 import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map as MapIcon, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
 
@@ -83,6 +83,16 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
   const path = usePathname() || '';
   const [open, setOpen] = useState(false);
   const [look, setLook] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try { setCollapsed(localStorage.getItem('hv_agent_side') === 'collapsed'); } catch {}
+  }, []);
+  useEffect(() => {
+    if (collapsed) document.documentElement.setAttribute('data-agent-side', 'collapsed');
+    else document.documentElement.removeAttribute('data-agent-side');
+    return () => document.documentElement.removeAttribute('data-agent-side');
+  }, [collapsed]);
+  const flipSide = () => setCollapsed((c) => { const v = !c; try { localStorage.setItem('hv_agent_side', v ? 'collapsed' : 'open'); } catch {} return v; });
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   useEffect(() => {
     const read = () => setLook(document.documentElement.getAttribute('data-agent-look') === 'new');
@@ -94,15 +104,20 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
 
   const nav = (
     <div className="flex h-full flex-col bg-[#0f2b2d] text-sm">
-      <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 pb-4 pt-5">
-        <HomeverbLogo tone="light" height={26} />
-        <span className="rounded-[3px] bg-[#1b3336] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">AGENTS</span>
-      </Link>
+      <div className="hv-top flex items-center pr-3">
+        <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 pb-4 pt-5">
+          <HomeverbLogo tone="light" height={26} />
+          <span className="hv-brand-extra rounded-[3px] bg-[#1b3336] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">AGENTS</span>
+        </Link>
+        <button type="button" onClick={flipSide} className="hv-collapse-btn hidden lg:inline-flex" aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'} aria-pressed={collapsed} title={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'}>
+          {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        </button>
+      </div>
       <Link href="/dashboard" onClick={() => setOpen(false)} className="mb-2 flex items-center gap-3 px-4 py-3">
         {logoUrl
           ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-10 w-10 shrink-0 rounded-[3px] bg-white object-contain p-0.5" />
           : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] bg-[#1e4144] text-sm font-semibold text-white">{initials(agencyName)}</span>}
-        <span className="min-w-0">
+        <span className="hv-brand-extra min-w-0">
           <span className="block truncate text-[15px] font-semibold leading-tight text-white">{agencyName}</span>
           <span className="mt-0.5 block truncate text-xs text-[#8fb0b2]">{branch || 'on Homeverb'}</span>
         </span>
@@ -121,10 +136,10 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
               const on = active(href);
               const n = badges?.[href] || 0;
               return (
-                <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className="hv-row">
+                <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} title={label} className="hv-row">
                   <span className="flex items-center gap-3">
                     {ICONS[href] && (() => { const [I, c] = ICONS[href]; return <span className="hv-ico" style={{ background: c }} aria-hidden="true"><I size={15} strokeWidth={2.2} color="#fff" /></span>; })()}
-                    <span>{label}</span>
+                    <span className="hv-lbl">{label}</span>
                   </span>
                   {n > 0 && <span className="hv-count">{n}</span>}
                 </Link>

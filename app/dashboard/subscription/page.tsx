@@ -22,9 +22,23 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <div className="hv-sub mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Subscription</h1>
         <p className="mt-1 text-sm text-slate-600">How your agency pays for Homeverb, and how to set up or change the Direct Debit.</p>
+
+        {b && (
+          <div className="hv-sub-hero" aria-hidden="false">
+            <p className="hv-eyebrow"><i style={{ background: subscribed ? '#34C759' : '#FF9500' }} />Your agency</p>
+            <p className="hv-big-text" style={{ fontSize: '2.2rem', letterSpacing: '-0.03em' }}>{subscribed ? (STATUS_LABEL[b.status] || b.status) : on ? 'Not set up' : 'Free for now'}</p>
+            <p className="hv-muted">{b.allowed ? 'Property feed uploads are accepted.' : 'Property feed uploads are paused until the Direct Debit is set up.'}</p>
+            <ul className="hv-facts">
+              <li><span>Branches</span><b>{b.quantity ?? branches}</b></li>
+              <li><span>Free period ends</span><b>{formatDate(b.trial_end || b.free_until) || 'Not known'}</b></li>
+              <li><span>After that</span><b>{PRICE_TEXT}</b></li>
+              <li><span>Cancel</span><b>Any time</b></li>
+            </ul>
+          </div>
+        )}
 
         {searchParams.subscribed && (
           <div role="status" className="mt-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" style={{ borderRadius: 3 }}>
@@ -39,7 +53,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           </div>
         )}
 
-        <section className="mt-6 border border-slate-200 bg-white p-5" style={{ borderRadius: 3 }}>
+        <section className="hv-sub-now mt-6 border border-slate-200 bg-white p-5" style={{ borderRadius: 3 }}>
           <h2 className="text-base font-semibold text-slate-900">Your agency now</h2>
           {b ? (
             <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
@@ -55,7 +69,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
             </dl>
           ) : <p className="mt-2 text-sm text-slate-600">Your subscription details could not be loaded. Please try again.</p>}
           {b && (
-            <div className="mt-4">
+            <div className="hv-sub-act mt-4">
               <SubscriptionActions agentId={b.agent_id} hasCustomer={b.has_customer} canSubscribe={on && !subscribed && b.status !== 'past_due'} canManage={b.can_manage} embedded />
               {on && !b.configured && <p className="mt-2 text-xs text-slate-500">The Direct Debit page is not ready yet. Please try again soon.</p>}
             </div>
