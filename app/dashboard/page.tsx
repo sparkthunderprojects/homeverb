@@ -127,6 +127,7 @@ export default async function DashboardOverview() {
         )}
 
         <TodayHeader agencyName={agent?.name || ''} waiting={waiting.length} answered7={enquiries.filter((e) => new Date(e.created_at).getTime() >= Date.now() - 7 * 86_400_000 && e.responded_at).length} total7={enquiries.filter((e) => new Date(e.created_at).getTime() >= Date.now() - 7 * 86_400_000).length} oldestHours={oldest ? hoursAgo(oldest.created_at) : null} nv={nv ? { day: when(nv.starts_at).day, time: when(nv.starts_at).time, who: nv.visitor_name, where: labelById.get(nv.property_id) || '' } : null} offers={newOffers || 0} valuations={newVals || 0} tasks={tasksDue || 0} viewingRequests={reqViews || 0}
+          spark={dailyPts.map((d) => d.enquiries)}
           needs={needs.filter((x) => x.href !== '/dashboard/enquiries')}
           waitingList={waiting.slice(0, 3).map((e) => ({ id: e.id, name: e.name, where: labelById.get(e.property_id) || 'a listing', hours: hoursAgo(e.created_at) }))}
           timeline={nextViewings.map((v: any) => ({ id: v.id, time: when(v.starts_at).time, day: when(v.starts_at).day, title: `Viewing · ${labelById.get(v.property_id) || v.visitor_name}`, who: v.visitor_name }))} />
