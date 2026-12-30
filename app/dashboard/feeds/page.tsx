@@ -55,7 +55,7 @@ const connectionStatusConfig = {
     color: 'text-slate-600',
     bg: 'bg-slate-100',
     border: 'border-slate-200',
-    description: 'Your BLM feed has been disconnected. Contact support to reconnect.',
+    description: 'Your BLM feed has been disconnected. Use the Help button to ask us to reconnect it.',
   },
 } as const;
 
@@ -138,8 +138,8 @@ export default async function DashboardFeedsPage() {
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6">
+      <div className="hv-feed mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-6 hv-classic-head">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Property Feed</h1>
           <p className="mt-1 text-sm text-slate-600">
             Manage your BLM property feed connection. <a href="https://homeverb.co.uk/feed-guide" className="font-medium text-teal-700 underline">Read the feed guide</a> or ask the Help button.
@@ -157,6 +157,29 @@ export default async function DashboardFeedsPage() {
         {!locked && billing?.switch_on && (
           <p className="mb-4 text-sm text-slate-600"><Link href="/dashboard/subscription" className="font-medium text-teal-700 underline">Subscription</Link></p>
         )}
+
+
+        {(() => {
+          const f: any = (feeds || [])[0];
+          const st = f ? (connectionStatusConfig[f.connection_status as keyof typeof connectionStatusConfig] || connectionStatusConfig.pending) : null;
+          const bad = f && (f.last_import_status === 'error' || f.last_import_status === 'partial');
+          const colour = !f ? '#8E8E93' : bad || f.connection_status === 'error' ? '#FF3B30' : f.connection_status === 'connected' ? '#34C759' : '#FF9500';
+          const ago = (d: string | null) => { if (!d) return null; const h = Math.floor((Date.now() - new Date(d).getTime()) / 3_600_000); return h < 1 ? 'less than an hour ago' : h < 48 ? `${h} hour${h === 1 ? '' : 's'} ago` : `${Math.floor(h / 24)} days ago`; };
+          const lastLog = f ? ((f.blm_feed_logs || []) as any[]).sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))[0] : null;
+          return (
+            <div className="hv-sub-hero hv-feed-hero">
+              <div className="hv-eyebrow"><i style={{ background: colour }} />Property feed</div>
+              <div className="hv-big-text" style={{ fontSize: '2rem' }}>{!f ? 'Not set up yet' : bad ? 'Last file had a problem' : f.connection_status === 'connected' ? 'Connected and importing' : st?.label}</div>
+              <div className="hv-muted">{!f ? 'Set up your feed to get a private address for your software supplier.' : f.last_import_at ? <>Last file arrived <b>{ago(f.last_import_at)}</b>.</> : 'No file has arrived yet.'} {(propertyCount || 0) > 0 && <><b>{propertyCount}</b> homes on Homeverb.</>}</div>
+              {lastLog && <div className="hv-muted">Latest import: <b>{lastLog.properties_processed}</b> processed, <b>{lastLog.properties_created}</b> new, <b>{lastLog.properties_updated}</b> updated, <b>{lastLog.properties_withdrawn}</b> withdrawn.</div>}
+              <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+                <a href="#feed-address" className="hv-btn-blue">Feed address</a>
+                <a href="#feed-check" className="hv-btn-soft">Check your file</a>
+                <a href="https://homeverb.co.uk/feed-guide" className="hv-btn-soft">Read the feed guide</a>
+              </div>
+            </div>
+          );
+        })()}
 
         <FeedAlerts lastImportAt={(feeds || [])[0]?.last_import_at ?? null} attempt={(attempts || [])[0] ?? null} />
 
@@ -238,7 +261,7 @@ export default async function DashboardFeedsPage() {
                     </div>
                   )}
 
-                  {feed.upload_token && <FeedKeyCard feedId={feed.id} token={feed.upload_token} siteUrl={SITE_URL} />}
+                  <span id="feed-address" />{feed.upload_token && <FeedKeyCard feedId={feed.id} token={feed.upload_token} siteUrl={SITE_URL} />}
 
                   {/* Error display */}
                   {hasErrors && feed.last_import_message && (
@@ -363,7 +386,7 @@ export default async function DashboardFeedsPage() {
           </div>
         )}
 
-        <div className="mt-6"><FeedChecker /></div>
+        <div className="mt-6" id="feed-check"><FeedChecker /></div>
 
         {/* Help section */}
         <div className="mt-6 rounded-[3px] border border-slate-200 bg-white p-5">

@@ -619,3 +619,14 @@ html[data-agent-look='new'] .hv-chat-pane button[class*='border-slate-300'] { bo
   .hv-patch-list { overflow: visible; box-shadow: none; }
   .hv-patch-map { height: 380px; }
 }
+
+/* ---- Property feed page, new look ---- */
+html[data-agent-look='new'] .hv-feed { max-width: none; }
+html[data-agent-look='new'] .hv-feed .hv-feed-hero { margin-top: 0; margin-bottom: 18px; }
+html[data-agent-look='new'] .hv-feed .hv-feed-hero a { display: inline-block; text-decoration: none; font-size: 14px; }
+html[data-agent-look='new'] .hv-feed .overflow-hidden.rounded-\[3px\].border,
+html[data-agent-look='new'] .hv-feed .rounded-\[3px\].border.border-slate-200.bg-white { border: 0; border-radius: 22px; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.06); }
+html[data-agent-look='new'] .hv-feed .border-t { border-color: rgba(0,0,0,0.06); }
+html[data-agent-look='new'] .hv-feed .rounded-\[3px\] { border-radius: 12px; }
+html[data-agent-look='new'] .hv-feed .space-y-6 > div > div:first-child { background: transparent; border-bottom: 1px solid rgba(0,0,0,0.06); }
+html[data-agent-look='new'] .hv-feed .grid.gap-px { background: transparent; gap: 0; }
