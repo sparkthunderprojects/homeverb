@@ -3,9 +3,9 @@ import Link from 'next/link';
 type NV = { day: string; time: string; who: string; where: string } | null;
 
 /** Shown only in the New look (hidden by CSS otherwise). Re-presents numbers the Overview already has; adds no queries and removes nothing. */
-export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHours, nv, offers, valuations, tasks, viewingRequests, needs, waitingList, timeline }: {
+export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHours, nv, offers, valuations, tasks, viewingRequests, needs, waitingList, timeline, spark = [] }: {
   agencyName: string; waiting: number; answered7: number; total7: number; oldestHours: number | null; nv: NV; offers: number; valuations: number; tasks: number; viewingRequests: number;
-  needs: { n: number; text: string; href: string }[]; waitingList: { id: string; name: string; where: string; hours: number }[]; timeline: { id: string; time: string; day: string; title: string; who: string }[];
+  needs: { n: number; text: string; href: string }[]; waitingList: { id: string; name: string; where: string; hours: number }[]; timeline: { id: string; time: string; day: string; title: string; who: string }[]; spark?: number[];
 }) {
   const hour = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/London' }));
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -34,6 +34,11 @@ export function TodayHeader({ agencyName, waiting, answered7, total7, oldestHour
             <svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(120,120,128,0.16)" strokeWidth="9" /><circle cx="40" cy="40" r="34" fill="none" stroke="#FF9500" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 40 40)" /></svg>
             <p className="hv-muted"><b>{answered7} of {total7}</b><br />answered this week</p>
           </div>
+          {spark.length > 1 && spark.some((n) => n > 0) && (() => {
+            const max = Math.max(...spark, 1); const W = 240; const H = 34;
+            const pts = spark.map((n, i) => `${(i / (spark.length - 1)) * W},${H - 3 - (n / max) * (H - 6)}`).join(' ');
+            return (<div className="hv-spark"><svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke="#FF9500" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><small>Enquiries a day, last {spark.length} days</small></div>);
+          })()}
         </div>
         <div className="hv-widget">
           <p className="hv-eyebrow"><i style={{ background: '#FF2D55' }} />Offers and more</p>
