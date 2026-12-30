@@ -51,6 +51,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/compliance', label: 'ID and AML checklist' },
     { href: '/dashboard/sms', label: 'SMS credits' },
     { href: '/dashboard/feeds', label: 'Property feed' },
+    { href: '/dashboard/subscription', label: 'Subscription' },
     { href: '/dashboard/export', label: 'Export your data' },
     { href: '/dashboard/questions', label: 'Your questions' },
   ] },

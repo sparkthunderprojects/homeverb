@@ -6,6 +6,9 @@ import { FeedKeyCard, SetUpFeed } from '@/components/dashboard/feed-key';
 import { SITE_URL } from '@/lib/site';
 import { FeedChecker } from '@/components/feeds/feed-checker';
 import { FeedAlerts } from '@/components/dashboard/feed-alerts';
+import { SubscriptionActions } from '@/components/dashboard/subscription-actions';
+import type { BillingState } from '@/lib/agency-billing';
+import Link from 'next/link';
 import { explainMessage, explainAttempt } from '@/lib/feeds/explain';
 import {
   Rss,
@@ -126,6 +129,11 @@ export default async function DashboardFeedsPage() {
     .select('id', { count: 'exact', head: true })
     .eq('agency_id', agentUser.agent_id);
 
+  // Subscription state. While the Admin switch is off this says uploads are allowed and nothing extra is shown.
+  let billing: BillingState | null = null;
+  try { const { data: bs } = await supabase.rpc('my_agency_billing'); billing = (bs as BillingState | null) || null; } catch { billing = null; }
+  const locked = !!billing && billing.switch_on && !billing.allowed;
+
   return (
     <div className="min-h-screen bg-slate-50">
       <AgentNav userEmail={user.email || ''} />
@@ -137,6 +145,18 @@ export default async function DashboardFeedsPage() {
             Manage your BLM property feed connection. <a href="https://homeverb.co.uk/feed-guide" className="font-medium text-teal-700 underline">Read the feed guide</a> or ask the Help button.
           </p>
         </div>
+
+        {locked && billing && (
+          <div role="status" className="mb-6 border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950" style={{ borderRadius: 3 }}>
+            <p className="font-semibold">Feed uploads are paused until your Direct Debit is set up.</p>
+            <p className="mt-1">Your first 6 months are free and nothing is taken until they end. Files sent to your feed address are refused for now, and your existing listings are not changed. Uploads are accepted as soon as the Direct Debit is set up.</p>
+            <div className="mt-3"><SubscriptionActions agentId={billing.agent_id} hasCustomer={billing.has_customer} canSubscribe={billing.status !== 'past_due'} canManage={billing.can_manage} /></div>
+            <p className="mt-2"><Link href="/dashboard/subscription" className="underline underline-offset-4">What it costs and how it works</Link></p>
+          </div>
+        )}
+        {!locked && billing?.switch_on && (
+          <p className="mb-4 text-sm text-slate-600"><Link href="/dashboard/subscription" className="font-medium text-teal-700 underline">Subscription</Link></p>
+        )}
 
         <FeedAlerts lastImportAt={(feeds || [])[0]?.last_import_at ?? null} attempt={(attempts || [])[0] ?? null} />
 

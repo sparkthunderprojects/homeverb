@@ -12,7 +12,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
   { title: 'Marketplace', items: [
     { href: '/admin/properties', label: 'Properties' }, { href: '/admin/feeds', label: 'Feeds' },
     { href: '/admin/agencies', label: 'Agencies', badge: 'agencies' }, { href: '/admin/brokers', label: 'Brokers', badge: 'brokers' },
-    { href: '/admin/broker-plans', label: 'Broker plans' }, { href: '/admin/conveyancers', label: 'Conveyancers', badge: 'conveyancers' },
+    { href: '/admin/broker-plans', label: 'Broker plans' }, { href: '/admin/agent-subscriptions', label: 'Agent subscriptions' }, { href: '/admin/conveyancers', label: 'Conveyancers', badge: 'conveyancers' },
     { href: '/admin/schools', label: 'Schools', badge: 'schools' }, { href: '/admin/directory', label: 'Directory additions' },
   ] },
   { title: 'Content', items: [{ href: '/admin/places', label: 'Places', badge: 'places_ready' }, { href: '/admin/articles', label: 'Articles' }] },

@@ -5,6 +5,7 @@ import { createPublicClient, forgetVersion } from '@/lib/supabase/public';
 import { imagesBucket } from '@/lib/r2';
 import { IMAGES_URL } from '@/lib/images';
 import { decodeText, parseBlm, mapRow, type MappedProperty } from '@/lib/feeds/blm';
+import { FEED_LOCKED_MESSAGE } from '@/lib/agency-billing';
 
 /**
  * Agencies (or their software supplier) send their Rightmove-format BLM feed here:
@@ -42,6 +43,13 @@ async function handle(req: Request, { params }: { params: { token: string } }) {
   const supabase = createPublicClient();
   const { data: feed } = await supabase.rpc('feed_by_token', { p_token: token });
   if (!feed?.agency_id) return fail('That feed key is not valid, or the feed has been switched off.', 401);
+
+  // Subscription gate. While the Admin switch is off this always allows the upload. If the gate cannot be read (for example the
+  // database function is not installed yet), the upload is allowed: existing agencies must never be locked out by an error.
+  try {
+    const { data: gate } = await supabase.rpc('feed_gate_by_token', { p_token: token });
+    if (gate && gate.allowed === false) return fail(FEED_LOCKED_MESSAGE, 402);
+  } catch { /* allow */ }
 
   const len = Number(req.headers.get('content-length') || 0);
   if (len > MAX_BYTES) return fail('That file is too large (limit 90 MB).', 413);
