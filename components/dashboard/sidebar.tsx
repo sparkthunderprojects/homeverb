@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
-import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map as MapIcon, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
+import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map as MapIcon, MapPinned, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
 
-const MAIN = ['/dashboard', '/dashboard/today', '/dashboard/listings', '/dashboard/enquiries', '/dashboard/viewings', '/dashboard/offers', '/dashboard/applicants', '/dashboard/calendar', '/dashboard/tasks'];
+const MAIN = ['/dashboard', '/dashboard/today', '/dashboard/listings', '/dashboard/map', '/dashboard/enquiries', '/dashboard/viewings', '/dashboard/offers', '/dashboard/applicants', '/dashboard/calendar', '/dashboard/tasks'];
 const AGENCY_PINNED = ['/dashboard/feeds', '/dashboard/team', '/dashboard/subscription'];
 
 // Icon tile per page, shown in the New look only (hidden in the classic look by CSS).
@@ -15,7 +15,7 @@ const ICONS: Record<string, [LucideIcon, string]> = {
   '/dashboard': [Home, '#007AFF'], '/dashboard/today': [Sun, '#FF9500'], '/dashboard/calendar': [CalendarDays, '#FF3B30'], '/dashboard/tasks': [CheckSquare, '#34C759'],
   '/dashboard/contacts': [Users, '#8E8E93'], '/dashboard/applicants': [UserSearch, '#5AC8FA'], '/dashboard/enquiries': [MessageSquare, '#FF9500'], '/dashboard/chat': [MessagesSquare, '#34C759'],
   '/dashboard/viewings': [Clock, '#AF52DE'], '/dashboard/open-house': [DoorOpen, '#FF2D55'], '/dashboard/offers': [Star, '#FF2D55'], '/dashboard/progression': [GitBranch, '#5856D6'],
-  '/dashboard/lettings': [KeyRound, '#FF9500'], '/dashboard/maintenance': [Wrench, '#8E8E93'], '/dashboard/vendors': [Briefcase, '#A2845E'], '/dashboard/area-pack': [MapIcon, '#34C759'],
+  '/dashboard/lettings': [KeyRound, '#FF9500'], '/dashboard/maintenance': [Wrench, '#8E8E93'], '/dashboard/vendors': [Briefcase, '#A2845E'], '/dashboard/area-pack': [MapIcon, '#34C759'], '/dashboard/map': [MapPinned, '#007AFF'],
   '/dashboard/branch-board': [BarChart3, '#5AC8FA'], '/dashboard/emails': [Mail, '#007AFF'], '/dashboard/referrals': [Handshake, '#30B0C7'], '/dashboard/listings': [Building2, '#34C759'],
   '/dashboard/listing-checks': [ClipboardCheck, '#FF9500'], '/dashboard/bulk': [Layers, '#5856D6'], '/dashboard/quiet': [MoonStar, '#8E8E93'], '/dashboard/past-clients': [History, '#A2845E'],
   '/dashboard/route': [Route, '#007AFF'], '/dashboard/rota': [CalendarClock, '#AF52DE'], '/dashboard/student': [GraduationCap, '#5856D6'], '/dashboard/demand': [TrendingUp, '#FF3B30'],
@@ -43,6 +43,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/maintenance', label: 'Maintenance jobs' },
     { href: '/dashboard/vendors', label: 'Sellers and landlords' },
     { href: '/dashboard/area-pack', label: 'Area pack' },
+    { href: '/dashboard/map', label: 'Patch map' },
     { href: '/dashboard/branch-board', label: 'Branch comparison' },
     { href: '/dashboard/emails', label: 'Emails' },
     { href: '/dashboard/referrals', label: 'Broker referrals' },

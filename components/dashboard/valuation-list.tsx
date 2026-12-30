@@ -42,6 +42,7 @@ export function ValuationList({ rows: initial }: { rows: ValuationRow[] }) {
                 {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </div>
+            {r.postcode && <p className="mt-1 text-xs print:hidden"><a href={`/dashboard/valuations/${r.id}/comparables`} className="font-semibold text-teal-700 hover:underline">Sold prices nearby (map)</a></p>}
             <p className="mt-2 text-slate-700">{r.name}{r.assignedTo ? <span className="text-slate-500"> · covered by {r.assignedTo}</span> : null}</p>
             <div className="mt-1 flex flex-wrap gap-4 text-xs">
               <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 font-semibold text-teal-700"><Mail className="h-3.5 w-3.5" />{r.email}</a>

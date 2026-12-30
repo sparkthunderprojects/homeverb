@@ -8,13 +8,13 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 
 ## 1. Shell (on every page)
 
-- [ ] Left sidebar with all 43 links in 3 groups (section 2); active page highlighted; scrolls on its own
+- [ ] Left sidebar with all 44 links in 3 groups (section 2); active page highlighted; scrolls on its own
 - [ ] Agency block at the top of the sidebar: agency logo (or initials), agency name, branch name, links to Overview
 - [ ] HOMEVERB logo and 'AGENTS' tag at the top, links to Overview
 - [ ] Number badges on: Enquiries, Valuations, Viewings, Offers, Tasks, Lettings dates (counts refresh on each page load)
 - [ ] Link at the foot of the sidebar: 'See the public agent directory' (/estate-agents)
 - [ ] Mobile: 'Menu' button opens the sidebar as a drawer, with a Close link
-- [ ] Top bar 'Jump to a page' search box over all 43 links; Ctrl K / Cmd K focuses it; Enter opens the first match; Escape clears; shows up to 6 matches
+- [ ] Top bar 'Jump to a page' search box over all 44 links; Ctrl K / Cmd K focuses it; Enter opens the first match; Escape clears; shows up to 6 matches
 - [ ] Top bar: Help link (/360/help)
 - [ ] Top bar: 'New listing' button (/dashboard/listings/new)
 - [ ] Top bar: Light / Dark / Match my device toggle (remembered in the browser)
@@ -346,11 +346,16 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 #### 25. Day route  
 `/dashboard/route`
 - [ ] Opens and loads with no error (heading: "Day route")
-- Uses: day-route, print-button
+- Uses: smart-day, print-button
 - Reads/writes: properties
 - Calls: /api/route-times?from=
 - Buttons, fields and links to find on the page:
   - [ ] Show day
+  - [ ] Map of the day with the road route, numbered stops
+  - [ ] Timeline with drive time, spare time, Tight / Clash warnings, finish time
+  - [ ] Open in Google Maps; Copy route
+  - [ ] Running late: text the next visitor (uses SMS credits; asks to confirm)
+  - [ ] Print button prints the timeline (the old plain table was replaced by it: same time, visitor, home, drive time, Directions via Google Maps)
 
 #### 26. Viewing rota  
 `/dashboard/rota`
@@ -396,6 +401,7 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - Buttons, fields and links to find on the page:
   - [ ] Private note
   - [ ] Stage
+  - [ ] Comparables link on each request (`/dashboard/valuations/[id]/comparables`): map of sold prices nearby, radius / period / type filters, summary, print
 
 #### 30. Viewing feedback  
 `/dashboard/feedback`
@@ -559,6 +565,15 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - Purpose on screen: Your data is yours. Download any of it as a spreadsheet (CSV) whenever you like. It opens in Excel, Numbers or Google Sheets.
 - Buttons, fields and links to find on the page:
   - [ ] Download CSV
+
+#### 44. Patch map (added Dec 2026)
+`/dashboard/map`
+- [ ] Opens and loads with no error (heading: "Patch map")
+- [ ] Every live listing shown as a price pin, coloured by status (available, under offer, let agreed)
+- [ ] Tabs: All, For sale, To let, Under offer; search by address; branch filter (when more than one branch)
+- [ ] Click a pin: card with photo, price, address, enquiries / views / saves (30 days), View and Edit links
+- [ ] "In this view" list follows the map; clicking a row flies to the pin
+- [ ] Listings with no position are counted as "without a position"
 
 #### 43. Your questions  
 `/dashboard/questions`
