@@ -2,16 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
-import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
+import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map as MapIcon, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
+
+const MAIN = ['/dashboard', '/dashboard/today', '/dashboard/listings', '/dashboard/enquiries', '/dashboard/viewings', '/dashboard/offers', '/dashboard/applicants', '/dashboard/calendar', '/dashboard/tasks'];
+const AGENCY_PINNED = ['/dashboard/feeds', '/dashboard/team', '/dashboard/subscription'];
 
 // Icon tile per page, shown in the New look only (hidden in the classic look by CSS).
 const ICONS: Record<string, [LucideIcon, string]> = {
   '/dashboard': [Home, '#007AFF'], '/dashboard/today': [Sun, '#FF9500'], '/dashboard/calendar': [CalendarDays, '#FF3B30'], '/dashboard/tasks': [CheckSquare, '#34C759'],
   '/dashboard/contacts': [Users, '#8E8E93'], '/dashboard/applicants': [UserSearch, '#5AC8FA'], '/dashboard/enquiries': [MessageSquare, '#FF9500'], '/dashboard/chat': [MessagesSquare, '#34C759'],
   '/dashboard/viewings': [Clock, '#AF52DE'], '/dashboard/open-house': [DoorOpen, '#FF2D55'], '/dashboard/offers': [Star, '#FF2D55'], '/dashboard/progression': [GitBranch, '#5856D6'],
-  '/dashboard/lettings': [KeyRound, '#FF9500'], '/dashboard/maintenance': [Wrench, '#8E8E93'], '/dashboard/vendors': [Briefcase, '#A2845E'], '/dashboard/area-pack': [Map, '#34C759'],
+  '/dashboard/lettings': [KeyRound, '#FF9500'], '/dashboard/maintenance': [Wrench, '#8E8E93'], '/dashboard/vendors': [Briefcase, '#A2845E'], '/dashboard/area-pack': [MapIcon, '#34C759'],
   '/dashboard/branch-board': [BarChart3, '#5AC8FA'], '/dashboard/emails': [Mail, '#007AFF'], '/dashboard/referrals': [Handshake, '#30B0C7'], '/dashboard/listings': [Building2, '#34C759'],
   '/dashboard/listing-checks': [ClipboardCheck, '#FF9500'], '/dashboard/bulk': [Layers, '#5856D6'], '/dashboard/quiet': [MoonStar, '#8E8E93'], '/dashboard/past-clients': [History, '#A2845E'],
   '/dashboard/route': [Route, '#007AFF'], '/dashboard/rota': [CalendarClock, '#AF52DE'], '/dashboard/student': [GraduationCap, '#5856D6'], '/dashboard/demand': [TrendingUp, '#FF3B30'],
@@ -78,6 +82,14 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agencyName: string; branch?: string | null; logoUrl?: string | null; badges?: Record<string, number> }) {
   const path = usePathname() || '';
   const [open, setOpen] = useState(false);
+  const [look, setLook] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    const read = () => setLook(document.documentElement.getAttribute('data-agent-look') === 'new');
+    read();
+    window.addEventListener('hv-agent-look', read);
+    return () => window.removeEventListener('hv-agent-look', read);
+  }, []);
   const active = (h: string) => (h === '/dashboard' ? path === '/dashboard' : path.startsWith(h));
 
   const nav = (
@@ -95,6 +107,57 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
           <span className="mt-0.5 block truncate text-xs text-[#8fb0b2]">{branch || 'on Homeverb'}</span>
         </span>
       </Link>
+      {look ? (
+        <nav className="hv-nav2 flex-1 overflow-y-auto px-3 py-2">
+          {(() => {
+            const all = GROUPS.flatMap((g) => g.items);
+            const byHref = new Map(all.map((i) => [i.href, i]));
+            const pick = (hs: string[]) => hs.map((h) => byHref.get(h)).filter(Boolean) as { href: string; label: string }[];
+            const main = pick(MAIN);
+            const agency = pick(AGENCY_PINNED);
+            const shown = new Set([...MAIN, ...AGENCY_PINNED]);
+            const rest = GROUPS.map((g) => ({ title: g.title === 'Day to day' ? 'More for day to day' : g.title === 'Agency' ? 'More for your agency' : g.title, items: g.items.filter((i) => !shown.has(i.href)) })).filter((g) => g.items.length);
+            const row = ({ href, label }: { href: string; label: string }) => {
+              const on = active(href);
+              const n = badges?.[href] || 0;
+              return (
+                <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className="hv-row">
+                  <span className="flex items-center gap-3">
+                    {ICONS[href] && (() => { const [I, c] = ICONS[href]; return <span className="hv-ico" style={{ background: c }} aria-hidden="true"><I size={15} strokeWidth={2.2} color="#fff" /></span>; })()}
+                    <span>{label}</span>
+                  </span>
+                  {n > 0 && <span className="hv-count">{n}</span>}
+                </Link>
+              );
+            };
+            return (
+              <>
+                <div>{main.map(row)}</div>
+                <p className="hv-sec">Agency</p>
+                <div>{agency.map(row)}</div>
+                <p className="hv-sec">Everything else</p>
+                {rest.map((g) => {
+                  const hasActive = g.items.some((i) => active(i.href));
+                  const isOpen = openGroups[g.title] ?? hasActive;
+                  const total = g.items.reduce((a, i) => a + (badges?.[i.href] || 0), 0);
+                  return (
+                    <div key={g.title} className="hv-grp">
+                      <button type="button" aria-expanded={isOpen} onClick={() => setOpenGroups((o) => ({ ...o, [g.title]: !isOpen }))} className="hv-grp-head">
+                        <ChevronRight size={14} className={`hv-chev ${isOpen ? 'hv-chev-open' : ''}`} />
+                        <span>{g.title}</span>
+                        <span className="hv-grp-n">{g.items.length}</span>
+                        {!isOpen && total > 0 && <span className="hv-count">{total}</span>}
+                      </button>
+                      {isOpen && <div className="hv-grp-body">{g.items.map(row)}</div>}
+                    </div>
+                  );
+                })}
+                <Link href="/estate-agents" className="hv-dir">See the public agent directory</Link>
+              </>
+            );
+          })()}
+        </nav>
+      ) : (
       <nav className="flex-1 overflow-y-auto px-2.5 py-3">
         {GROUPS.map((g) => (
           <div key={g.title} className="mb-3">
@@ -117,6 +180,7 @@ export function DashboardSidebar({ agencyName, branch, logoUrl, badges }: { agen
         ))}
         <Link href="/estate-agents" className="block px-2 py-1.5 text-xs text-[#8fb0b2] hover:text-white">See the public agent directory</Link>
       </nav>
+      )}
     </div>
   );
 

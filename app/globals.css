@@ -341,3 +341,30 @@ html[data-agent-look='new'] .agent-scope header button:not([role='group'] button
 .hv-mini { margin-top: 12px; font-size: 0.95rem; }
 .hv-mini li { padding: 6px 0; border-top: 1px solid var(--ag-rule); }
 .hv-mini a { color: #007AFF; }
+
+/* ---- New look, round 3: sidebar shaped like the mock (main links up front, the rest in groups) ---- */
+html[data-agent-look='new'] .hv-sidebar { padding: 0; }
+html[data-agent-look='new'] .hv-sidebar > div {
+  background: rgba(255,255,255,0.55) !important; border: 0; border-right: 1px solid rgba(60,60,67,0.12); border-radius: 0; box-shadow: none;
+}
+html[data-agent-look='new'] .hv-sidebar .hv-ico { width: 28px; height: 28px; border-radius: 8px; }
+.hv-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 10px; font-size: 15.5px; font-weight: 500; }
+html[data-agent-look='new'] .hv-sidebar a.hv-row[aria-current='page'] { background: rgba(60,60,67,0.12) !important; color: #1D1D1F !important; }
+.hv-count { background: #FF3B30; color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 7px; min-width: 20px; text-align: center; }
+.hv-sec { padding: 18px 10px 6px; font-size: 13px; font-weight: 600; color: #8E8E93; }
+.hv-grp-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: #3A3A3C; text-align: left; }
+.hv-grp-head:hover { background: rgba(0,0,0,0.05); }
+.hv-grp-n { margin-left: auto; font-size: 12px; color: #8E8E93; }
+.hv-chev { transition: transform .15s; color: #8E8E93; }
+.hv-chev-open { transform: rotate(90deg); }
+.hv-grp-body { padding-left: 6px; }
+.hv-grp-body .hv-row { font-size: 14.5px; padding: 5px 10px; }
+.hv-grp-body .hv-ico { width: 24px; height: 24px; border-radius: 7px; }
+.hv-dir { display: block; padding: 14px 10px 8px; font-size: 12.5px; color: #8E8E93; }
+html[data-agent-look='new'] .hv-sidebar a.hv-dir:hover { color: #1D1D1F !important; background: transparent !important; }
+html[data-agent-look='new'] .hv-sidebar .hv-sec { color: #8E8E93 !important; }
+html[data-agent-look='new'] .hv-sidebar .hv-grp-head, html[data-agent-look='new'] .hv-sidebar .hv-grp-head span:not(.hv-count):not(.hv-grp-n) { color: #3A3A3C; }
+html[data-agent-look='new'] .hv-sidebar .hv-grp-head .hv-grp-n { color: #8E8E93; }
+html[data-agent-look='new'] .hv-sidebar span.hv-count { background: #FF3B30 !important; color: #fff !important; border-radius: 999px !important; }
+/* Agency name wraps instead of cutting off */
+html[data-agent-look='new'] .hv-sidebar .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
