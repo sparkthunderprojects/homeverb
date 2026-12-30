@@ -368,3 +368,17 @@ html[data-agent-look='new'] .hv-sidebar .hv-grp-head .hv-grp-n { color: #8E8E93;
 html[data-agent-look='new'] .hv-sidebar span.hv-count { background: #FF3B30 !important; color: #fff !important; border-radius: 999px !important; }
 /* Agency name wraps instead of cutting off */
 html[data-agent-look='new'] .hv-sidebar .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ---- New look: Calendar (its own full-screen layout) ---- */
+html[data-agent-look='new'] .hv-cal { background: radial-gradient(1200px 600px at 85% -10%, #E4EEFF 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #F1E8FF 0%, transparent 55%), #F5F5F7; }
+html[data-agent-look='new'] .hv-cal > nav { background: rgba(255,255,255,0.6) !important; backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border-right: 1px solid rgba(60,60,67,0.12); width: 60px; }
+html[data-agent-look='new'] .hv-cal > nav a { color: #6E6E73 !important; border-radius: 10px !important; }
+html[data-agent-look='new'] .hv-cal > nav a:hover { background: rgba(0,0,0,0.06) !important; color: #1D1D1F !important; }
+html[data-agent-look='new'] .hv-cal > nav a[aria-current='page'] { background: #007AFF !important; color: #fff !important; }
+html[data-agent-look='new'] .hv-cal > nav a:first-child { background: linear-gradient(135deg, #5AC8FA, #007AFF) !important; color: #fff !important; border-radius: 10px !important; }
+html[data-agent-look='new'] .hv-cal > aside { background: rgba(255,255,255,0.45) !important; backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border-right: 1px solid rgba(60,60,67,0.1); }
+html[data-agent-look='new'] .hv-cal > aside > div > b { font-size: 17px; letter-spacing: -0.01em; }
+html[data-agent-look='new'] .hv-cal > aside button.rounded-lg { border-radius: 999px; background: #007AFF; }
+html[data-agent-look='new'] .hv-cal [role='group'] { background: rgba(120,120,128,0.12); border-radius: 10px; }
+html[data-agent-look='new'] .hv-cal [role='group'] button[aria-pressed='true'] { border-radius: 8px; }
+html[data-agent-look='new'] .hv-cal input[type='checkbox'] { accent-color: #007AFF; }
