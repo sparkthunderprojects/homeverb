@@ -17,7 +17,7 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
   const [look, setLook] = useState(false);
   const [selId, setSelId] = useState<string | null>(null);
   useEffect(() => {
-    const read = () => setLook(document.documentElement.getAttribute('data-agent-look') === 'new');
+    const read = () => { try { setLook(localStorage.getItem('hv_agent_look') === 'new'); } catch { setLook(false); } };
     read();
     window.addEventListener('hv-agent-look', read);
     return () => window.removeEventListener('hv-agent-look', read);
