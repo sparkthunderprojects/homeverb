@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'bad_request' }, 405);
   let b: any;
   try { b = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
-  const { agentId, portal } = b || {};
+  const { agentId, portal, embedded } = b || {};
   if (typeof agentId !== 'string') return json({ error: 'bad_request' }, 400);
 
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -37,13 +37,17 @@ Deno.serve(async (req) => {
   if (!info.price_id) return json({ error: 'no_price' }, 409);
   if (['trialing', 'active', 'past_due'].includes(info.status)) return json({ error: 'already_subscribed' }, 409);
 
+  // Embedded: the Direct Debit form is shown inside the Subscription page (needs STRIPE_PUBLISHABLE_KEY). Without that key, fall back to Stripe's hosted page.
+  const pk = Deno.env.get('STRIPE_PUBLISHABLE_KEY');
+  const useEmbedded = !!embedded && !!pk;
   const f = new URLSearchParams({
     mode: 'subscription', client_reference_id: agentId,
     'payment_method_types[0]': 'bacs_debit',
     'line_items[0][price]': info.price_id, 'line_items[0][quantity]': String(info.quantity || 1),
     'metadata[agency_id]': agentId, 'subscription_data[metadata][agency_id]': agentId,
-    success_url: `${site}/dashboard/subscription?subscribed=1`, cancel_url: `${site}/dashboard/subscription`,
   });
+  if (useEmbedded) { f.set('ui_mode', 'embedded'); f.set('return_url', `${site}/dashboard/subscription?subscribed=1&session_id={CHECKOUT_SESSION_ID}`); }
+  else { f.set('success_url', `${site}/dashboard/subscription?subscribed=1`); f.set('cancel_url', `${site}/dashboard/subscription`); }
   if (info.tax_rate_id) f.set('line_items[0][tax_rates][0]', info.tax_rate_id);
   // Free period: trial ends on the free-until date. Stripe needs a date in the future; if it has passed, billing simply starts.
   const end = info.free_until ? Math.floor(new Date(info.free_until).getTime() / 1000) : 0;
@@ -51,6 +55,10 @@ Deno.serve(async (req) => {
   if (info.customer) f.set('customer', info.customer); else if (info.email) f.set('customer_email', info.email);
   const r = await stripe('checkout/sessions', f);
   const s = await r.json().catch(() => ({}));
+  if (useEmbedded) {
+    if (!r.ok || !s.client_secret) return json({ error: 'checkout_failed' }, 502);
+    return json({ client_secret: s.client_secret, publishable_key: pk });
+  }
   if (!r.ok || !s.url) return json({ error: 'checkout_failed' }, 502);
   return json({ url: s.url });
 });

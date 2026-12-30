@@ -56,7 +56,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           ) : <p className="mt-2 text-sm text-slate-600">Your subscription details could not be loaded. Please try again.</p>}
           {b && (
             <div className="mt-4">
-              <SubscriptionActions agentId={b.agent_id} hasCustomer={b.has_customer} canSubscribe={on && !subscribed && b.status !== 'past_due'} canManage={b.can_manage} />
+              <SubscriptionActions agentId={b.agent_id} hasCustomer={b.has_customer} canSubscribe={on && !subscribed && b.status !== 'past_due'} canManage={b.can_manage} embedded />
               {on && !b.configured && <p className="mt-2 text-xs text-slate-500">The Direct Debit page is not ready yet. Please try again soon.</p>}
             </div>
           )}
