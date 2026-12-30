@@ -44,7 +44,7 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
     const { data } = await sb().from('reply_templates').select('id, title, body').eq('agency_id', agencyId).order('title').limit(100);
     setTemplates((data as any[]) || []);
   };
-  const useTemplate = (r: EnquiryRow, id: string) => {
+  const applyTemplate = (r: EnquiryRow, id: string) => {
     const t = (templates || []).find((x) => x.id === id);
     if (!t) return;
     const body = fillTemplate(t.body, { name: r.name, address: r.propertyLabel, agency: agencyName });
@@ -122,7 +122,7 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
                   {team.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               )}
-              <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => useTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
+              <select value="" onFocus={loadTemplates} onMouseDown={loadTemplates} onChange={(e) => applyTemplate(r, e.target.value)} aria-label="Reply with a template" className="rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm text-slate-700">
                 <option value="">{templates && templates.length === 0 ? 'No templates yet' : 'Reply with a template'}</option>
                 {(templates || []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
               </select>
