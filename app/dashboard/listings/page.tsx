@@ -50,6 +50,13 @@ export default async function DashboardListingsPage() {
       updated_at,
       featured_until,
       last_feed_import_at,
+      description,
+      floor_area_sqm,
+      tenure,
+      new_home,
+      chain_free,
+      previous_price,
+      reduced_at,
       branches (name),
       property_images (url, position)
     `)
@@ -82,27 +89,8 @@ export default async function DashboardListingsPage() {
   const sales = allProperties.filter((p) => p.listing_type === 'sale');
   const rentals = allProperties.filter((p) => p.listing_type === 'rent');
 
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <AgentNav userEmail={user.email || ''} />
-
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {agent?.name || 'Agent'} Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage your property listings and BLM feeds
-          </p>
-        </div>
-
-        {agent?.status === 'pending' && (
-          <div className="mb-6 rounded-[3px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            <p className="font-semibold">Your agency is awaiting approval</p>
-            <p className="mt-0.5">You can add listings now. They go public as soon as we approve your agency. If your sign-in email is on your agency&apos;s own domain and confirmed, approval is automatic.</p>
-          </div>
-        )}
+  const extras = (
+    <>
         <div className="mb-6 flex flex-wrap gap-2">
           <Link href="/dashboard/listings/new" className="rounded-[3px] bg-[#124E50] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Add listing</Link>
           <Link href="/dashboard/listings/new-commercial" className="rounded-[3px] border border-[#124E50] bg-white px-4 py-2 text-sm font-semibold text-[#124E50] hover:bg-teal-50">+ Add commercial listing</Link>
@@ -145,15 +133,43 @@ export default async function DashboardListingsPage() {
             <p className="text-xs text-slate-500">{feeds?.filter(f => f.is_active).length || 0} active</p>
           </div>
         </div>
+    </>
+  );
 
-        <ListingsGallery items={allProperties.map((p: any) => {
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <AgentNav userEmail={user.email || ''} />
+
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="hv-classic-head mb-6">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            {agent?.name || 'Agent'} Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Manage your property listings and BLM feeds
+          </p>
+        </div>
+
+        {agent?.status === 'pending' && (
+          <div className="mb-6 rounded-[3px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">Your agency is awaiting approval</p>
+            <p className="mt-0.5">You can add listings now. They go public as soon as we approve your agency. If your sign-in email is on your agency&apos;s own domain and confirmed, approval is automatic.</p>
+          </div>
+        )}
+        <div className="hv-classic-head">{extras}</div>
+
+        <ListingsGallery agencyName={agent?.name || ''} branchCount={(branches || []).length} extras={extras} items={allProperties.map((p: any) => {
           const imgs = [...(p.property_images || [])].sort((a: any, b: any) => a.position - b.position);
+          const reduced = Boolean(p.previous_price && p.price && Number(p.previous_price) > Number(p.price)) || Boolean(p.reduced_at);
           return {
-            id: p.id, title: p.title || 'Untitled', town: p.town || '', postcode: p.postcode || '', type: p.listing_type || '', beds: p.bedrooms ?? null, status: p.status,
+            id: p.id, title: p.title || 'Untitled', town: p.town || '', postcode: p.postcode || '', type: p.listing_type || '', beds: p.bedrooms ?? null, baths: p.bathrooms ?? null, status: p.status,
             price: p.display_price || (p.price ? `£${p.price.toLocaleString()}` : '—'), branch: (p.branches as any)?.[0]?.name || (p.branches as any)?.name || '',
             views: stats.get(p.id)?.views_30d ?? 0, saves: stats.get(p.id)?.saves_30d ?? 0, enquiries: stats.get(p.id)?.enquiries_30d ?? 0,
             updated: new Date(p.last_feed_import_at || p.updated_at).toLocaleDateString('en-GB'), featured: Boolean(p.featured_until && new Date(p.featured_until).getTime() > Date.now()),
             image: imgs[0]?.url || null, reference: p.reference || '',
+            description: p.description ? String(p.description).slice(0, 320) : '', sqft: p.floor_area_sqm ? Math.round(Number(p.floor_area_sqm) * 10.764) : null,
+            ptype: p.property_type || '', tenure: p.tenure || '', tag: reduced ? 'Reduced' : p.new_home ? 'New home' : p.chain_free ? 'Chain free' : '',
           };
         })} />
 
