@@ -431,3 +431,21 @@ html[data-agent-look='new'] .hv-classic-table { display: none; }
 .hv-prop-stats b:first-child { margin-left: 0; }
 .hv-prop-foot { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--ag-faint); }
 .hv-prop-foot a { color: #007AFF; font-weight: 600; margin-left: 14px; }
+
+/* ---- New look: Enquiries as a mail-style list and reading pane ---- */
+.hv-mail { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .hv-mail { grid-template-columns: 1fr; } }
+.hv-mail-list { background: var(--ag-field); border-radius: 22px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.06); max-height: 76vh; overflow-y: auto; }
+.hv-mail-row { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--ag-rule); }
+.hv-mail-row:hover { background: rgba(0,0,0,0.03); }
+.hv-mail-row[aria-pressed='true'] { background: #007AFF; color: #fff; }
+.hv-mail-row[aria-pressed='true'] small, .hv-mail-row[aria-pressed='true'] .hv-mail-prop, .hv-mail-row[aria-pressed='true'] .hv-mail-snip { color: rgba(255,255,255,0.85); }
+.hv-mail-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.hv-mail-top b { font-weight: 650; }
+.hv-mail-new .hv-mail-top b::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 999px; background: #007AFF; margin-right: 8px; }
+.hv-mail-row[aria-pressed='true'].hv-mail-new .hv-mail-top b::before { background: #fff; }
+.hv-mail-top small, .hv-mail-prop, .hv-mail-snip { color: var(--ag-muted); font-size: 0.88rem; }
+.hv-mail-prop { font-weight: 500; }
+.hv-mail-snip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hv-mail-detail { position: sticky; top: 72px; }
+.hv-mail-detail > ul > li { padding: 24px 26px !important; border: 0 !important; background: var(--ag-field); border-radius: 22px !important; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.06); }
