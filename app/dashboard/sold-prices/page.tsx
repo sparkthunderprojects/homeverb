@@ -5,8 +5,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { PrintButton } from '@/components/report/print-button';
 import { SoldSearch } from '@/components/dashboard/sold-search';
-import { getOutcode, getSectorRaw, toSales, summarise, pcFromSlug, type Sale } from '@/lib/sold-store';
-import { loadStreetSales, addressHref, slugify } from '@/lib/sold-address';
+import { getOutcode, getSectorRaw, toSales, summarise, pcFromSlug, pcSlug, type Sale } from '@/lib/sold-store';
+import { loadStreetSales, addrSlug, slugify } from '@/lib/sold-address';
 import { gbp, gbpShort, niceDate, soldAddress, titleCase, PROPERTY_TYPES, sectorOf } from '@/lib/sold-utils';
 import { lookupPostcode } from '@/lib/postcodes';
 
@@ -99,7 +99,7 @@ export default async function SoldPricesPage({ searchParams }: { searchParams: S
                   return (
                     <div key={i} className="hv-sold-row">
                       <b>{gbp(s.price)}</b>
-                      <span><Link href={addressHref(s)} className="hv-link" style={{ fontWeight: 600 }}>{soldAddress({ ...s, locality: '', town: '' })}</Link><small>{s.pc} · {niceDate(s.date)}</small></span>
+                      <span><Link href={`/dashboard/sold-prices/home/${pcSlug(s.pc)}/${addrSlug(s)}`} className="hv-link" style={{ fontWeight: 600 }}>{soldAddress({ ...s, locality: '', town: '' })}</Link><small>{s.pc} · {niceDate(s.date)}</small></span>
                       <span className="hv-muted" style={{ marginTop: 0 }}>{PROPERTY_TYPES[s.type] || s.type}{s.isNew ? ' · new build' : ''}</span>
                       <span style={{ color: d == null ? '#8E8E93' : d >= 0 ? '#248A3D' : '#C4271C', fontWeight: 600 }}>{d == null ? 'First sale on record' : `${d >= 0 ? '+' : '-'}${gbp(Math.abs(d))}`}{d != null && <small style={{ display: 'inline', marginLeft: 6, fontWeight: 400, color: '#8E8E93' }}>since last sale</small>}</span>
                     </div>

@@ -8,7 +8,9 @@ export function SoldSearch() {
   const map = (h: string) => {
     let m = h.match(/^\/sold-prices\/street\/([^/]+)\/([^/?]+)/);
     if (m) return `/dashboard/sold-prices?o=${m[1]}&st=${m[2]}`;
-    m = h.match(/^\/sold-prices\/(?:postcode|home)\/([^/?]+)/);
+    m = h.match(/^\/sold-prices\/home\/([^/]+)\/([^/?]+)/);
+    if (m) return `/dashboard/sold-prices/home/${m[1]}/${m[2]}`;
+    m = h.match(/^\/sold-prices\/postcode\/([^/?]+)/);
     if (m) return `/dashboard/sold-prices?pc=${m[1]}`;
     return h;
   };

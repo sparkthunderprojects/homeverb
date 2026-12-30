@@ -583,6 +583,7 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - [ ] Sales list newest first with change since the previous sale at that address; link to each home's history page
 - [ ] Summary: middle sold price, range, local 12-month trend; "not a valuation" wording; Print
 - [ ] "Near your listings": sales this year in each live listing's postcode sector
+- [ ] Each address opens its history inside the dashboard (`/dashboard/sold-prices/home/[pc]/[addr]`): every sale with change and chart, other sales on the street (type and period chips), middle price by year, Print; no jump to the public site
 
 #### 43. Your questions  
 `/dashboard/questions`
