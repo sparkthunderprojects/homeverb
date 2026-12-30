@@ -7,7 +7,7 @@ const CORAL = '#ff8a6b';
 
 const SCREENS = [
   { name: 'Live chat', path: 'dashboard/chat', img: '/360/guide/chat.webp', w: 1200, h: 843, alt: 'Live chat inbox with two open chats, a conversation and quick replies', title: 'Chat with buyers while they browse', line: 'Visitors on your agency page and listings can start a chat. You answer from one inbox.', points: ['See which listing the visitor was looking at, and how long they have been waiting.', 'Quick replies fill the reply box. Nothing is sent until you press Send.', 'Hand a chat to a colleague, add it to viewings, or close it. If the visitor leaves a name or number, it is saved as an enquiry.', 'Switch yourself online or offline, and set opening hours.'] },
-  { name: 'Calendar', path: 'dashboard/calendar', img: '/360/guide/calendar.webp', w: 1388, h: 820, alt: 'Week calendar with viewings for the team and a needs attention panel', title: 'One calendar for the whole branch', line: 'Viewings, valuations and tasks for everyone, in day, week, month or agenda view.', points: ['Each colleague has their own colour, and you can show or hide anyone.', 'A needs-attention panel: unconfirmed viewings, clashes, a second negotiator, keys not returned and valuations to book.', 'Drive times between viewings, so you can see when a day is too tight.', 'Subscribe from your phone’s calendar app.'] },
+  { name: 'Calendar', path: 'dashboard/calendar', img: '/360/guide/calendar.webp', w: 1388, h: 820, alt: 'Week calendar with viewings for the team and a needs attention panel', title: 'One calendar for the whole branch', line: 'Viewings, valuations and tasks for everyone, in day, week, month or agenda view.', points: ['Each colleague has their own colour, and you can show or hide anyone.', 'A needs-attention panel that flags what to sort out today.', 'Drive times between viewings, so you can see when a day is too tight.', 'Subscribe from your phone’s calendar app.'] },
   { name: 'Enquiries', path: 'dashboard/enquiries', img: '/360/guide/enquiries.webp', w: 1200, h: 843, alt: 'Enquiries list showing buyer details and reply buttons', title: 'Never leave an enquiry waiting', line: 'Every enquiry in one list, with your reply count and typical reply time at the top.', points: ['See the buyer’s position, mortgage status and timeframe at a glance.', 'Reply, call, draft a reply or reply from a saved template, which opens in your email app for you to send.', 'Refer a buyer to a mortgage broker, assign it to a colleague, set a reminder or add a private note.'] },
   { name: 'Offers', path: 'dashboard/offers', img: '/360/guide/offers.webp', w: 1200, h: 843, alt: 'Offers on one property, ranked, with the highest marked', title: 'Offers, grouped by property', line: 'You see every offer and decide what goes to the seller.', points: ['The highest offer is marked, with how far each is under asking.', 'Set a date to reply by and it shows on your calendar.', 'Pass an offer to the seller when you choose. Nothing is accepted on the buyer’s side until you say so.'] },
   { name: 'Sales progression', path: 'dashboard/progression', img: '/360/guide/progression.webp', w: 1200, h: 663, alt: 'Sales progression board with sales by stage', title: 'From accepted offer to completion', line: 'Every sale on one board, so the ones that have stalled stand out.', points: ['Stages from offer accepted to exchanged, completed or fell through.', 'Days in each stage, and how many of the four checks are done.', 'A warning when a sale is past its target exchange date.'] },
@@ -27,7 +27,7 @@ const GROUPS = [
     ['Property feed', 'Connect a BLM property feed and listings, photos, prices and status changes arrive automatically, without duplicates.'],
     ['Bulk edit', 'Tick several homes and change them together: reduce prices, pause, resume or mark under offer. Duplicate one to start a similar listing as a paused draft.'],
     ['Listing checks', 'A to-do list for your live homes: photos, floorplan, EPC rating and a full description. Click a home to fix it.'],
-    ['Quiet listings', 'Live homes with no enquiry and no viewing booked for a while. Only you see it, and nothing is compared with other agencies.'],
+    ['Quiet listings', 'Spot homes that have gone quiet before the seller asks.'],
     ['Open houses', 'Print a sign with a QR code. Visitors sign in on their own phone and you get the list afterwards.'],
     ['Area pack', 'A summary for a postcode, built from the sales Homeverb holds for it.'] ] },
   { title: 'Book and cover viewings', line: 'Book them, plan the day, spread the load and capture what people said.', items: [
@@ -46,7 +46,7 @@ const GROUPS = [
     ['Valuation requests', 'Owners ask your agency for a valuation from your Homeverb page. Each request lands in its own list.'],
     ['Your agency page', 'A public page with your homes, reviews and contact buttons, and a 30-day count of views and taps to call, email or visit your website.'],
     ['Reviews', 'Reviews of your agency appear on your public page, and you can read them in your workspace.'],
-    ['Buyer demand', 'What people have set alerts for in the places you list in. Counts only: no names or contact details, and only your agency sees it.'],
+    ['Buyer demand', 'See what buyers are looking for in the places you list.'],
     ['Applicants', 'Your own register of people looking to buy or rent. When a new listing fits someone’s price, bedrooms and areas, the listing page shows who to tell.'],
     ['Marketing links', 'Ready-made links and an email signature line that send buyers and sellers to your Homeverb pages.'] ] },
   { title: 'Look after relationships', line: 'Your contacts and your team, kept in one place only your agency can see.', items: [
@@ -70,7 +70,7 @@ const LIMITS = [
   ['We send nothing to your sellers', 'You pass the private seller link on yourself.'],
   ['Emails are off until you say', 'Every automatic email starts off. Replies and the summary go to your agency address.'],
   ['No payments, no contractors', 'Maintenance and lettings pages keep records and dates. They do not take money or contact anyone.'],
-  ['Private by default', 'Contacts, applicants, demand and quiet listings are for your agency only, and never compared with other agencies.'],
+  ['Private by default', 'Your contacts, applicants and insights are for your agency only, and never compared with other agencies.'],
 ];
 
 const tab = (on: boolean) => `rounded-full border-[1.5px] px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-black/20 ${on ? 'border-[#1c1033] bg-[#1c1033] text-white' : 'border-[#1c1033] bg-white text-[#1c1033] hover:bg-[#1c1033] hover:text-white'}`;
