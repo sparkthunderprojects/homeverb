@@ -41,6 +41,7 @@ export default async function StreetPage({ params }: { params: { outcode: string
         <p className="text-sm"><Link href={`/sold-prices/area/${r.o}`} className="font-medium text-teal-700 hover:underline">Sold prices in {r.o}</Link></p>
         <h1 className="mt-1 text-3xl font-bold text-slate-900">House prices on {titleCase(r.name)}, {r.o}</h1>
         <p className="mt-2 text-slate-600">{s.count.toLocaleString()} sales since 1995. Median price {gbp(s.median)}, from {gbp(s.min)} to {gbp(s.max)}.</p>
+        <p className="mt-3 text-sm"><Link href={`/street/${r.o}/${params.street}`} className="font-medium text-teal-700 hover:underline">See everything about {titleCase(r.name)}: homes for sale, stations, schools and more</Link></p>
         <div className="mt-6"><SaleList sales={r.sales.slice(0, 100)} /></div>
         {r.sales.length > 100 && <p className="mt-3 text-sm text-slate-500">Showing the latest 100 of {r.sales.length.toLocaleString()} sales. <Link href={`/sold-prices?q=${encodeURIComponent(`${titleCase(r.name)} ${r.o}`)}`} className="font-medium text-teal-700 hover:underline">Search all of them</Link></p>}
         <StreetAlert street={titleCase(r.name)} outcode={r.o} />
