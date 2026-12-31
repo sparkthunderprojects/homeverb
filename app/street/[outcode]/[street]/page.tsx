@@ -16,6 +16,19 @@ import { lookupManyWithFallback } from '@/lib/postcodes';
 import { milesBetween, nearestPlaces, placesInBounds, walkMinutes } from '@/lib/places';
 import { pct, pctClass } from '@/lib/hpi-utils';
 import { SITE_URL } from '@/lib/site';
+import { haversineMiles } from '@/lib/property-utils';
+import { GYM_CREDIT, gymAddress, safeUrl } from '@/lib/gym-utils';
+import { FAITH_KINDS } from '@/lib/places';
+import { CONVEYANCER_NOTE } from '@/lib/conveyancers';
+import { applyFilters } from '@/lib/sold-store';
+
+const day = { next: { revalidate: 86400 } } as RequestInit;
+async function json<T>(url: string): Promise<T | null> {
+  try {
+    const r = await fetch(url, { ...day, signal: AbortSignal.timeout(4000) });
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch { return null; }
+}
 
 async function findStreet(outcode: string, slug: string) {
   const o = outcode.toUpperCase();
@@ -41,13 +54,17 @@ function Card({ id, title, children }: { id?: string; title: string; children: R
 }
 const median = (v: number[]) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
 
-export default async function StreetHub({ params }: { params: { outcode: string; street: string } }) {
+export default async function StreetHub({ params, searchParams }: { params: { outcode: string; street: string }; searchParams: { type?: string; years?: string } }) {
   const f = await findStreet(params.outcode, params.street);
   if (!f) notFound();
   const { o, name, meta } = f;
   const sales = (await loadStreetSales(o, name)).sort((a, b) => (a.date < b.date ? 1 : -1));
   if (sales.length === 0) notFound();
   const nice = titleCase(name);
+  const fType = ['D', 'S', 'T', 'F'].includes(String(searchParams?.type)) ? String(searchParams.type) : '';
+  const fYears = ['2', '5', '10'].includes(String(searchParams?.years)) ? Number(searchParams.years) : 0;
+  const base = `/street/${o}/${params.street}`;
+  const chipHref = (t: string, y: number) => `${base}${t || y ? '?' : ''}${[t ? `type=${t}` : '', y ? `years=${y}` : ''].filter(Boolean).join('&')}#sold`;
 
   // Where the street is: the middle of the postcodes it runs through.
   const pcs = Array.from(new Set(sales.map((s) => s.pc))).slice(0, 40);
@@ -61,7 +78,7 @@ export default async function StreetHub({ params }: { params: { outcode: string;
   const sb = createPublicClient();
   const cos = lat != null ? Math.max(0.2, Math.cos((lat * Math.PI) / 180)) : 1;
   const d = 0.6 / 69, dl = d / cos;
-  const [homesRes, hpiRes, stations, schoolsAll, gps, dentists] = await Promise.all([
+  const [homesRes, hpiRes, stations, schoolsAll, gps, dentists, agentsRes, convRes, gymsRes, council, bbJson, worship] = await Promise.all([
     lat != null && lng != null
       ? sb.from('properties').select('id, listing_type, price, title, address_line_1, bedrooms, property_type, agents:agency_id!inner(status)')
           .eq('market', 'residential').in('status', ['available', 'under_offer']).eq('agents.status', 'approved')
@@ -73,6 +90,18 @@ export default async function StreetHub({ params }: { params: { outcode: string;
     lat != null && lng != null ? placesInBounds('schools', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
     lat != null && lng != null ? placesInBounds('gps', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
     lat != null && lng != null ? placesInBounds('dentists', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
+    lat != null && lng != null
+      ? sb.from('agency_directory_public').select('id, slug, name, street, city, postcode, latitude, longitude, category').eq('category', 'Real estate agent')
+          .gte('latitude', lat - 2 / 69).lte('latitude', lat + 2 / 69).gte('longitude', lng - 2 / 69 / cos).lte('longitude', lng + 2 / 69 / cos).limit(120)
+      : Promise.resolve({ data: [] as any[] }),
+    sb.from('conveyancers_public').select('id, name, slug, town, postcode').ilike('postcode', `${o} %`).order('name').limit(6),
+    lat != null && lng != null
+      ? sb.from('gym_directory_public').select('id, slug, name, street, city, postcode, website, latitude, longitude')
+          .gte('latitude', lat - 2 / 69).lte('latitude', lat + 2 / 69).gte('longitude', lng - 2 / 69 / cos).lte('longitude', lng + 2 / 69 / cos).limit(60)
+      : Promise.resolve({ data: [] as any[] }),
+    laCode ? json<Record<string, { n: string; p: string; l: string[]; b: number[] }>>(`${SITE_URL}/council-tax/index.json`) : Promise.resolve(null),
+    json<Record<string, number[]>>(`${SITE_URL}/broadband/${o}.json`),
+    lat != null && lng != null ? Promise.all(FAITH_KINDS.map(async (fk) => ({ label: fk.label, hit: (await nearestPlaces(fk.kind, lat, lng, 1, 1))[0] || null }))) : Promise.resolve([] as { label: string; hit: any }[]),
   ]);
 
   const homes = (homesRes.data || []) as any[];
@@ -84,10 +113,18 @@ export default async function StreetHub({ params }: { params: { outcode: string;
   const nGps = lat != null ? (gps as any[]).filter((p) => miles(p) <= 1).length : 0;
   const nDent = lat != null ? (dentists as any[]).filter((p) => miles(p) <= 1).length : 0;
 
+  const agents = ((agentsRes.data || []) as any[]).map((a) => ({ ...a, miles: haversineMiles(lat as number, lng as number, Number(a.latitude), Number(a.longitude)) })).filter((a) => a.miles <= 2).sort((a, b) => a.miles - b.miles).slice(0, 6);
+  const convs = (convRes.data || []) as any[];
+  const gyms = ((gymsRes.data || []) as any[]).map((g) => ({ ...g, miles: haversineMiles(lat as number, lng as number, Number(g.latitude), Number(g.longitude)) })).filter((g) => g.miles <= 2).sort((a, b) => a.miles - b.miles).slice(0, 4);
+  const ct = council && laCode ? council[laCode] : null;
+  const bbRows = pcs.map((p) => bbJson?.[p.split(' ')[1]]).filter(Boolean) as number[][];
+  const bb = bbRows.length ? [0, 1, 2].map((i) => Math.round(bbRows.reduce((a, r) => a + (r[i] ?? 0), 0) / bbRows.length)) : null;
+  const worshipNear = (worship as { label: string; hit: any }[]).filter((w) => w.hit);
+  const shown = fType || fYears ? applyFilters(sales, { types: fType ? [fType] : [], min: null, max: null, from: fYears ? new Date().getFullYear() - fYears : null, to: null, tenure: '', isNew: '', sort: 'date_desc' }) : sales;
   const cutoff = new Date(); cutoff.setFullYear(cutoff.getFullYear() - 3);
   const recent = sales.filter((s) => s.date >= cutoff.toISOString().slice(0, 10));
   const mid3 = median(recent.map((s) => s.price));
-  const all = summarise(sales);
+  const all = summarise(shown);
   const thisYear = new Date().getFullYear();
   const years = all.by_year.filter((y) => y.year >= thisYear - 9);
   const firstStation = (stations as any[])[0];
@@ -122,7 +159,12 @@ export default async function StreetHub({ params }: { params: { outcode: string;
           <Card id="sold" title="Sold prices on this street">
             {years.length >= 2 ? <><YearBars data={years} /><p className="mt-2 text-xs text-slate-500">Middle sale price each year. Years with only one or two sales can swing a lot.</p></> : <p className="text-sm text-slate-600">Too few recent sales for a chart.</p>}
             {all.by_type.length > 0 && <p className="mt-3 flex flex-wrap gap-2 text-xs">{all.by_type.map((t) => <span key={t.type} className="border border-slate-200 px-2 py-1 text-slate-600" style={{ borderRadius: 3 }}>{PROPERTY_TYPES[t.type] || t.type}: {t.count} sales, middle {gbp(t.median)}</span>)}</p>}
-            <div className="mt-4"><SaleList sales={sales.slice(0, 12)} /></div>
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              {[['', 'All'], ['D', 'Detached'], ['S', 'Semi-detached'], ['T', 'Terraced'], ['F', 'Flat']].map(([t, l]) => <Link key={l} href={chipHref(t, fYears)} className={`border px-2.5 py-1 ${fType === t ? 'border-[#124E50] bg-[#124E50] text-white' : 'border-slate-300 text-slate-700'}`} style={{ borderRadius: 3 }}>{l}</Link>)}
+              <span className="mx-1 text-slate-300">|</span>
+              {[[0, 'All years'], [2, '2 years'], [5, '5 years'], [10, '10 years']].map(([y, l]) => <Link key={String(l)} href={chipHref(fType, y as number)} className={`border px-2.5 py-1 ${fYears === y ? 'border-[#124E50] bg-[#124E50] text-white' : 'border-slate-300 text-slate-700'}`} style={{ borderRadius: 3 }}>{l}</Link>)}
+            </p>
+            <div className="mt-3">{shown.length === 0 ? <p className="text-sm text-slate-600">No sales match these filters.</p> : <SaleList sales={shown.slice(0, 12)} />}</div>
             <p className="mt-3 text-sm"><Link href={streetHref(o, name)} className="font-medium text-teal-700 hover:underline">All {sales.length.toLocaleString()} sales on {nice}</Link>. Each address links to its full sale history.</p>
           </Card>
 
@@ -142,10 +184,43 @@ export default async function StreetHub({ params }: { params: { outcode: string;
               <div><p className="font-semibold text-slate-900">Stations</p>{(stations as any[]).length === 0 ? <p className="text-slate-600">None within 5 miles in our data.</p> : <ul className="mt-1 space-y-1 text-slate-600">{(stations as any[]).map(({ place, miles: m }) => <li key={place.name}>{place.name} · {m.toFixed(1)} mi, {walkMinutes(m)} min walk (est.)</li>)}</ul>}</div>
               <div><p className="font-semibold text-slate-900">Schools within a mile</p>{schools.length === 0 ? <p className="text-slate-600">None in our data.</p> : <ul className="mt-1 space-y-1 text-slate-600">{schools.slice(0, 5).map(({ p, m }) => <li key={p.name}>{p.href ? <Link href={p.href} className="text-teal-700 hover:underline">{p.name}</Link> : p.name} · {m.toFixed(1)} mi</li>)}</ul>}{schools.length > 5 && <p className="text-xs text-slate-500">and {schools.length - 5} more</p>}</div>
               <div><p className="font-semibold text-slate-900">Doctors and dentists within a mile</p><p className="text-slate-600">{nGps} GP {nGps === 1 ? 'surgery' : 'surgeries'} · {nDent} dental {nDent === 1 ? 'practice' : 'practices'}</p></div>
+              <div><p className="font-semibold text-slate-900">Places of worship within a mile</p>{worshipNear.length === 0 ? <p className="text-slate-600">None in our data.</p> : <ul className="mt-1 space-y-1 text-slate-600">{worshipNear.map((w) => <li key={w.label}>{w.label}: {w.hit.place.name} · {w.hit.miles.toFixed(1)} mi</li>)}</ul>}</div>
               <div><p className="font-semibold text-slate-900">More about the area</p><p className="text-slate-600"><Link href={`/area/${o}`} className="text-teal-700 hover:underline">Area guide for {o}</Link> · <Link href={`/postcode/${sales[0].pc.replace(' ', '')}`} className="text-teal-700 hover:underline">Postcode {sales[0].pc}</Link></p></div>
             </div>
             <p className="mt-3 text-xs text-slate-500">Being near a school does not mean a place there. Walking times are estimates from distance. Homeverb does not grade schools.</p>
           </Card>
+
+          {(ct || bb) && (
+            <Card title="Council tax and broadband">
+              {ct && (<><p className="text-sm text-slate-600">Yearly council tax by band for {ct.n} ({ct.p.replace('-', '/')}). This is the council area, not this street.</p>
+                <table className="mt-2 w-full text-center text-sm"><thead className="text-xs text-slate-500"><tr>{ct.l.map((b) => <th key={b} className="py-1 font-medium">{b}</th>)}</tr></thead><tbody><tr>{ct.b.map((v, i) => <td key={i} className="py-1 font-semibold">£{Math.round(v).toLocaleString('en-GB')}</td>)}</tr></tbody></table>
+                <p className="mt-1 text-xs text-slate-500">Check a home&apos;s band with the council before you rely on it.</p></>)}
+              {bb && (<div className={ct ? 'mt-4' : ''}><p className="text-sm font-semibold text-slate-900">Broadband on this street</p>
+                <p className="text-sm text-slate-600">About {bb[0]}% of premises can get superfast (30 Mbit/s or more), {bb[1]}% ultrafast and {bb[2]}% gigabit. An average over {bbRows.length} {bbRows.length === 1 ? 'postcode' : 'postcodes'} from an Ofcom snapshot of September 2022. A single home can differ: use <a href="https://checker.ofcom.org.uk/" rel="noopener noreferrer" className="underline">Ofcom&apos;s checker</a>.</p></div>)}
+            </Card>
+          )}
+
+          {agents.length > 0 && (
+            <Card title="Estate agents nearby">
+              <ul className="divide-y divide-slate-100 text-sm">{agents.map((a) => <li key={a.id} className="flex justify-between gap-3 py-1.5"><span><Link href={`/estate-agents/${a.slug}`} className="font-medium text-teal-700 hover:underline">{a.name}</Link><span className="block text-xs text-slate-500">{[a.street, a.city, a.postcode].filter(Boolean).join(', ')}</span></span><span className="shrink-0 text-slate-500">{a.miles.toFixed(1)} mi</span></li>)}</ul>
+              <p className="mt-2 text-xs text-slate-500">Nearest first, within 2 miles. Homeverb does not rank or recommend agents.</p>
+            </Card>
+          )}
+
+          {convs.length > 0 && (
+            <Card title={`Conveyancers in ${o}`}>
+              <ul className="divide-y divide-slate-100 text-sm">{convs.map((c) => <li key={c.id} className="flex justify-between gap-3 py-1.5"><Link href={`/conveyancers/${c.slug}`} className="font-medium text-teal-700 hover:underline">{c.name}</Link><span className="shrink-0 text-slate-500">{c.postcode}</span></li>)}</ul>
+              <p className="mt-2 text-sm"><Link href={`/conveyancers?q=${encodeURIComponent(o)}`} className="font-medium text-teal-700 hover:underline">All firms in {o}</Link></p>
+              <p className="mt-1 text-xs text-slate-500">{CONVEYANCER_NOTE}</p>
+            </Card>
+          )}
+
+          {gyms.length > 0 && (
+            <Card title="Gyms nearby">
+              <ul className="divide-y divide-slate-100 text-sm">{gyms.map((g) => { const url = safeUrl(g.website); return <li key={g.id} className="flex justify-between gap-3 py-1.5"><span>{url ? <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="font-medium text-teal-700 hover:underline">{g.name}</a> : <span className="font-medium">{g.name}</span>}<span className="block text-xs text-slate-500">{gymAddress(g)}</span></span><span className="shrink-0 text-slate-500">{g.miles.toFixed(1)} mi</span></li>; })}</ul>
+              <p className="mt-2 text-xs text-slate-500">{GYM_CREDIT}</p>
+            </Card>
+          )}
 
           {hp && (
             <Card id="area" title={`House prices across ${hp.name}`}>
@@ -157,6 +232,12 @@ export default async function StreetHub({ params }: { params: { outcode: string;
         </div>
 
         <aside className="space-y-5">
+          {lat != null && lng != null && (
+            <Card title="Map">
+              <iframe title={`Map of ${nice}`} loading="lazy" className="h-56 w-full border-0" src={`https://www.openstreetmap.org/export/embed.html?bbox=${(lng - 0.006 / cos).toFixed(5)},${(lat - 0.004).toFixed(5)},${(lng + 0.006 / cos).toFixed(5)},${(lat + 0.004).toFixed(5)}&layer=mapnik&marker=${lat.toFixed(5)},${lng.toFixed(5)}`} />
+              <p className="mt-1 text-xs text-slate-500">The marker is the middle of the street&apos;s postcodes. Map © OpenStreetMap contributors.</p>
+            </Card>
+          )}
           <StreetAlert street={nice} outcode={o} />
           <SellCta area={`${nice}, ${o}`} postcode={`${o} `} />
           {alsoOn.length > 0 && (

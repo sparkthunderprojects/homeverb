@@ -38,6 +38,7 @@ import { ListingTabs } from '@/components/property/listing-tabs';
 import { loadMortgageData } from '@/lib/mortgage-data';
 import { ShareBar } from '@/components/property/share-bar';
 import { NextSteps } from '@/components/property/next-steps-server';
+import { StreetLink } from '@/components/property/street-link';
 import { MapView } from '@/components/property/map-view';
 import { PropertyStrip } from '@/components/property/property-strip';
 import { MobileContactBar } from '@/components/property/mobile-contact-bar';
@@ -242,6 +243,7 @@ export default async function PropertyDetailPage({ params, searchParams }: { par
                 <PriceInsights p={property} ins={insights} />
                 <Suspense fallback={null}><SoldHistory address={{ address_line_1: property.address_line_1, address_line_2: property.address_line_2 }} postcode={property.postcode} /></Suspense>
                 <Suspense fallback={null}><SoldNearby postcode={property.postcode} /></Suspense>
+                {property.market !== 'commercial' && <Suspense fallback={null}><StreetLink address={property.address_line_1} postcode={property.postcode} /></Suspense>}
                 <Suspense fallback={null}><AreaPriceBox town={property.town} /></Suspense>
                 {isSale && property.price && <OfferPlanner asking={property.price} median={insights?.median ?? null} defaultRate={defaultRate} />}
               </>) },
