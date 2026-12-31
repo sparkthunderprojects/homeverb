@@ -737,3 +737,10 @@ html[data-agent-look='new'] .hv-mail.hv-mail-so { grid-template-columns: minmax(
 
 /* Control panel: no frame, no border, no shadow */
 .hv-cp-bg { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* Whole site full width: page containers that were capped at 72rem or 80rem now run edge to edge (with their side padding).
+   Narrow reading pages (3xl, 4xl, 5xl: articles, legal text, forms) keep their width so lines stay readable. */
+.mx-auto.max-w-7xl, .mx-auto.max-w-6xl, .mx-auto.max-w-\[1440px\] { max-width: none; }
+@media (min-width: 1536px) {
+  .mx-auto.max-w-7xl.px-4, .mx-auto.max-w-6xl.px-4, .mx-auto.max-w-\[1440px\].px-4 { padding-left: 2.5rem; padding-right: 2.5rem; }
+}
