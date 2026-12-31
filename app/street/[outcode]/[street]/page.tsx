@@ -11,7 +11,7 @@ import { YearBars } from '@/components/sold/year-bars';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getOutcode, summarise } from '@/lib/sold-store';
 import { loadStreetSales, slugify, streetHref } from '@/lib/sold-address';
-import { gbp, titleCase } from '@/lib/sold-utils';
+import { PROPERTY_TYPES, gbp, titleCase } from '@/lib/sold-utils';
 import { lookupManyWithFallback } from '@/lib/postcodes';
 import { milesBetween, nearestPlaces, placesInBounds, walkMinutes } from '@/lib/places';
 import { pct, pctClass } from '@/lib/hpi-utils';
@@ -52,7 +52,7 @@ export default async function StreetHub({ params }: { params: { outcode: string;
   // Where the street is: the middle of the postcodes it runs through.
   const pcs = Array.from(new Set(sales.map((s) => s.pc))).slice(0, 40);
   const pos = await lookupManyWithFallback(pcs);
-  const pts = pcs.map((p) => pos.get(p)).filter(Boolean) as { lat: number; lng: number; laCode: string | null; laName: string | null }[];
+  const pts = pcs.map((p) => pos.get(p.replace(/\s+/g, ''))).filter(Boolean) as { lat: number; lng: number; laCode: string | null; laName: string | null }[];
   const lat = pts.length ? pts.reduce((a, p) => a + p.lat, 0) / pts.length : null;
   const lng = pts.length ? pts.reduce((a, p) => a + p.lng, 0) / pts.length : null;
   const laCode = pts.find((p) => p.laCode)?.laCode || null;
@@ -121,7 +121,7 @@ export default async function StreetHub({ params }: { params: { outcode: string;
         <div className="space-y-5">
           <Card id="sold" title="Sold prices on this street">
             {years.length >= 2 ? <><YearBars data={years} /><p className="mt-2 text-xs text-slate-500">Middle sale price each year. Years with only one or two sales can swing a lot.</p></> : <p className="text-sm text-slate-600">Too few recent sales for a chart.</p>}
-            {all.by_type.length > 0 && <p className="mt-3 flex flex-wrap gap-2 text-xs">{all.by_type.map((t) => <span key={t.type} className="border border-slate-200 px-2 py-1 text-slate-600" style={{ borderRadius: 3 }}>{t.count} sales, middle {gbp(t.median)}</span>)}</p>}
+            {all.by_type.length > 0 && <p className="mt-3 flex flex-wrap gap-2 text-xs">{all.by_type.map((t) => <span key={t.type} className="border border-slate-200 px-2 py-1 text-slate-600" style={{ borderRadius: 3 }}>{PROPERTY_TYPES[t.type] || t.type}: {t.count} sales, middle {gbp(t.median)}</span>)}</p>}
             <div className="mt-4"><SaleList sales={sales.slice(0, 12)} /></div>
             <p className="mt-3 text-sm"><Link href={streetHref(o, name)} className="font-medium text-teal-700 hover:underline">All {sales.length.toLocaleString()} sales on {nice}</Link>. Each address links to its full sale history.</p>
           </Card>
