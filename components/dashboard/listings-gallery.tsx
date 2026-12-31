@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Bath, Bed, Building2, LayoutGrid, List as ListIcon, Maximize, MapPin, Rows3 } from 'lucide-react';
+import { SlideOut } from '@/components/agents/slide-out';
 import { StatusBadge } from '@/components/property/status-badge';
 
 export type GalleryItem = {
@@ -33,6 +34,8 @@ export function ListingsGallery({ items, agencyName, branchCount, extras }: { it
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [view, setView] = useState<View>('cards');
+  const [open, setOpen] = useState<GalleryItem | null>(null);
+  const peek = (p: GalleryItem) => (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); setOpen(p); };
   useEffect(() => { try { const v = localStorage.getItem(KEY); if (v === 'grid' || v === 'cards' || v === 'list') setView(v); } catch {} }, []);
   const pick = (v: View) => { setView(v); try { localStorage.setItem(KEY, v); } catch {} };
   const shown = useMemo(() => {
@@ -73,13 +76,13 @@ export function ListingsGallery({ items, agencyName, branchCount, extras }: { it
             <div className="hv-v-grid">
               {shown.map((p) => (
                 <article key={p.id} className="hv-tile">
-                  <Link href={`/dashboard/listings/${p.id}`} className="hv-tile-img" aria-label={`View ${p.title}`}>
+                  <Link href={`/dashboard/listings/${p.id}`} className="hv-tile-img" aria-label={`View ${p.title}`} onClick={peek(p)}>
                     <Photo p={p} />
                     <span className="hv-ov-tl"><StatusBadge status={p.status} /></span>
                     <span className="hv-tile-price">{p.price}</span>
                   </Link>
                   <div className="hv-tile-body">
-                    <Link href={`/dashboard/listings/${p.id}`} className="hv-tile-title">{p.title}</Link>
+                    <Link href={`/dashboard/listings/${p.id}`} className="hv-tile-title" onClick={peek(p)}>{p.title}</Link>
                     <p className="hv-tile-sub">{kind(p)}</p>
                     <p className="hv-tile-stats"><b>{p.enquiries}</b> enq · <b>{p.views}</b> views</p>
                   </div>
@@ -92,7 +95,7 @@ export function ListingsGallery({ items, agencyName, branchCount, extras }: { it
             <div className="hv-v-cards">
               {shown.map((p) => (
                 <article key={p.id} className="hv-wide">
-                  <Link href={`/dashboard/listings/${p.id}`} className="hv-wide-img" aria-label={`View ${p.title}`}>
+                  <Link href={`/dashboard/listings/${p.id}`} className="hv-wide-img" aria-label={`View ${p.title}`} onClick={peek(p)}>
                     <Photo p={p} />
                     {p.tag && <span className="hv-ov-tl hv-tag">{p.tag}</span>}
                     <span className="hv-ov-tr"><StatusBadge status={p.status} /></span>
@@ -100,7 +103,7 @@ export function ListingsGallery({ items, agencyName, branchCount, extras }: { it
                     <span className="hv-wide-price">{p.price}</span>
                   </Link>
                   <div className="hv-wide-body">
-                    <Link href={`/dashboard/listings/${p.id}`} className="hv-wide-title">{p.title}</Link>
+                    <Link href={`/dashboard/listings/${p.id}`} className="hv-wide-title" onClick={peek(p)}>{p.title}</Link>
                     <p className="hv-wide-loc"><MapPin size={15} />{loc(p) || 'Location not specified'}</p>
                     <p className="hv-wide-facts">
                       {p.beds != null && <span><Bed size={16} />{p.beds}</span>}
@@ -113,7 +116,7 @@ export function ListingsGallery({ items, agencyName, branchCount, extras }: { it
                     <div className="hv-wide-foot">
                       <span><b>{p.enquiries}</b> enquiries</span><span><b>{p.views}</b> views</span><span><b>{p.saves}</b> saves</span>
                       <span className="hv-faint">{p.branch ? `Branch: ${p.branch} · ` : ''}Updated {p.updated}</span>
-                      <span className="hv-wide-act"><Link href={`/dashboard/listings/${p.id}`} className="hv-btn-soft">View</Link><Link href={`/dashboard/listings/${p.id}/edit`} className="hv-btn-blue">Edit</Link></span>
+                      <span className="hv-wide-act"><Link href={`/dashboard/listings/${p.id}`} className="hv-btn-soft" onClick={peek(p)}>View</Link><Link href={`/dashboard/listings/${p.id}/edit`} className="hv-btn-blue">Edit</Link></span>
                     </div>
                   </div>
                 </article>
@@ -126,21 +129,38 @@ export function ListingsGallery({ items, agencyName, branchCount, extras }: { it
               <div className="hv-lrow hv-lhead" role="row"><span /><span>Property</span><span>Type</span><span>Status</span><span>Price</span><span>Branch</span><span>Enquiries</span><span>Views</span><span>Saves</span><span>Updated</span><span /></div>
               {shown.map((p) => (
                 <div key={p.id} className="hv-lrow" role="row">
-                  <Link href={`/dashboard/listings/${p.id}`} className="hv-lthumb" aria-label={`View ${p.title}`}><Photo p={p} /></Link>
-                  <span><Link href={`/dashboard/listings/${p.id}`} className="hv-ltitle">{p.title}{p.featured ? ' · Featured' : ''}</Link><small>{loc(p)}</small></span>
+                  <Link href={`/dashboard/listings/${p.id}`} className="hv-lthumb" aria-label={`View ${p.title}`} onClick={peek(p)}><Photo p={p} /></Link>
+                  <span><Link href={`/dashboard/listings/${p.id}`} className="hv-ltitle" onClick={peek(p)}>{p.title}{p.featured ? ' · Featured' : ''}</Link><small>{loc(p)}</small></span>
                   <span className="hv-faint">{kind(p)}</span>
                   <span><StatusBadge status={p.status} /></span>
                   <b>{p.price}</b>
                   <span className="hv-faint">{p.branch || '—'}</span>
                   <b>{p.enquiries}</b><span>{p.views}</span><span>{p.saves}</span>
                   <span className="hv-faint">{p.updated}</span>
-                  <span className="hv-wide-act"><Link href={`/dashboard/listings/${p.id}`} className="hv-link">View</Link><Link href={`/dashboard/listings/${p.id}/edit`} className="hv-link">Edit</Link></span>
+                  <span className="hv-wide-act"><Link href={`/dashboard/listings/${p.id}`} className="hv-link" onClick={peek(p)}>View</Link><Link href={`/dashboard/listings/${p.id}/edit`} className="hv-link">Edit</Link></span>
                 </div>
               ))}
             </div>
           )}
         </>
       )}
+
+      <SlideOut open={!!open} onClose={() => setOpen(null)} title={open?.title || ''} subtitle={open ? [loc(open), open.branch && `Branch ${open.branch}`].filter(Boolean).join(' · ') : ''} badge={open ? <div style={{ marginTop: 8 }}><StatusBadge status={open.status} />{open.featured && <span className="hv-pill" style={{ marginLeft: 6 }}>Featured</span>}</div> : null}
+        footer={open ? <><Link href={`/dashboard/listings/${open.id}/edit`} className="hv-btn-blue">Edit listing</Link><Link href={`/properties/${open.id}`} target="_blank" className="hv-btn-soft">View public page</Link><Link href={`/dashboard/listings/${open.id}`} className="hv-link" style={{ marginLeft: 'auto' }}>Open full page</Link></> : null}>
+        {open && (<>
+          {open.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={open.image} alt="" className="hv-so-img" /> : <div className="hv-so-img" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Building2 size={36} color="#8e8e93" /></div>}
+          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 16 }}>{open.price} <span style={{ fontSize: 14, color: '#6e6e73', fontWeight: 500 }}>{kind(open)}{open.ptype ? ` · ${open.ptype}` : ''}</span></div>
+          {open.description && <p className="hv-muted" style={{ marginTop: 8, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{open.description}</p>}
+          <div className="hv-so-sec">Last 30 days</div>
+          <div className="hv-so-stats"><div className="hv-so-stat"><small>Views</small><b>{open.views}</b></div><div className="hv-so-stat"><small>Saves</small><b>{open.saves}</b></div><div className="hv-so-stat"><small>Enquiries</small><b>{open.enquiries}</b></div></div>
+          <div className="hv-so-sec">Details</div>
+          <div className="hv-so-kv"><span>Reference</span><b>{open.reference || '—'}</b><span>Tenure</span><b style={{ textTransform: 'capitalize' }}>{open.tenure || '—'}</b><span>Bedrooms</span><b>{open.beds ?? '—'}</b><span>Bathrooms</span><b>{open.baths ?? '—'}</b><span>Size</span><b>{open.sqft ? `${open.sqft.toLocaleString()} sq ft` : '—'}</b><span>Updated</span><b>{open.updated}</b></div>
+          <div className="hv-so-sec">Tools</div>
+          <div className="hv-so-chips">
+            <Link href={`/dashboard/listings/${open.id}/matches`}>Matching applicants</Link><Link href={`/dashboard/listings/${open.id}/window-card`}>Window card</Link><Link href={`/dashboard/listings/${open.id}/brochure`}>Brochure</Link><Link href={`/dashboard/listings/${open.id}/documents`}>Documents</Link><Link href={`/dashboard/listings/${open.id}/sign-in`}>Open viewing sign-in</Link><Link href="/dashboard/bulk">Bulk edit</Link>
+          </div>
+        </>)}
+      </SlideOut>
     </div>
   );
 }

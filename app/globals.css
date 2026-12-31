@@ -653,3 +653,33 @@ html[data-agent-look='new'] .hv-feed .grid.gap-px { background: transparent; gap
 .hv-sold-kv span { color: #6e6e73; }
 .hv-sold-pager { display: flex; justify-content: space-between; padding: 14px 22px; }
 .hv-sold-pager a { text-decoration: none; font-size: 13px; }
+
+/* ---- Slide-out panels (new look) ---- */
+.hv-so-root { position: fixed; inset: 0; z-index: 200; }
+.hv-so-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.28); backdrop-filter: blur(3px); animation: hvSoFade 0.2s ease-out; }
+.hv-so { position: absolute; top: 0; right: 0; bottom: 0; width: min(620px, 100vw); background: #fff; color: #1d1d1f; box-shadow: -18px 0 60px rgba(0,0,0,0.22); border-radius: 26px 0 0 26px; display: flex; flex-direction: column; outline: none; animation: hvSoIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes hvSoIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hvSoFade { from { opacity: 0; } to { opacity: 1; } }
+.hv-so-hd { padding: 22px 26px 16px; border-bottom: 1px solid rgba(60,60,67,0.1); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.hv-so-title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.hv-so-sub { color: #6e6e73; font-size: 13.5px; margin-top: 3px; }
+.hv-so-x { width: 32px; height: 32px; border-radius: 999px; background: rgba(120,120,128,0.14); color: #6e6e73; font-size: 15px; flex: none; cursor: pointer; }
+.hv-so-bd { padding: 20px 26px; overflow-y: auto; flex: 1; }
+.hv-so-ft { padding: 14px 26px; border-top: 1px solid rgba(60,60,67,0.1); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fafafc; border-radius: 0 0 0 26px; }
+.hv-so-ft a, .hv-so-ft button { text-decoration: none; font-size: 14px; cursor: pointer; }
+.hv-so-sec { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #8e8e93; margin: 20px 0 10px; }
+.hv-so-sec:first-child { margin-top: 0; }
+.hv-so-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hv-so-stat { background: #f5f5f7; border-radius: 16px; padding: 12px 14px; }
+.hv-so-stat small { display: block; font-size: 11.5px; color: #8e8e93; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.hv-so-stat b { font-size: 22px; letter-spacing: -0.03em; }
+.hv-so-kv { display: grid; grid-template-columns: 110px 1fr; gap: 9px 12px; font-size: 14px; }
+.hv-so-kv span { color: #8e8e93; }
+.hv-so-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hv-so-chips a, .hv-so-chips button { padding: 6px 13px; border-radius: 999px; background: rgba(120,120,128,0.12); font-size: 13px; font-weight: 500; color: #1d1d1f; text-decoration: none; cursor: pointer; }
+.hv-so-img { width: 100%; height: 210px; object-fit: cover; border-radius: 18px; display: block; background: #e5e5ea; }
+.hv-so-note { background: #f5f5f7; border-radius: 16px; padding: 12px 16px; font-size: 14px; }
+/* Enquiries: list goes full width, the detail lives in the slide-out */
+html[data-agent-look='new'] .hv-mail.hv-mail-so { grid-template-columns: minmax(0, 1fr); }
+.hv-so .hv-so-enq ul { list-style: none; padding: 0; margin: 0; }
+.hv-so .hv-so-enq li { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }

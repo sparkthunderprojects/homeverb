@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { PrintButton } from '@/components/report/print-button';
+import { SoldPeekLink } from '@/components/dashboard/sold-peek';
 import { SoldSearch } from '@/components/dashboard/sold-search';
 import { SoldFilterBar } from '@/components/dashboard/sold-filter-bar';
 import { YearBars } from '@/components/sold/year-bars';
@@ -108,7 +109,7 @@ export default async function SoldPricesPage({ searchParams }: { searchParams: S
                     return (
                       <div key={i} className="hv-sold-row">
                         <b>{gbp(s.price)}</b>
-                        <span><Link href={`/dashboard/sold-prices/home/${pcSlug(s.pc)}/${addrSlug(s)}`} className="hv-link" style={{ fontWeight: 600 }}>{soldAddress({ ...s, locality: '', town: '' })}</Link><small>{s.pc} · {niceDate(s.date)}</small></span>
+                        <span><SoldPeekLink pc={pcSlug(s.pc)} addr={addrSlug(s)} label={soldAddress({ ...s, locality: '', town: '' })} streetHref={s.street ? `/dashboard/sold-prices?o=${s.pc.split(' ')[0]}&st=${slugify(s.street)}` : undefined} /><small>{s.pc} · {niceDate(s.date)}</small></span>
                         <span className="hv-muted" style={{ marginTop: 0 }}>{[PROPERTY_TYPES[s.type], s.tenure === 'F' ? 'Freehold' : s.tenure === 'L' ? 'Leasehold' : null, s.isNew ? 'New build' : null].filter(Boolean).join(' · ')}</span>
                         <span style={{ color: d == null ? '#8E8E93' : d >= 0 ? '#248A3D' : '#C4271C', fontWeight: 600 }}>{d == null ? 'First sale on record' : `${d >= 0 ? '+' : '-'}${gbp(Math.abs(d))}`}{pct != null && <small style={{ display: 'inline', marginLeft: 6, fontWeight: 400, color: '#8E8E93' }}>{pct >= 0 ? '+' : ''}{pct.toFixed(0)}% since last sale</small>}</span>
                       </div>

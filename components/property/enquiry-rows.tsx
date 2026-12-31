@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { SlideOut } from '@/components/agents/slide-out';
 import { ReferToBroker } from '@/components/property/refer-to-broker';
 import { STAGES } from '@/lib/completeness';
 import { fillTemplate } from '@/lib/reply-templates';
@@ -16,6 +17,7 @@ const stageOf = (r: EnquiryRow) => (STAGES.some((s) => s.key === r.status) ? r.s
 export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], myProfileId = null }: { rows: EnquiryRow[]; agencyId: string; agencyName: string; team?: { id: string; name: string }[]; myProfileId?: string | null }) {
   const [look, setLook] = useState(false);
   const [selId, setSelId] = useState<string | null>(null);
+  const [soOpen, setSoOpen] = useState(false);
   useEffect(() => {
     const read = () => { try { setLook(localStorage.getItem('hv_agent_look') === 'new'); } catch { setLook(false); } };
     read();
@@ -154,11 +156,11 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
       {msg && <p className="mb-3 text-sm text-teal-800">{msg}</p>}
       {look ? (
-        <div className="hv-mail">
+        <div className="hv-mail hv-mail-so">
           <ul className="hv-mail-list" aria-label="Enquiries">
             {shown.map((r) => (
               <li key={r.id}>
-                <button type="button" onClick={() => setSelId(r.id)} aria-pressed={(selRow?.id) === r.id} className={`hv-mail-row ${r.status === 'new' ? 'hv-mail-new' : ''}`}>
+                <button type="button" onClick={() => { setSelId(r.id); setSoOpen(true); }} aria-haspopup="dialog" className={`hv-mail-row ${r.status === 'new' ? 'hv-mail-new' : ''}`}>
                   <span className="hv-mail-top"><b>{r.name}</b><small>{fmt(r.created_at)}</small></span>
                   <span className="hv-mail-prop">{r.propertyLabel}</span>
                   <span className="hv-mail-snip">{r.message}</span>
@@ -167,7 +169,9 @@ export function EnquiryRows({ rows: initial, agencyId, agencyName, team = [], my
             ))}
             {shown.length === 0 && <li className="hv-muted" style={{ padding: 16 }}>Nothing in this view.</li>}
           </ul>
-          <div className="hv-mail-detail">{selRow ? <ul>{card(selRow)}</ul> : <p className="hv-muted">Choose an enquiry on the left.</p>}</div>
+          <SlideOut open={soOpen && !!selRow} onClose={() => setSoOpen(false)} title={selRow?.name || ''} subtitle={selRow ? [selRow.email, selRow.phone].filter(Boolean).join(' · ') : ''}>
+            <div className="hv-so-enq">{selRow && <ul>{card(selRow)}</ul>}</div>
+          </SlideOut>
         </div>
       ) : (
         <ul className="space-y-3">

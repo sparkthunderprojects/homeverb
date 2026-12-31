@@ -592,6 +592,12 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - Purpose on screen: Questions you sent to the Homeverb team from the Help panel, and the replies. Replies are also emailed to the address you used.
 - Database functions: my_support_requests
 
+### Slide-out panels (new look, added Dec 2026)
+- [ ] Enquiries: click a row, the full enquiry card (stage, reply with template, draft a reply, remind me, save contact, handled by, refer to broker) opens in a slide-out; Esc, X or click outside closes it
+- [ ] Listings: click a card, image, title or View: slide-out with photo, price, 30-day stats, details, tools (matching applicants, window card, brochure, documents, open viewing sign-in, bulk edit), Edit listing, View public page, Open full page; Ctrl or Cmd click still opens the full page
+- [ ] Viewings: click a viewing: details, Day route link, listing link, Running late text (confirm first, 1 SMS credit), Confirm / Decline / Done / No show / Cancel, Open in calendar
+- [ ] Sold prices: click an address: quick history, chart, street median, Open full history, Print, All sales on this street
+
 ### Pages not in the sidebar (reached by a link from another page)
 
 - [ ] `/dashboard/claim` (Find your agency) – functions: claim_agency, create_agency, waiting_valuation_count
