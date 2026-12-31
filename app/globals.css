@@ -704,3 +704,12 @@ html[data-agent-look='new'] .hv-mail.hv-mail-so { grid-template-columns: minmax(
 .hv-so-in, .hv-so .hv-sel, .hv-so input, .hv-so select, .hv-so textarea { background: rgba(255,255,255,0.6); border-color: rgba(60,60,67,0.16); }
 .hv-so-img { background: rgba(229,229,234,0.6); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hv-so { background: rgba(255,255,255,0.96); } }
+
+/* Glass, stronger: more see-through, less blur so the page shows through, brighter edge */
+.hv-so-backdrop { background: rgba(15,20,40,0.32); backdrop-filter: blur(1px); }
+.hv-so { background: linear-gradient(135deg, rgba(255,255,255,0.46), rgba(255,255,255,0.22)); -webkit-backdrop-filter: blur(16px) saturate(2.1) brightness(1.05); backdrop-filter: blur(16px) saturate(2.1) brightness(1.05); border-left: 1.5px solid rgba(255,255,255,0.85); box-shadow: -18px 0 60px rgba(0,0,0,0.28), inset 1.5px 0 0 rgba(255,255,255,0.6), inset 0 1px 0 rgba(255,255,255,0.7); }
+.hv-so-hd { background: rgba(255,255,255,0.16); border-bottom-color: rgba(255,255,255,0.45); }
+.hv-so-ft { background: rgba(255,255,255,0.2); border-top-color: rgba(255,255,255,0.45); }
+.hv-so-stat, .hv-so-note { background: rgba(255,255,255,0.38); border-color: rgba(255,255,255,0.7); }
+.hv-so-chips a, .hv-so-chips button { background: rgba(255,255,255,0.45); }
+.hv-so-in, .hv-so .hv-sel, .hv-so input, .hv-so select, .hv-so textarea { background: rgba(255,255,255,0.5); }
