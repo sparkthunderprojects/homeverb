@@ -5,13 +5,13 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
-import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map as MapIcon, MapPinned, Landmark, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
+import { Home, Sun, CalendarDays, CheckSquare, Users, UserSearch, MessageSquare, MessagesSquare, Clock, DoorOpen, Star, GitBranch, KeyRound, Wrench, Briefcase, Map as MapIcon, MapPinned, Landmark, LayoutGrid, BarChart3, Mail, Handshake, Building2, ClipboardCheck, Layers, MoonStar, History, Route, CalendarClock, GraduationCap, TrendingUp, Calculator, ThumbsUp, Award, Megaphone, Reply, Sparkles, UserCircle, UsersRound, Gauge, ShieldCheck, Smartphone, Rss, CreditCard, Download, HelpCircle, type LucideIcon } from 'lucide-react';
 
 const MAIN = ['/dashboard', '/dashboard/today', '/dashboard/listings', '/dashboard/map', '/dashboard/enquiries', '/dashboard/viewings', '/dashboard/offers', '/dashboard/applicants', '/dashboard/calendar', '/dashboard/tasks'];
-const AGENCY_PINNED = ['/dashboard/feeds', '/dashboard/team', '/dashboard/subscription'];
+const AGENCY_PINNED = ['/dashboard/control', '/dashboard/feeds', '/dashboard/team', '/dashboard/subscription'];
 
 // Icon tile per page, shown in the New look only (hidden in the classic look by CSS).
-const ICONS: Record<string, [LucideIcon, string]> = {
+export const ICONS: Record<string, [LucideIcon, string]> = {
   '/dashboard': [Home, '#007AFF'], '/dashboard/today': [Sun, '#FF9500'], '/dashboard/calendar': [CalendarDays, '#FF3B30'], '/dashboard/tasks': [CheckSquare, '#34C759'],
   '/dashboard/contacts': [Users, '#8E8E93'], '/dashboard/applicants': [UserSearch, '#5AC8FA'], '/dashboard/enquiries': [MessageSquare, '#FF9500'], '/dashboard/chat': [MessagesSquare, '#34C759'],
   '/dashboard/viewings': [Clock, '#AF52DE'], '/dashboard/open-house': [DoorOpen, '#FF2D55'], '/dashboard/offers': [Star, '#FF2D55'], '/dashboard/progression': [GitBranch, '#5856D6'],
@@ -22,7 +22,7 @@ const ICONS: Record<string, [LucideIcon, string]> = {
   '/dashboard/valuations': [Calculator, '#34C759'], '/dashboard/feedback': [ThumbsUp, '#FF9500'], '/dashboard/reviews': [Award, '#FFCC00'], '/dashboard/leads': [Megaphone, '#FF2D55'],
   '/dashboard/templates': [Reply, '#5AC8FA'], '/dashboard/marketing': [Sparkles, '#AF52DE'], '/dashboard/profile': [UserCircle, '#8E8E93'], '/dashboard/team': [UsersRound, '#5856D6'],
   '/dashboard/load': [Gauge, '#FF9500'], '/dashboard/compliance': [ShieldCheck, '#34C759'], '/dashboard/sms': [Smartphone, '#34C759'], '/dashboard/feeds': [Rss, '#8E8E93'],
-  '/dashboard/subscription': [CreditCard, '#1D1D1F'], '/dashboard/export': [Download, '#007AFF'], '/dashboard/questions': [HelpCircle, '#5AC8FA'],
+  '/dashboard/subscription': [CreditCard, '#1D1D1F'], '/dashboard/export': [Download, '#007AFF'], '/dashboard/control': [LayoutGrid, '#5856D6'], '/dashboard/questions': [HelpCircle, '#5AC8FA'],
 };
 
 export const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
@@ -67,6 +67,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: '/dashboard/marketing', label: 'Marketing' },
   ] },
   { title: 'Agency', items: [
+    { href: '/dashboard/control', label: 'Control panel' },
     { href: '/dashboard/profile', label: 'Agency profile' },
     { href: '/dashboard/team', label: 'Team' },
     { href: '/dashboard/load', label: 'Team workload' },

@@ -32,6 +32,7 @@ export function AgentTopBar({ userEmail }: { userEmail: string }) {
           )}
         </div>
         <div className="ml-auto flex items-center gap-4">
+          <Link href="/dashboard/control" className="hidden text-slate-600 underline-offset-4 hover:underline sm:block">All tools</Link>
           <Link href="/360/help" className="hidden text-slate-600 underline-offset-4 hover:underline sm:block">Help</Link>
           <Link href="/dashboard/listings/new" className="ag-btn px-3 py-1.5">New listing</Link>
           <LookToggle />

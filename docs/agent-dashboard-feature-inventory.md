@@ -8,13 +8,13 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 
 ## 1. Shell (on every page)
 
-- [ ] Left sidebar with all 45 links in 3 groups (section 2); active page highlighted; scrolls on its own
+- [ ] Left sidebar with all 46 links in 3 groups (section 2); active page highlighted; scrolls on its own
 - [ ] Agency block at the top of the sidebar: agency logo (or initials), agency name, branch name, links to Overview
 - [ ] HOMEVERB logo and 'AGENTS' tag at the top, links to Overview
 - [ ] Number badges on: Enquiries, Valuations, Viewings, Offers, Tasks, Lettings dates (counts refresh on each page load)
 - [ ] Link at the foot of the sidebar: 'See the public agent directory' (/estate-agents)
 - [ ] Mobile: 'Menu' button opens the sidebar as a drawer, with a Close link
-- [ ] Top bar 'Jump to a page' search box over all 45 links; Ctrl K / Cmd K focuses it; Enter opens the first match; Escape clears; shows up to 6 matches
+- [ ] Top bar 'Jump to a page' search box over all 46 links; Ctrl K / Cmd K focuses it; Enter opens the first match; Escape clears; shows up to 6 matches
 - [ ] Top bar: Help link (/360/help)
 - [ ] Top bar: 'New listing' button (/dashboard/listings/new)
 - [ ] Top bar: Light / Dark / Match my device toggle (remembered in the browser)
@@ -591,6 +591,15 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - [ ] Opens and loads with no error (heading: "Your questions")
 - Purpose on screen: Questions you sent to the Homeverb team from the Help panel, and the replies. Replies are also emailed to the address you used.
 - Database functions: my_support_requests
+
+#### 46. Control panel (added Dec 2026)
+`/dashboard/control`
+- [ ] Opens and loads with no error (heading: "Control panel")
+- [ ] Agency header: logo or initials, name, branches, feed state, homes; shortcut tiles for Subscription and Team
+- [ ] Tools tab: a tile for every tool page, grouped; red badges for waiting enquiries, viewing requests, offers, valuations, tasks due
+- [ ] Settings tab: Agency, Messages and Your data tiles
+- [ ] Search box filters tiles across both tabs; Enter opens the first match
+- [ ] "All tools" link in the top bar and "Control panel" link in the sidebar
 
 ### Slide-out panels (new look, added Dec 2026)
 - [ ] Enquiries: click a row, the full enquiry card (stage, reply with template, draft a reply, remind me, save contact, handled by, refer to broker) opens in a slide-out; Esc, X or click outside closes it

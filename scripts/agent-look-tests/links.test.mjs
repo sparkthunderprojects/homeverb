@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 const side = fs.readFileSync('components/dashboard/sidebar.tsx', 'utf8');
 const links = [...side.matchAll(/href: '([^']+)', label: '([^']+)'/g)].map((m) => ({ href: m[1], label: m[2] }));
-const EXPECTED = 45;
+const EXPECTED = 46;
 let bad = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
 if (links.length !== EXPECTED) fail(`sidebar has ${links.length} links, expected ${EXPECTED}`);
