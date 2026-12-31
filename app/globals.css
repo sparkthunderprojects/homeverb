@@ -683,3 +683,24 @@ html[data-agent-look='new'] .hv-feed .grid.gap-px { background: transparent; gap
 html[data-agent-look='new'] .hv-mail.hv-mail-so { grid-template-columns: minmax(0, 1fr); }
 .hv-so .hv-so-enq ul { list-style: none; padding: 0; margin: 0; }
 .hv-so .hv-so-enq li { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+.hv-ofr { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; font-size: 14px; cursor: pointer; }
+.hv-ofr:hover { background: rgba(0,122,255,0.06); }
+.hv-ofr small { display: block; color: #8e8e93; font-size: 12.5px; }
+.hv-ofr-hi { font-style: normal; margin-left: 8px; font-size: 11px; font-weight: 600; color: #248A3D; }
+.hv-so-form form > label, .hv-so-form form > div { grid-column: 1 / -1 !important; }
+.hv-so-form form { display: grid; gap: 12px; border: 0 !important; padding: 0 !important; }
+.hv-so-taskform { display: grid; gap: 14px; }
+.hv-so-taskform label { font-size: 12px; font-weight: 600; color: #6e6e73; display: block; }
+.hv-so-in { display: block; width: 100%; margin-top: 4px; border: 1px solid rgba(60,60,67,0.18); border-radius: 12px; padding: 9px 12px; font-size: 14px; font-weight: 400; color: #1d1d1f; background: #fff; }
+
+/* ---- Slide-outs: frosted glass ---- */
+.hv-so-backdrop { background: rgba(20,24,40,0.14); backdrop-filter: blur(2px); }
+.hv-so { background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(34px) saturate(1.8); backdrop-filter: blur(34px) saturate(1.8); border-left: 1px solid rgba(255,255,255,0.65); box-shadow: -18px 0 60px rgba(0,0,0,0.18), inset 1px 0 0 rgba(255,255,255,0.5); }
+.hv-so-hd { border-bottom: 1px solid rgba(60,60,67,0.12); background: rgba(255,255,255,0.25); border-radius: 26px 0 0 0; }
+.hv-so-ft { background: rgba(255,255,255,0.4); border-top: 1px solid rgba(60,60,67,0.12); }
+.hv-so-x { background: rgba(120,120,128,0.18); }
+.hv-so-stat, .hv-so-note { background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.7); }
+.hv-so-chips a, .hv-so-chips button { background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); }
+.hv-so-in, .hv-so .hv-sel, .hv-so input, .hv-so select, .hv-so textarea { background: rgba(255,255,255,0.6); border-color: rgba(60,60,67,0.16); }
+.hv-so-img { background: rgba(229,229,234,0.6); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hv-so { background: rgba(255,255,255,0.96); } }

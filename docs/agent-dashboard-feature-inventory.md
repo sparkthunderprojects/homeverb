@@ -596,6 +596,11 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 - [ ] Enquiries: click a row, the full enquiry card (stage, reply with template, draft a reply, remind me, save contact, handled by, refer to broker) opens in a slide-out; Esc, X or click outside closes it
 - [ ] Listings: click a card, image, title or View: slide-out with photo, price, 30-day stats, details, tools (matching applicants, window card, brochure, documents, open viewing sign-in, bulk edit), Edit listing, View public page, Open full page; Ctrl or Cmd click still opens the full page
 - [ ] Viewings: click a viewing: details, Day route link, listing link, Running late text (confirm first, 1 SMS credit), Confirm / Decline / Done / No show / Cancel, Open in calendar
+- [ ] Applicants: click a person: details, mark contacted, pause, done, delete in a slide-out; "+ New applicant" opens the add form as a slide-out
+- [ ] Offers: click an offer: status, buyer position, conditions, reply, reply-by time, private note in a slide-out (AML and sales-tracking prompts unchanged)
+- [ ] Valuations: click a request: stage, contact, reason, note, Sold prices nearby link in a slide-out
+- [ ] Tasks: click a task: edit title, notes, due date and who it is for; mark done; delete (the quick add form stays on the page)
+- [ ] All slide-outs are frosted glass; Esc, X or click outside closes
 - [ ] Sold prices: click an address: quick history, chart, street median, Open full history, Print, All sales on this street
 
 ### Pages not in the sidebar (reached by a link from another page)

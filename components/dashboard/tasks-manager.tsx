@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SlideOut, useNewLook } from '@/components/agents/slide-out';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { dateKey } from '@/lib/agent-calendar';
 
@@ -18,6 +19,18 @@ export function TasksManager({ agencyId, people }: { agencyId: string; people: P
   const [showDone, setShowDone] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const look = useNewLook();
+  const [sel, setSel] = useState<Task | null>(null);
+  const [ed, setEd] = useState({ title: '', notes: '', due: '', who: '' });
+  const openTask = (t: Task) => { setEd({ title: t.title, notes: t.notes || '', due: t.due_date || '', who: t.assigned_to || '' }); setSel(t); };
+  const saveTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sel || !ed.title.trim()) return;
+    setErr('');
+    const { error } = await sb.from('agent_tasks').update({ title: ed.title.trim().slice(0, 200), notes: ed.notes.trim() || null, due_date: ed.due || null, assigned_to: ed.who || null }).eq('id', sel.id);
+    if (error) return setErr('That did not save. Please try again.');
+    setSel(null); load();
+  };
 
   const load = useCallback(async () => {
     const { data, error } = await sb.from('agent_tasks').select('id, title, notes, due_date, done_at, assigned_to').eq('agency_id', agencyId).order('due_date', { ascending: true, nullsFirst: false }).limit(500);
@@ -84,27 +97,47 @@ export function TasksManager({ agencyId, people }: { agencyId: string; people: P
             <section key={label} aria-label={label}>
               <h2 className={`mb-1.5 text-sm font-semibold ${label === 'Overdue' ? 'text-red-700' : 'text-slate-700'}`}>{label} <span className="font-normal text-slate-500">({list.length})</span></h2>
               <ul className="divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">
-                {list.map((t) => <Row key={t.id} t={t} who={name(t.assigned_to)} toggle={toggle} remove={remove} setDue={setDueDate} />)}
+                {list.map((t) => <Row key={t.id} t={t} who={name(t.assigned_to)} toggle={toggle} remove={remove} setDue={setDueDate} onOpen={look ? openTask : undefined} />)}
               </ul>
             </section>
           ))}
           {done.length > 0 && (
             <section aria-label="Done">
               <button type="button" onClick={() => setShowDone(!showDone)} className="text-sm font-semibold text-slate-700 underline underline-offset-2" aria-expanded={showDone}>{showDone ? 'Hide' : 'Show'} done ({done.length})</button>
-              {showDone && <ul className="mt-2 divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">{done.map((t) => <Row key={t.id} t={t} who={name(t.assigned_to)} toggle={toggle} remove={remove} setDue={setDueDate} />)}</ul>}
+              {showDone && <ul className="mt-2 divide-y divide-slate-200 rounded-[3px] border border-slate-200 bg-white">{done.map((t) => <Row key={t.id} t={t} who={name(t.assigned_to)} toggle={toggle} remove={remove} setDue={setDueDate} onOpen={look ? openTask : undefined} />)}</ul>}
             </section>
           )}
         </div>
+      )}
+      {look && (
+        <SlideOut open={!!sel} onClose={() => setSel(null)} title="Task" subtitle={sel?.done_at ? 'Done' : 'To do'}>
+          {sel && (
+            <form onSubmit={saveTask} className="hv-so-taskform">
+              <label>Task<input className="hv-so-in" value={ed.title} onChange={(e) => setEd({ ...ed, title: e.target.value })} maxLength={200} required /></label>
+              <label>Notes<textarea className="hv-so-in" rows={4} value={ed.notes} onChange={(e) => setEd({ ...ed, notes: e.target.value })} maxLength={500} /></label>
+              <label>Due<input type="date" className="hv-so-in" value={ed.due} onChange={(e) => setEd({ ...ed, due: e.target.value })} /></label>
+              <label>For<select className="hv-so-in" value={ed.who} onChange={(e) => setEd({ ...ed, who: e.target.value })}><option value="">Anyone</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+              {err && <p role="alert" style={{ color: '#C4271C', fontSize: 13 }}>{err}</p>}
+              <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
+                <button type="submit" className="hv-btn-blue" style={{ cursor: 'pointer' }}>Save</button>
+                <button type="button" className="hv-btn-soft" style={{ cursor: 'pointer' }} onClick={() => { toggle(sel); setSel(null); }}>{sel.done_at ? 'Mark not done' : 'Mark done'}</button>
+                <button type="button" className="hv-btn-soft" style={{ cursor: 'pointer', color: '#FF3B30', background: 'rgba(255,59,48,0.1)', marginLeft: 'auto' }} onClick={() => { remove(sel); setSel(null); }}>Delete</button>
+              </div>
+            </form>
+          )}
+        </SlideOut>
       )}
     </div>
   );
 }
 
-function Row({ t, who, toggle, remove, setDue }: { t: Task; who?: string; toggle: (t: Task) => void; remove: (t: Task) => void; setDue: (t: Task, v: string) => void }) {
+function Row({ t, who, toggle, remove, setDue, onOpen }: { t: Task; who?: string; toggle: (t: Task) => void; remove: (t: Task) => void; setDue: (t: Task, v: string) => void; onOpen?: (t: Task) => void }) {
   return (
     <li className="flex items-center gap-3 px-3 py-2.5">
       <input type="checkbox" checked={!!t.done_at} onChange={() => toggle(t)} aria-label={`Mark "${t.title}" ${t.done_at ? 'not done' : 'done'}`} className="h-4 w-4 accent-[#124E50]" />
-      <span className={`min-w-0 flex-1 text-sm ${t.done_at ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{t.title}{who && <span className="ml-2 text-xs text-slate-500">{who}</span>}</span>
+      {onOpen ? (
+        <button type="button" onClick={() => onOpen(t)} aria-haspopup="dialog" className={`min-w-0 flex-1 text-left text-sm ${t.done_at ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{t.title}{who && <span className="ml-2 text-xs text-slate-500">{who}</span>}{t.notes && <span className="ml-2 text-xs text-slate-400">has notes</span>}</button>
+      ) : <span className={`min-w-0 flex-1 text-sm ${t.done_at ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{t.title}{who && <span className="ml-2 text-xs text-slate-500">{who}</span>}</span>}
       <input type="date" value={t.due_date || ''} onChange={(e) => setDue(t, e.target.value)} aria-label={`Due date for ${t.title}`} className="rounded-[3px] border border-slate-200 bg-white px-1.5 py-1 text-xs" />
       <button type="button" onClick={() => remove(t)} className="text-xs font-semibold text-slate-500 hover:text-red-700">Delete</button>
     </li>
