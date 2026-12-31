@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { nearestPlaces, supermarketsInBounds, milesBetween, walkMinutes, MOSQUE_TRADITIONS, CHURCH_DENOMS, FAITH_KINDS, type PlaceKind, type Place } from '@/lib/places';
+import { nearestPlaces, walkMinutes, MOSQUE_TRADITIONS, CHURCH_DENOMS, FAITH_KINDS, type PlaceKind, type Place } from '@/lib/places';
 
 type Row = { place: Place; miles: number };
 type Data = {
@@ -14,7 +14,7 @@ type Data = {
   dentists: Row[];
   pharmacies: Row[];
   worship: Record<string, Row[]>;
-  shops: Row[] | null; // null = unavailable
+  shops: Row[];
 };
 
 const PRIMARY = new Set(['Primary', 'Middle deemed primary', 'Nursery']);
@@ -79,7 +79,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         if (!cancelled) setFailed(true);
         return;
       }
-      const [stations, primary, secondary, gps, hospitals, dentists, pharmacies, worship] = await Promise.all([
+      const [stations, primary, secondary, gps, hospitals, dentists, pharmacies, shops, worship] = await Promise.all([
         nearestPlaces('stations', la, ln, 3, 10),
         nearestPlaces('schools', la, ln, 3, 8, (p) => PRIMARY.has(p.sub || '')),
         nearestPlaces('schools', la, ln, 3, 12, (p) => SECONDARY.has(p.sub || '')),
@@ -87,19 +87,11 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
         nearestPlaces('hospitals', la, ln, 1, 25),
         nearestPlaces('dentists', la, ln, 2, 8),
         nearestPlaces('pharmacies', la, ln, 2, 8),
+        nearestPlaces('supermarkets', la, ln, 3, 8),
         Promise.all(FAITH_KINDS.map(async (f) => [f.kind, await nearestPlaces(f.kind, la!, ln!, f.kind === 'churches' ? 80 : 40, f.kind === 'churches' ? 3 : 6)] as const)).then((e) => Object.fromEntries(e) as Record<string, Row[]>),
       ]);
       if (cancelled) return;
-      setData({ stations, primary, secondary, gps, hospitals, dentists, pharmacies, worship, shops: null });
-      // supermarkets come from OpenStreetMap live, so they are best effort and arrive a little later
-      const d = 0.02;
-      supermarketsInBounds({ south: la - d, north: la + d, west: ln - d * 1.6, east: ln + d * 1.6 })
-        .then((list) => {
-          if (cancelled) return;
-          const rows = list.map((p) => ({ place: p, miles: milesBetween(la!, ln!, p.lat, p.lng) })).sort((a, b) => a.miles - b.miles).slice(0, 3);
-          setData((cur) => (cur ? { ...cur, shops: rows } : cur));
-        })
-        .catch(() => undefined);
+      setData({ stations, primary, secondary, gps, hospitals, dentists, pharmacies, worship, shops });
     })().catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
@@ -113,7 +105,7 @@ export function NearbyPlaces({ lat, lng, postcode }: { lat: number | null | unde
   const worshipRows = faithKind
     ? (data.worship[faithKind] || []).filter((r) => !trad || (r.place.sub || '').split(' ').includes(trad)).slice(0, 3)
     : faithOptions.map((f) => data.worship[f.kind][0]).sort((a, b) => a.miles - b.miles).slice(0, 7); // nearest of each faith
-  const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || data.pharmacies.length || Object.values(data.worship).some((r) => r.length) || data.shops?.length;
+  const any = data.stations.length || data.primary.length || data.secondary.length || data.gps.length || data.hospitals.length || data.dentists.length || data.pharmacies.length || Object.values(data.worship).some((r) => r.length) || data.shops.length;
   if (!any) return null;
 
   return (

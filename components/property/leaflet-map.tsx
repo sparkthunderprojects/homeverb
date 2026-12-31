@@ -10,7 +10,7 @@ import type { NearbyAgent } from '@/components/property/nearby-agents';
 import { Bed, Bath, Layers, PenLine, Ruler, X, Check } from 'lucide-react';
 import type { MapProperty } from '@/components/property/map-view';
 import { geocodeUK } from '@/lib/property-utils';
-import { placesInBounds, supermarketsInBounds, type Place, type PlaceKind } from '@/lib/places';
+import { placesInBounds, type Place, type PlaceKind } from '@/lib/places';
 
 type Tool = 'none' | 'draw' | 'measure';
 type BaseLayer = 'street' | 'light' | 'satellite';
@@ -49,7 +49,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
       { id: 'hospitals', label: 'Hospitals', blurb: 'NHS and private hospital sites', colour: '#e11d48' },
       { id: 'dentists', label: 'Dentists', blurb: 'Dental practices, zoom in', colour: '#0e7490' },
       { id: 'pharmacies', label: 'Pharmacies', blurb: 'NHS community pharmacies, zoom in', colour: '#16a34a' },
-      { id: 'supermarkets', label: 'Supermarkets', blurb: 'From OpenStreetMap, zoom in', colour: '#0891b2' },
+      { id: 'supermarkets', label: 'Supermarkets', blurb: 'Supermarkets, zoom in', colour: '#0891b2' },
       { id: 'jobs', label: 'Jobs', blurb: 'Reed jobs by town', colour: '#7c3aed' },
     ],
   },
@@ -75,7 +75,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
   },
 ];
 const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, dentists: false, pharmacies: false, mosques: false, churches: false, hindu: false, sikh: false, jewish: false, buddhist: false, otherfaiths: false, supermarkets: false, flood: false, listed: false, conservation: false, jobs: false };
-type PlaceKey = PlaceKind | 'supermarkets';
+type PlaceKey = PlaceKind;
 const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: string; glyph: string }> = {
   stations: { colour: '#2563eb', minZoom: 11, label: 'Stations', glyph: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>' },
   schools: { colour: '#d97706', minZoom: 13, label: 'Schools', glyph: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>' },
@@ -434,7 +434,7 @@ export default function LeafletMap({
     };
   }, [details.crime]);
 
-  // Nearby places: static open data (stations, schools, GPs, hospitals, dentists) and live supermarkets
+  // Nearby places: static open data (stations, schools, GPs, hospitals, dentists) and supermarkets
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -468,7 +468,7 @@ export default function LeafletMap({
             return;
           }
           try {
-            const list = k === 'supermarkets' ? await supermarketsInBounds(bounds, mine.signal) : await placesInBounds(k, bounds);
+            const list = await placesInBounds(k, bounds);
             const near = list.map((p) => ({ p, d: (p.lat - c.lat) ** 2 + (p.lng - c.lng) ** 2 })).sort((a, d) => a.d - d.d).slice(0, PLACE_MAX);
             near.forEach((x) => shown.push(x.p));
             info[k] = { status: 'ok', count: list.length, capped: list.length > PLACE_MAX };
@@ -968,7 +968,7 @@ export default function LeafletMap({
                 </div>
                 {(!li || li.status === 'loading') && <div>Loading…</div>}
                 {li?.status === 'zoom' && <div>Zoom in to see {st.label.toLowerCase()}.</div>}
-                {li?.status === 'error' && <div>{k === 'supermarkets' ? 'Shop data is busy right now. Try again shortly.' : 'This data could not be loaded.'}</div>}
+                {li?.status === 'error' && <div>{k === 'supermarkets' ? 'This data could not be loaded.' : 'This data could not be loaded.'}</div>}
                 {li?.status === 'ok' && <div>{li.count?.toLocaleString()} in view{li.capped ? `, showing the ${PLACE_MAX} nearest the centre. Zoom in for the rest.` : '.'}{k === 'schools' ? ' Ratings are on each school\'s Ofsted page.' : ''}</div>}
               </div>
             );
