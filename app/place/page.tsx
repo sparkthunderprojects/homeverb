@@ -43,8 +43,12 @@ export default async function PlaceIndex() {
     <div className="min-h-screen bg-slate-50">
       <PublicNav />
 
-      <section className="bg-[#0d3a3c] text-white">
-        <div className="mx-auto max-w-[1100px] px-4 py-14 sm:px-6 sm:py-20">
+      <section className="relative overflow-hidden bg-[#0d3a3c] text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/places-banner.webp" alt="" width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
+        <div className="absolute inset-0 bg-black/10" aria-hidden="true" />
+        <div className="relative mx-auto max-w-[1100px] px-4 py-10 sm:px-6 sm:py-20">
+         <div className="max-w-[620px] rounded-xl bg-[#0d3a3c]/90 p-6 shadow-xl backdrop-blur-[2px] sm:p-9">
           <p className="text-sm font-semibold uppercase tracking-wider text-teal-200">Area guides</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">Know a place before you move there.</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-200">Plain guides to towns and cities: where they came from, how to get around, the schools, what to see and what it is like to live there. Each one sits next to the latest house prices and council tax for the area, and a way to see the homes for sale.</p>
@@ -52,6 +56,7 @@ export default async function PlaceIndex() {
             <a href="#cities" className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-[#0d3a3c] transition hover:bg-teal-50">Top cities <ArrowRight className="h-4 w-4" aria-hidden /></a>
             <a href="#all" className="rounded-lg border border-white/35 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-white/10">All guides</a>
           </div>
+         </div>
         </div>
       </section>
 
