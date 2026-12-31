@@ -16,6 +16,8 @@ import { lookupManyWithFallback } from '@/lib/postcodes';
 import { milesBetween, nearestPlaces, placesInBounds, walkMinutes } from '@/lib/places';
 import { pct, pctClass } from '@/lib/hpi-utils';
 import { SITE_URL } from '@/lib/site';
+import { Suspense } from 'react';
+import { NearbyUniversities } from '@/components/student/nearby-universities';
 import { haversineMiles } from '@/lib/property-utils';
 import { GYM_CREDIT, gymAddress, safeUrl } from '@/lib/gym-utils';
 import { FAITH_KINDS } from '@/lib/places';
@@ -78,7 +80,7 @@ export default async function StreetHub({ params, searchParams }: { params: { ou
   const sb = createPublicClient();
   const cos = lat != null ? Math.max(0.2, Math.cos((lat * Math.PI) / 180)) : 1;
   const d = 0.6 / 69, dl = d / cos;
-  const [homesRes, hpiRes, stations, schoolsAll, gps, dentists, agentsRes, convRes, gymsRes, council, bbJson, worship] = await Promise.all([
+  const [homesRes, hpiRes, stations, schoolsAll, gps, dentists, pharmacies, hospitals, agentsRes, convRes, gymsRes, council, bbJson, worship] = await Promise.all([
     lat != null && lng != null
       ? sb.from('properties').select('id, listing_type, price, title, address_line_1, bedrooms, property_type, agents:agency_id!inner(status)')
           .eq('market', 'residential').in('status', ['available', 'under_offer']).eq('agents.status', 'approved')
@@ -90,6 +92,8 @@ export default async function StreetHub({ params, searchParams }: { params: { ou
     lat != null && lng != null ? placesInBounds('schools', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
     lat != null && lng != null ? placesInBounds('gps', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
     lat != null && lng != null ? placesInBounds('dentists', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
+    lat != null && lng != null ? placesInBounds('pharmacies', { south: lat - 1 / 69, north: lat + 1 / 69, west: lng - 1 / 69 / cos, east: lng + 1 / 69 / cos }) : Promise.resolve([] as any[]),
+    lat != null && lng != null ? nearestPlaces('hospitals', lat, lng, 1, 25) : Promise.resolve([] as any[]),
     lat != null && lng != null
       ? sb.from('agency_directory_public').select('id, slug, name, street, city, postcode, latitude, longitude, category').eq('category', 'Real estate agent')
           .gte('latitude', lat - 2 / 69).lte('latitude', lat + 2 / 69).gte('longitude', lng - 2 / 69 / cos).lte('longitude', lng + 2 / 69 / cos).limit(120)
@@ -110,8 +114,14 @@ export default async function StreetHub({ params, searchParams }: { params: { ou
   const hp = hpiRes.data as { name: string; slug: string; average_price: number; change_12m: number | null } | null;
   const miles = (p: any) => milesBetween(lat as number, lng as number, p.lat, p.lng);
   const schools = lat != null ? (schoolsAll as any[]).map((p) => ({ p, m: miles(p) })).filter((x) => x.m <= 1).sort((a, b) => a.m - b.m) : [];
-  const nGps = lat != null ? (gps as any[]).filter((p) => miles(p) <= 1).length : 0;
-  const nDent = lat != null ? (dentists as any[]).filter((p) => miles(p) <= 1).length : 0;
+  const near = (list: any[], n: number) => (lat != null ? list.map((p) => ({ p, m: miles(p) })).filter((x) => x.m <= 1).sort((a, b) => a.m - b.m).slice(0, n) : []);
+  const PRIMARY = new Set(['Primary', 'Middle deemed primary', 'Nursery']);
+  const SECONDARY = new Set(['Secondary', 'Middle deemed secondary', 'All-through', '16 plus']);
+  const primary = schools.filter((x) => PRIMARY.has(x.p.sub || '')).slice(0, 3);
+  const secondary = schools.filter((x) => SECONDARY.has(x.p.sub || '')).slice(0, 3);
+  const gpNear = near(gps as any[], 3), dentNear = near(dentists as any[], 3), pharmNear = near(pharmacies as any[], 3);
+  const hospital = (hospitals as any[])[0];
+  const List = ({ rows }: { rows: { p: any; m: number }[] }) => <ul className="mt-1 space-y-1 text-slate-600">{rows.map(({ p, m }) => <li key={p.name + m}>{p.href ? <Link href={p.href} className="text-teal-700 hover:underline">{p.name}</Link> : p.name} · {m.toFixed(1)} mi</li>)}</ul>;
 
   const agents = ((agentsRes.data || []) as any[]).map((a) => ({ ...a, miles: haversineMiles(lat as number, lng as number, Number(a.latitude), Number(a.longitude)) })).filter((a) => a.miles <= 2).sort((a, b) => a.miles - b.miles).slice(0, 6);
   const convs = (convRes.data || []) as any[];
@@ -182,13 +192,19 @@ export default async function StreetHub({ params, searchParams }: { params: { ou
           <Card id="around" title="Around the street">
             <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div><p className="font-semibold text-slate-900">Stations</p>{(stations as any[]).length === 0 ? <p className="text-slate-600">None within 5 miles in our data.</p> : <ul className="mt-1 space-y-1 text-slate-600">{(stations as any[]).map(({ place, miles: m }) => <li key={place.name}>{place.name} · {m.toFixed(1)} mi, {walkMinutes(m)} min walk (est.)</li>)}</ul>}</div>
-              <div><p className="font-semibold text-slate-900">Schools within a mile</p>{schools.length === 0 ? <p className="text-slate-600">None in our data.</p> : <ul className="mt-1 space-y-1 text-slate-600">{schools.slice(0, 5).map(({ p, m }) => <li key={p.name}>{p.href ? <Link href={p.href} className="text-teal-700 hover:underline">{p.name}</Link> : p.name} · {m.toFixed(1)} mi</li>)}</ul>}{schools.length > 5 && <p className="text-xs text-slate-500">and {schools.length - 5} more</p>}</div>
-              <div><p className="font-semibold text-slate-900">Doctors and dentists within a mile</p><p className="text-slate-600">{nGps} GP {nGps === 1 ? 'surgery' : 'surgeries'} · {nDent} dental {nDent === 1 ? 'practice' : 'practices'}</p></div>
+              <div><p className="font-semibold text-slate-900">Primary schools within a mile</p>{primary.length === 0 ? <p className="text-slate-600">None in our data.</p> : <List rows={primary} />}<p className="mt-1 text-xs text-slate-500">Each school&apos;s page links to its inspection reports.</p></div>
+              <div><p className="font-semibold text-slate-900">Secondary schools within a mile</p>{secondary.length === 0 ? <p className="text-slate-600">None in our data.</p> : <List rows={secondary} />}</div>
+              <div><p className="font-semibold text-slate-900">GP surgeries within a mile</p>{gpNear.length === 0 ? <p className="text-slate-600">None in our data.</p> : <List rows={gpNear} />}</div>
+              <div><p className="font-semibold text-slate-900">Dental practices within a mile</p>{dentNear.length === 0 ? <p className="text-slate-600">None in our data.</p> : <List rows={dentNear} />}<p className="mt-1 text-xs text-slate-500">From the NHS directory. It does not say whether a practice is taking new patients. Ask the practice.</p></div>
+              <div><p className="font-semibold text-slate-900">Pharmacies within a mile</p>{pharmNear.length === 0 ? <p className="text-slate-600">None in our data.</p> : <List rows={pharmNear} />}<p className="mt-1 text-xs text-slate-500">NHS community pharmacies. Check opening hours with the pharmacy.</p></div>
+              <div><p className="font-semibold text-slate-900">Nearest hospital</p>{hospital ? <p className="text-slate-600">{hospital.place.name} · {hospital.miles.toFixed(1)} mi</p> : <p className="text-slate-600">None within 25 miles in our data.</p>}</div>
               <div><p className="font-semibold text-slate-900">Places of worship within a mile</p>{worshipNear.length === 0 ? <p className="text-slate-600">None in our data.</p> : <ul className="mt-1 space-y-1 text-slate-600">{worshipNear.map((w) => <li key={w.label}>{w.label}: {w.hit.place.name} · {w.hit.miles.toFixed(1)} mi</li>)}</ul>}</div>
               <div><p className="font-semibold text-slate-900">More about the area</p><p className="text-slate-600"><Link href={`/area/${o}`} className="text-teal-700 hover:underline">Area guide for {o}</Link> · <Link href={`/postcode/${sales[0].pc.replace(' ', '')}`} className="text-teal-700 hover:underline">Postcode {sales[0].pc}</Link></p></div>
             </div>
             <p className="mt-3 text-xs text-slate-500">Being near a school does not mean a place there. Walking times are estimates from distance. Homeverb does not grade schools.</p>
           </Card>
+
+          {lat != null && lng != null && <Suspense fallback={null}><NearbyUniversities lat={lat} lng={lng} /></Suspense>}
 
           {(ct || bb) && (
             <Card title="Council tax and broadband">
