@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getOutcodeSummary } from '@/lib/sold-store';
 import { HELP_ARTICLES } from '@/lib/help/articles';
+import { streetsDue } from '@/lib/street-sitemap';
 
 import { SITE_URL } from '@/lib/site';
 export const runtime = 'edge';
@@ -15,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map(([p, pri]) => ({ p: p as string, pri: pri as number }));
 
   const sb = createPublicClient();
+  const streets = await streetsDue(now);
   const [areas, props, agents, out, people, brokerFirms, brokerPeople, guides, places] = await Promise.all([
     sb.from('hpi_areas').select('slug').limit(2000),
     sb.from('properties').select('id,updated_at,market').neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(5000),
@@ -41,5 +43,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(guides.data || []).map((a: any) => ({ url: `${BASE}/guides/${a.slug}`, lastModified: a.updated_at ? new Date(a.updated_at) : now, priority: 0.7 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/sold-prices/area/${o}`, lastModified: now, priority: 0.5 })),
     ...Object.keys(out || {}).map((o) => ({ url: `${BASE}/area/${o}`, lastModified: now, priority: 0.5 })),
+    ...streets.map((k) => ({ url: `${BASE}/street/${k}`, lastModified: now, priority: 0.4 })),
   ];
 }
