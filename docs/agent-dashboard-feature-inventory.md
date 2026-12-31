@@ -579,9 +579,10 @@ Written 30 Dec 2026, **before** the Apple-style re-skin, from the code on `main`
 `/dashboard/sold-prices`
 - [ ] Opens and loads with no error (heading: "Sold prices")
 - [ ] Search box suggests addresses, streets and postcodes as you type; picking one shows the sales on that street or postcode
-- [ ] Period chips (2 years, 5 years, all) and property type chips
+- [ ] Same filters as the public page: property type, min and max price, sold from and to, tenure, new build, sort; Clear filters; 50 per page with Previous and Next
+- [ ] Town search shows its postcode districts; a district (for example M20) shows latest sales, its sectors and streets
 - [ ] Sales list newest first with change since the previous sale at that address; link to each home's history page
-- [ ] Summary: middle sold price, range, local 12-month trend; "not a valuation" wording; Print
+- [ ] Price summary (median, average, lowest, highest, by type), median price by year chart, local 12-month trend; Land Registry credit line; "not a valuation" wording; Print
 - [ ] "Near your listings": sales this year in each live listing's postcode sector
 - [ ] Each address opens its history inside the dashboard (`/dashboard/sold-prices/home/[pc]/[addr]`): every sale with change and chart, other sales on the street (type and period chips), middle price by year, Print; no jump to the public site
 

@@ -7,6 +7,7 @@ import { PrintButton } from '@/components/report/print-button';
 import { SoldSearch } from '@/components/dashboard/sold-search';
 import { PROPERTY_TYPES, gbp, gbpShort, niceDate, soldAddress, titleCase } from '@/lib/sold-utils';
 import { pcFromSlug, pcSlug, type Sale } from '@/lib/sold-store';
+import { SOLD_ATTRIBUTION } from '@/components/sold/sale-list';
 import { addrKey, addrSlug, loadAddress, loadStreetSales, slugify } from '@/lib/sold-address';
 
 export const metadata = { title: 'Sold price history', robots: { index: false } };
@@ -128,8 +129,19 @@ export default async function AgentSoldHome({ params, searchParams }: { params: 
             </div>
           </section>
         )}
+        <div className="hv-widget" style={{ marginTop: 22 }}>
+          <div className="hv-eyebrow">What this page cannot tell you</div>
+          <ul className="hv-muted" style={{ listStyle: 'disc', paddingLeft: 20, marginTop: 8 }}>
+            <li>How many bedrooms or bathrooms the home has, how big it is, or what condition it is in. The Land Registry does not record these.</li>
+            <li>Whether the home has been extended or improved between sales.</li>
+            <li>What the home is worth today. Homeverb does not estimate values.</li>
+            <li>Very recent sales. They are published some weeks after completion.</li>
+          </ul>
+        </div>
+        <p className="mt-3 text-sm print:hidden">{a.street && <><Link href={`/dashboard/sold-prices?o=${out}&st=${slugify(a.street)}`} className="hv-link">All sales on {titleCase(a.street)}</Link> · </>}<Link href={`/dashboard/sold-prices?pc=${pcSlug(pc)}`} className="hv-link">All sales in {pc}</Link> · <Link href={`/dashboard/valuations`} className="hv-link">Valuation requests</Link></p>
         <div style={{ marginTop: 16 }} className="print:hidden"><PrintButton /></div>
-        <p className="hv-muted" style={{ fontSize: 12, marginTop: 12 }}>Sold prices are HM Land Registry records, shown as published. This is not a valuation. Condition, size and position change what a home sells for.</p>
+        <p className="hv-muted" style={{ fontSize: 12, marginTop: 12 }}>This is not a valuation. Condition, size and position change what a home sells for.</p>
+        <p className="hv-muted" style={{ fontSize: 11, marginTop: 4 }}>{SOLD_ATTRIBUTION}</p>
       </main>
     </div>
   );

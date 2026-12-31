@@ -648,3 +648,8 @@ html[data-agent-look='new'] .hv-feed .grid.gap-px { background: transparent; gap
 @media (max-width: 900px) { .hv-sold-grid { grid-template-columns: 1fr; } .hv-sold-row { grid-template-columns: 1fr 1fr; } }
 .hv-sold-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 900px) { .hv-sold-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hv-sel { border: 1px solid rgba(0,0,0,0.12); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.hv-sold-kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin-top: 12px; font-size: 14px; }
+.hv-sold-kv span { color: #6e6e73; }
+.hv-sold-pager { display: flex; justify-content: space-between; padding: 14px 22px; }
+.hv-sold-pager a { text-decoration: none; font-size: 13px; }
