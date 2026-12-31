@@ -3,7 +3,7 @@
 
 import { inspectionLink, schoolPath } from '@/lib/schools';
 
-export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'pharmacies' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths';
+export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'pharmacies' | 'supermarkets' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths';
 
 /** Tradition tags as the MuslimsInBritain.org directory gives them. Shown as listed; Homeverb does not assign or check them. */
 export const MOSQUE_TRADITIONS: Record<string, string> = { Arab: 'Arabic mainstream', Deob: 'Deobandi', Brel: 'Bareilvi', Salf: 'Salafi', Shia: 'Shia', Sufi: 'Sufi', Maud: 'Maudoodi' };
@@ -17,7 +17,7 @@ export const denominationLabels = (kind: string, code: string | undefined) => (k
 export const mosqueTraditions = (codes: string | undefined) => (codes || '').split(' ').filter(Boolean).map((c) => MOSQUE_TRADITIONS[c]).filter(Boolean);
 
 export type Place = {
-  kind: PlaceKind | 'supermarkets';
+  kind: PlaceKind;
   lat: number;
   lng: number;
   name: string;
@@ -90,7 +90,7 @@ function toPlace(kind: PlaceKind, r: any[]): Place {
     const faith = kind === 'otherfaiths' ? (code === 'jain' ? 'Jain' : 'Baha\'i') : '';
     return { kind, lat, lng, name, sub: code || '', detail: [address, faith, ...denominationLabels(kind, code)].filter(Boolean).join(' · ') || FAITH_KINDS.find((f) => f.kind === kind)!.label.replace(/s$/, '') };
   }
-  if (kind === 'pharmacies') {
+  if (kind === 'pharmacies' || kind === 'supermarkets') {
     const [, , name, address] = r;
     return { kind, lat, lng, name, detail: address };
   }
@@ -99,7 +99,24 @@ function toPlace(kind: PlaceKind, r: any[]): Place {
 }
 
 /** All places of one kind inside a bounding box. */
+/** Supermarkets live in Homeverb's own database (filled nightly from OpenStreetMap), read through the public view. */
+async function supermarketsFromDb(b: { south: number; west: number; north: number; east: number }): Promise<Place[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return [];
+  const q = `latitude=gte.${b.south}&latitude=lte.${b.north}&longitude=gte.${b.west}&longitude=lte.${b.east}&select=name,street,city,postcode,latitude,longitude&limit=1000`;
+  try {
+    const r = await fetch(`${url}/rest/v1/supermarket_directory_public?${q}`, { headers: { apikey: key, 'Accept-Profile': 'homeverb' } });
+    if (!r.ok) return [];
+    const rows: any[] = await r.json();
+    return rows.map((x) => ({ kind: 'supermarkets', lat: x.latitude, lng: x.longitude, name: x.name, detail: [x.street, x.city, x.postcode].filter(Boolean).join(', ') || 'Supermarket' }));
+  } catch {
+    return [];
+  }
+}
+
 export async function placesInBounds(kind: PlaceKind, b: { south: number; west: number; north: number; east: number }): Promise<Place[]> {
+  if (kind === 'supermarkets') return supermarketsFromDb(b);
   const idx = await loadIndex();
   if (!idx) return [];
   const c = idx.cell;
@@ -136,44 +153,4 @@ export async function nearestPlaces(kind: PlaceKind, lat: number, lng: number, n
 /** Rough walking time: straight-line distance plus a detour allowance, at about 3 mph. */
 export function walkMinutes(miles: number) {
   return Math.max(1, Math.round((miles * 1.3 * 60) / 3));
-}
-
-// ---------- supermarkets (OpenStreetMap via Overpass, live, best effort) ----------
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-const shopCache = new Map<string, Promise<Place[]>>();
-
-export function supermarketsInBounds(b: { south: number; west: number; north: number; east: number }, signal?: AbortSignal): Promise<Place[]> {
-  const r = (n: number) => Math.round(n * 100) / 100;
-  const box = { s: r(b.south - 0.005), w: r(b.west - 0.005), n: r(b.north + 0.005), e: r(b.east + 0.005) };
-  const key = `${box.s},${box.w},${box.n},${box.e}`;
-  if (!shopCache.has(key)) {
-    const query = `[out:json][timeout:12];nwr["shop"="supermarket"](${box.s},${box.w},${box.n},${box.e});out center 150;`;
-    const run = async (): Promise<Place[]> => {
-      for (const url of OVERPASS) {
-        try {
-          const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: query }), signal });
-          if (!res.ok) continue;
-          const j: any = await res.json();
-          return (j.elements || [])
-            .map((e: any) => {
-              const lat = e.lat ?? e.center?.lat;
-              const lng = e.lon ?? e.center?.lon;
-              if (lat == null || lng == null) return null;
-              const t = e.tags || {};
-              const name = t.name || t.brand || 'Supermarket';
-              const addr = [t['addr:street'], t['addr:city']].filter(Boolean).join(', ');
-              return { kind: 'supermarkets', lat, lng, name, detail: addr || 'Supermarket' } as Place;
-            })
-            .filter(Boolean) as Place[];
-        } catch (err: any) {
-          if (err?.name === 'AbortError') throw err;
-        }
-      }
-      throw new Error('shops unavailable');
-    };
-    const p = run();
-    shopCache.set(key, p);
-    p.catch(() => shopCache.delete(key));
-  }
-  return shopCache.get(key)!;
 }
