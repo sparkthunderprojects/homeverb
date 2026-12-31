@@ -23,10 +23,10 @@ export async function loadPlaceDirectory(lat: number, lng: number, name: string)
   const box = (q: any) => q.gte('latitude', lat - d).lte('latitude', lat + d).gte('longitude', lng - dl).lte('longitude', lng + dl);
   const q = encodeURIComponent(name);
 
-  const [agentsRes, gymsRes, schools, gps, dentists, stations, ...worship] = await Promise.all([
+  const [agentsRes, gymsRes, schools, gps, dentists, pharmacies, stations, ...worship] = await Promise.all([
     box(sb.from('agency_directory_public').select('slug, name, street, postcode, latitude, longitude').eq('category', 'Real estate agent')).limit(300),
     box(sb.from('gym_directory_public').select('slug, name, street, postcode, website, latitude, longitude')).limit(300),
-    nearKind('schools', lat, lng), nearKind('gps', lat, lng), nearKind('dentists', lat, lng), nearKind('stations', lat, lng),
+    nearKind('schools', lat, lng), nearKind('gps', lat, lng), nearKind('dentists', lat, lng), nearKind('pharmacies', lat, lng), nearKind('stations', lat, lng),
     ...WORSHIP.map((k) => nearKind(k, lat, lng)),
   ]);
 
@@ -42,6 +42,7 @@ export async function loadPlaceDirectory(lat: number, lng: number, name: string)
     { key: 'schools', label: 'Schools and colleges', count: schools.length, heading: 'Schools and colleges, nearest first', note: 'Schools from official open data. A school nearby is not a place there: check admissions with the school and council.', items: fromPlaces(schools, (p) => p.detail) },
     { key: 'gps', label: 'GP surgeries', count: gps.length, heading: 'GP surgeries, nearest first', note: 'GP surgeries from NHS open data.', items: fromPlaces(gps, (p) => p.detail) },
     { key: 'dentists', label: 'Dentists', count: dentists.length, heading: 'Dental practices, nearest first', note: 'Dental practices from NHS open data.', items: fromPlaces(dentists, (p) => p.detail) },
+    { key: 'pharmacies', label: 'Pharmacies', count: pharmacies.length, heading: 'Pharmacies, nearest first', note: 'NHS community pharmacies from the NHS Consolidated Pharmaceutical List (Open Government Licence v3.0). Opening hours change: check with the pharmacy.', items: fromPlaces(pharmacies, (p) => p.detail) },
     { key: 'worship', label: 'Places of worship', count: worshipAll.length, heading: 'Places of worship, nearest first', note: 'From OpenStreetMap and faith directories, shown as listed. Homeverb does not assign denominations.', items: worshipAll.slice(0, SHOWN).map(({ p, miles, kind }) => ({ name: p.name, sub: [WORSHIP_LABEL[kind], p.detail].filter(Boolean).join(', '), miles, lat: p.lat, lng: p.lng })) },
     { key: 'stations', label: 'Stations', count: stations.length, heading: 'Stations, nearest first', note: 'Stations from official open data.', items: fromPlaces(stations, (p) => p.detail) },
     { key: 'gyms', label: 'Gyms', count: gyms.length, heading: 'Gyms, nearest first', all: { label: `See all gyms near ${name}`, href: `/gyms?q=${q}&radius=3` }, note: GYM_CREDIT, empty: `Gyms near ${name} are being added. England only, starting with the biggest towns and cities.`, items: gyms.slice(0, SHOWN).map(({ g, miles }) => ({ name: g.name, sub: [g.street, g.postcode].filter(Boolean).join(', '), miles, lat: Number(g.latitude), lng: Number(g.longitude), href: safeUrl(g.website) })) },

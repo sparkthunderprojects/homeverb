@@ -38,7 +38,7 @@ const SOURCES: [string, string][] = [
   ['Flood zones and warnings', 'Environment Agency'],
   ['Schools', 'DfE, Scottish and Welsh Governments'],
   ['Stations', 'Department for Transport (NaPTAN)'],
-  ['GPs, dentists and hospitals', 'NHS'],
+  ['GPs, dentists, pharmacies and hospitals', 'NHS'],
   ['Maps and places', 'OpenStreetMap contributors'],
 ];
 

@@ -29,7 +29,7 @@ const TILES: Record<BaseLayer, { url: string; attribution: string; className?: s
   },
 };
 
-type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'dentists' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths' | 'supermarkets' | 'flood' | 'listed' | 'conservation' | 'jobs';
+type Detail = 'crime' | 'noise' | 'air' | 'cycling' | 'stations' | 'schools' | 'gps' | 'hospitals' | 'dentists' | 'pharmacies' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths' | 'supermarkets' | 'flood' | 'listed' | 'conservation' | 'jobs';
 const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb: string; colour: string }[] }[] = [
   {
     title: 'Map details',
@@ -48,6 +48,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
       { id: 'gps', label: 'GP surgeries', blurb: 'NHS GP practices', colour: '#059669' },
       { id: 'hospitals', label: 'Hospitals', blurb: 'NHS and private hospital sites', colour: '#e11d48' },
       { id: 'dentists', label: 'Dentists', blurb: 'Dental practices, zoom in', colour: '#0e7490' },
+      { id: 'pharmacies', label: 'Pharmacies', blurb: 'NHS community pharmacies, zoom in', colour: '#16a34a' },
       { id: 'supermarkets', label: 'Supermarkets', blurb: 'From OpenStreetMap, zoom in', colour: '#0891b2' },
       { id: 'jobs', label: 'Jobs', blurb: 'Reed jobs by town', colour: '#7c3aed' },
     ],
@@ -73,7 +74,7 @@ const DETAIL_GROUPS: { title: string; items: { id: Detail; label: string; blurb:
     ],
   },
 ];
-const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, dentists: false, mosques: false, churches: false, hindu: false, sikh: false, jewish: false, buddhist: false, otherfaiths: false, supermarkets: false, flood: false, listed: false, conservation: false, jobs: false };
+const ALL_OFF: Record<Detail, boolean> = { crime: false, noise: false, air: false, cycling: false, stations: false, schools: false, gps: false, hospitals: false, dentists: false, pharmacies: false, mosques: false, churches: false, hindu: false, sikh: false, jewish: false, buddhist: false, otherfaiths: false, supermarkets: false, flood: false, listed: false, conservation: false, jobs: false };
 type PlaceKey = PlaceKind | 'supermarkets';
 const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: string; glyph: string }> = {
   stations: { colour: '#2563eb', minZoom: 11, label: 'Stations', glyph: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>' },
@@ -81,6 +82,7 @@ const PLACE_STYLE: Record<PlaceKey, { colour: string; minZoom: number; label: st
   gps: { colour: '#059669', minZoom: 13, label: 'GP surgeries', glyph: '<path d="M12 5v14M5 12h14"/>' },
   hospitals: { colour: '#e11d48', minZoom: 11, label: 'Hospitals', glyph: '<path d="M7 5v14M17 5v14M7 12h10"/>' },
   dentists: { colour: '#0e7490', minZoom: 13, label: 'Dentists', glyph: '<path d="M7 4c-2 0-3 2-3 4 0 3 2 4 2 8 0 2 1 4 2 4s1-3 4-3 3 3 4 3 2-2 2-4c0-4 2-5 2-8 0-2-1-4-3-4-2 0-3 1-5 1S9 4 7 4z"/>' },
+  pharmacies: { colour: '#16a34a', minZoom: 13, label: 'Pharmacies', glyph: '<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>' },
   mosques: { colour: '#047857', minZoom: 12, label: 'Mosques', glyph: '<path d="M4 21v-9a8 8 0 0 1 16 0v9"/><path d="M12 4V2M9 21v-5a3 3 0 0 1 6 0v5"/>' },
   churches: { colour: '#78350f', minZoom: 14, label: 'Churches', glyph: '<path d="M12 3v18M7 8h10"/>' },
   hindu: { colour: '#ea580c', minZoom: 12, label: 'Hindu temples', glyph: '<path d="M12 3l5 6H7zM6 21V9M18 21V9M4 21h16"/>' },
@@ -507,7 +509,7 @@ export default function LeafletMap({
       if (timer) clearTimeout(timer);
       ctl?.abort();
     };
-  }, [details.stations, details.schools, details.gps, details.hospitals, details.dentists, details.mosques, details.churches, details.hindu, details.sikh, details.jewish, details.buddhist, details.otherfaiths, details.supermarkets]);
+  }, [details.stations, details.schools, details.gps, details.hospitals, details.dentists, details.pharmacies, details.mosques, details.churches, details.hindu, details.sikh, details.jewish, details.buddhist, details.otherfaiths, details.supermarkets]);
 
   // Planning and risk: flood zones, listed buildings, conservation areas (planning.data.gov.uk)
   useEffect(() => {
