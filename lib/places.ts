@@ -3,7 +3,7 @@
 
 import { inspectionLink, schoolPath } from '@/lib/schools';
 
-export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths';
+export type PlaceKind = 'schools' | 'stations' | 'gps' | 'hospitals' | 'dentists' | 'pharmacies' | 'mosques' | 'churches' | 'hindu' | 'sikh' | 'jewish' | 'buddhist' | 'otherfaiths';
 
 /** Tradition tags as the MuslimsInBritain.org directory gives them. Shown as listed; Homeverb does not assign or check them. */
 export const MOSQUE_TRADITIONS: Record<string, string> = { Arab: 'Arabic mainstream', Deob: 'Deobandi', Brel: 'Bareilvi', Salf: 'Salafi', Shia: 'Shia', Sufi: 'Sufi', Maud: 'Maudoodi' };
@@ -89,6 +89,10 @@ function toPlace(kind: PlaceKind, r: any[]): Place {
     const [, , name, address, code] = r;
     const faith = kind === 'otherfaiths' ? (code === 'jain' ? 'Jain' : 'Baha\'i') : '';
     return { kind, lat, lng, name, sub: code || '', detail: [address, faith, ...denominationLabels(kind, code)].filter(Boolean).join(' · ') || FAITH_KINDS.find((f) => f.kind === kind)!.label.replace(/s$/, '') };
+  }
+  if (kind === 'pharmacies') {
+    const [, , name, address] = r;
+    return { kind, lat, lng, name, detail: address };
   }
   const [, , name, postcode] = r;
   return { kind, lat, lng, name, detail: postcode };
