@@ -9,6 +9,7 @@ import { getSectorRaw, toSales } from '@/lib/sold-store';
 import { gbp, niceDate, soldAddress } from '@/lib/sold-utils';
 import { SITE_URL } from '@/lib/site';
 import { haversineMiles } from '@/lib/property-utils';
+import { GYM_CREDIT, gymAddress, gymHost, safeUrl } from '@/lib/gym-utils';
 import { milesBetween, nearestPlaces, placesInBounds, walkMinutes } from '@/lib/places';
 import { pct, pctClass } from '@/lib/hpi-utils';
 import { lookupPostcodeWithFallback, nearbyPostcodes, splitPostcode } from '@/lib/postcodes';
@@ -48,13 +49,15 @@ export default async function PostcodeHub({ params }: { params: { pc: string } }
   const sb = createPublicClient();
   const d1 = 1 / 69, d1l = d1 / cos, d3 = 3 / 69, d3l = d3 / cos;
 
-  const [homesRes, soldRaw, agentsRes, convRes, hpiRes, council, bb, stations, schoolsAll, near] = await Promise.all([
+  const [homesRes, soldRaw, agentsRes, gymsRes, convRes, hpiRes, council, bb, stations, schoolsAll, near] = await Promise.all([
     sb.from('properties').select('id, listing_type, price, price_qualifier, title, address_line_1, town, postcode, bedrooms, property_type, latitude, longitude, agents:agency_id!inner(status)')
       .eq('market', 'residential').in('status', ['available', 'under_offer']).eq('agents.status', 'approved')
       .gte('latitude', lat - d1).lte('latitude', lat + d1).gte('longitude', lng - d1l).lte('longitude', lng + d1l).limit(80),
     getSectorRaw(s.out, s.inn[0]),
     sb.from('agency_directory_public').select('id, slug, name, street, city, postcode, latitude, longitude, category')
       .eq('category', 'Real estate agent').gte('latitude', lat - d3).lte('latitude', lat + d3).gte('longitude', lng - d3l).lte('longitude', lng + d3l).limit(200),
+    sb.from('gym_directory_public').select('id, slug, name, street, city, postcode, website, latitude, longitude')
+      .gte('latitude', lat - d3).lte('latitude', lat + d3).gte('longitude', lng - d3l).lte('longitude', lng + d3l).limit(100),
     sb.from('conveyancers_public').select('id, name, slug, town, postcode').ilike('postcode', `${out} %`).order('name').limit(12),
     here.laCode ? sb.from('hpi_latest').select('name, slug, average_price, change_12m').eq('code', here.laCode).maybeSingle() : Promise.resolve({ data: null as any }),
     here.laCode ? json<Record<string, { n: string; p: string; l: string[]; b: number[] }>>(`${SITE_URL}/council-tax/index.json`) : Promise.resolve(null),
@@ -70,6 +73,7 @@ export default async function PostcodeHub({ params }: { params: { pc: string } }
   const nSame = homes.filter((h) => h.same).length;
   const sales = (soldRaw ? toSales(soldRaw) : []).filter((x) => x.pc === pc);
   const agents = ((agentsRes.data || []) as any[]).map((a) => ({ ...a, miles: haversineMiles(lat, lng, Number(a.latitude), Number(a.longitude)) })).filter((a) => a.miles <= 3).sort((a, b) => a.miles - b.miles).slice(0, 8);
+  const gyms = ((gymsRes.data || []) as any[]).map((g) => ({ ...g, miles: haversineMiles(lat, lng, Number(g.latitude), Number(g.longitude)) })).filter((g) => g.miles <= 3).sort((a, b) => a.miles - b.miles).slice(0, 6);
   const convs = (convRes.data || []) as any[];
   const ct = council && here.laCode ? council[here.laCode] : null;
   const hp = hpiRes.data as { name: string; slug: string; average_price: number; change_12m: number | null } | null;
@@ -175,6 +179,25 @@ export default async function PostcodeHub({ params }: { params: { pc: string } }
                 <li className="flex justify-between"><span>Gigabit</span><b>{bv[2] ?? 0}%</b></li>
               </ul>
               <p className="mt-2 text-xs text-slate-500">Share of premises that can get each speed, from an Ofcom snapshot of September 2022. A single home can differ: use <a href="https://checker.ofcom.org.uk/" rel="noopener noreferrer" className="underline">Ofcom&apos;s checker</a>.</p>
+            </Card>
+          )}
+
+          {gyms.length > 0 && (
+            <Card title="Gyms nearby">
+              <p className="text-sm text-slate-600">The closest gyms within 3 miles.</p>
+              <ul className="mt-2 divide-y divide-slate-100 text-sm">
+                {gyms.map((g) => {
+                  const url = safeUrl(g.website);
+                  return (
+                    <li key={g.id} className="flex justify-between gap-3 py-1.5">
+                      <span>{url ? <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="font-medium text-teal-700 hover:underline">{g.name}</a> : <span className="font-medium">{g.name}</span>}<span className="block text-xs text-slate-500">{gymAddress(g)}</span></span>
+                      <span className="shrink-0 text-slate-500">{g.miles.toFixed(1)} mi</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-sm"><Link href={`/gyms?q=${q}&radius=3`} className="font-medium text-teal-700 hover:underline">See all gyms near {pc}</Link></p>
+              <p className="mt-1 text-xs text-slate-500">{GYM_CREDIT}</p>
             </Card>
           )}
 
