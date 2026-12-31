@@ -3,15 +3,12 @@
 import { SITE_URL } from '@/lib/site';
 
 export const STREET_START = Date.UTC(2026, 11, 31); // first batch: 31 Dec 2026
-// Streets added per day: 500 a day for the first 3 days, 2,000 a day for the next 7, then 5,000 a day.
-// If database reads or Cloudflare requests rise, lower these numbers and redeploy.
+// Streets added per day: a steady 500 a day, so Google is never given too much to crawl at once.
+// To change the pace, edit PER_DAY and redeploy.
+const PER_DAY = 500;
 export function streetsDueCount(now: Date): number {
   const day = Math.floor((now.getTime() - STREET_START) / 86400_000);
-  if (day < 0) return 0;
-  const first = Math.min(day + 1, 3) * 500;
-  const next = Math.max(0, Math.min(day + 1, 10) - 3) * 2000;
-  const rest = Math.max(0, day + 1 - 10) * 5000;
-  return first + next + rest;
+  return day < 0 ? 0 : (day + 1) * PER_DAY;
 }
 
 export async function streetsDue(now: Date): Promise<string[]> {
