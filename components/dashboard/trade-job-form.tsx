@@ -1,0 +1,87 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { NEEDED, TRADE_LIST, parseArea } from '@/lib/trade-list';
+
+const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#124E50] focus:ring-2 focus:ring-[#124E50]/20';
+const label = 'block text-[12.5px] font-semibold text-slate-700';
+
+/** Post a job for tradespeople on the Contractor profile to apply for. The address stays private until a tradesperson is chosen. */
+export function TradeJobForm() {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const area = parseArea(String(f.get('area') || ''));
+    if (!/^[A-Z]{1,2}[0-9][A-Z0-9]?$/.test(area.outcode)) { setErr('Enter the postcode or postcode district of the home, for example LS6 or LS6 2AB.'); return; }
+    setBusy(true); setErr('');
+    const { data, error } = await createSupabaseBrowserClient().schema('traderverb').rpc('agent_post_job', {
+      p_trade: String(f.get('trade')), p_title: String(f.get('title')), p_description: String(f.get('description')), p_outcode: area.outcode,
+      p_town: String(f.get('town') || ''), p_needed: String(f.get('needed')), p_address: String(f.get('address') || ''),
+    });
+    setBusy(false);
+    if (error) { setErr(error.message.length < 160 ? error.message : 'Could not post the job. Check each field and try again.'); return; }
+    (e.target as HTMLFormElement).reset();
+    router.push(`/dashboard/trade-jobs?job=${data}`);
+    router.refresh();
+  }
+  return (
+    <form onSubmit={submit} className="space-y-3.5 rounded-[3px] border border-slate-200 bg-white p-5">
+      <h2 className="text-[15px] font-bold text-slate-900">Post a job</h2>
+      <label className={label}>Trade
+        <select name="trade" required defaultValue="" className={`${field} mt-1.5 font-normal`}>
+          <option value="" disabled>Choose a trade</option>
+          {TRADE_LIST.map(([s, n]) => <option key={s} value={s}>{n}</option>)}
+        </select>
+      </label>
+      <label className={label}>Job title
+        <input name="title" required minLength={3} maxLength={100} placeholder="Leaking radiator valve" className={`${field} mt-1.5 font-normal`} />
+      </label>
+      <label className={label}>What needs doing
+        <textarea name="description" required minLength={10} maxLength={2000} rows={4} placeholder="Describe the work. Do not include tenant names or phone numbers." className={`${field} mt-1.5 font-normal`} />
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className={label}>Postcode
+          <input name="area" required maxLength={9} placeholder="LS6 2AB or LS6" className={`${field} mt-1.5 font-normal`} />
+        </label>
+        <label className={label}>Town (optional)
+          <input name="town" maxLength={80} placeholder="Leeds" className={`${field} mt-1.5 font-normal`} />
+        </label>
+      </div>
+      <label className={label}>When is it needed
+        <select name="needed" defaultValue="week" className={`${field} mt-1.5 font-normal`}>{Object.entries(NEEDED).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      </label>
+      <label className={label}>Full address (optional)
+        <input name="address" maxLength={300} placeholder="Only shown to the tradesperson you choose" className={`${field} mt-1.5 font-normal`} />
+      </label>
+      {err && <p role="alert" className="rounded-[3px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      <button disabled={busy} className="w-full rounded-[3px] bg-[#124E50] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{busy ? 'Posting…' : 'Post job'}</button>
+      <p className="text-xs text-slate-500">Only the trade, area and description are shown to tradespeople. The exact address is shared only with the one you choose.</p>
+    </form>
+  );
+}
+
+/** Choose a tradesperson (closing the job) or close it without choosing. */
+export function CloseJobButton({ jobId, traderId, text, alt }: { jobId: string; traderId?: string; text: string; alt?: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function go() {
+    if (!window.confirm(traderId ? 'Mark this tradesperson as chosen? The job will close and they will see the address.' : 'Close this job without choosing anyone?')) return;
+    setBusy(true); setErr('');
+    const { error } = await createSupabaseBrowserClient().schema('traderverb').rpc('agent_close_job', { p_job: jobId, p_chosen: traderId ?? null });
+    setBusy(false);
+    if (error) { setErr('Could not update the job.'); return; }
+    router.refresh();
+  }
+  return (
+    <>
+      <button type="button" onClick={go} disabled={busy} className={`rounded-[3px] px-3 py-2 text-[13px] font-semibold disabled:opacity-60 ${alt ? 'border border-slate-300 text-slate-700 hover:bg-slate-50' : 'border border-[#124E50] text-[#124E50] hover:bg-[#124E50]/5'}`}>{text}</button>
+      {err && <span className="text-xs text-red-700">{err}</span>}
+    </>
+  );
+}
