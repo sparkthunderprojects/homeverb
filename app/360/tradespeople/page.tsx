@@ -14,9 +14,9 @@ const content: ProductContent = {
   kicker: 'Homeverb 360 for tradespeople',
   title: 'Be on the list letting agents contact when repairs come in.',
   lead: 'Sign up at Traderverb and choose the contractor profile subscription. You are added to a list of tradespeople that letting agents can contact for repairs, maintenance and building work on the properties they manage.',
-  who: 'For plumbers, electricians, builders, decorators and other trades who take work from letting agents. Opens traderverb.com, our separate site for tradespeople.',
-  signup: 'https://traderverb.com/join',
-  login: 'https://traderverb.com/login',
+  who: 'For plumbers, electricians, builders, decorators and other trades who take work from letting agents. Opens traderverb.co.uk, our separate site for tradespeople.',
+  signup: 'https://traderverb.co.uk/join',
+  login: 'https://traderverb.co.uk/login',
   signupLabel: 'Join on Traderverb',
   features: [
     { title: 'On the list letting agents look through', text: 'When repairs, maintenance or building work is needed on a property they manage, letting agents can look through the list and contact a tradesperson.' },
@@ -25,13 +25,13 @@ const content: ProductContent = {
     { title: 'Your trade, in your own words', text: 'Your profile says what you do and where you work. We show what you tell us, and say that it is stated by you.' },
   ],
   steps: [
-    { title: 'Create a Traderverb account', text: 'Sign up on traderverb.com.' },
+    { title: 'Create a Traderverb account', text: 'Sign up on traderverb.co.uk.' },
     { title: 'Choose the contractor profile', text: 'Pick the contractor profile subscription.' },
     { title: 'Complete your profile', text: 'Say what you do and where you work.' },
     { title: 'Be on the list', text: 'Letting agents can find you and get in touch.' },
   ],
   note: 'The contractor profile subscription is set up and paid for on Traderverb.',
-  noteLink: { href: 'https://traderverb.com/terms', label: 'Traderverb terms' },
+  noteLink: { href: 'https://traderverb.co.uk/terms', label: 'Traderverb terms' },
   principlesTitle: 'How we treat tradespeople',
   principles: [
     { title: 'Agents contact you directly', text: 'Your contact details are shown to agents. We do not hold enquiries back, auto-assign jobs or sell them on.' },

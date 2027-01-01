@@ -8,7 +8,7 @@ const link = 'whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-
 export function ProNav() {
   return (
     <header className="sticky top-0 z-40 bg-[#0d3a3c] text-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 2xl:grid 2xl:grid-cols-[1fr_auto_1fr]">
         <Link href="/360" className="mr-3 flex shrink-0 items-center gap-3" aria-label="Homeverb 360">
           <HomeverbLogo tone="light" height={26} />
           <span className="shrink-0 rounded-md border border-white/30 px-2 py-0.5 text-sm font-semibold tracking-wide">360</span>
@@ -23,7 +23,7 @@ export function ProNav() {
           <Link href="/360/tradespeople" className={link}>Tradespeople</Link>
           <Link href="/360/help" className={link}>Help centre</Link>
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2 2xl:justify-self-end">
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-[#0d3a3c] transition hover:bg-teal-50 [&::-webkit-details-marker]:hidden">
               Sign in <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
@@ -35,7 +35,7 @@ export function ProNav() {
           </details>
         </div>
       </div>
-      <nav className="flex overflow-x-auto border-t border-white/10 2xl:hidden" aria-label="Homeverb 360 sections">
+      <nav className="flex overflow-x-auto border-t border-white/10 2xl:hidden [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto" aria-label="Homeverb 360 sections">
         {[['/360/agents', 'Estate agents'], ['/360/lettings', 'Letting agents'], ['/360/commercial', 'Commercial'], ['/360/housebuilders', 'Housebuilders'], ['/360/brokers', 'Mortgage brokers'], ['/360/conveyancers', 'Conveyancers'], ['/360/tradespeople', 'Tradespeople'], ['/360/help', 'Help centre']].map(([h, l]) => (
           <Link key={h} href={h} className="shrink-0 whitespace-nowrap px-4 py-2.5 text-center text-sm font-medium text-white/85">{l}</Link>
         ))}
