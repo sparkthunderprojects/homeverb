@@ -41,7 +41,7 @@ export default async function RepairsPage() {
                     <li key={k.id} className="text-[13px] text-slate-700">
                       <p className="font-semibold text-slate-900">{k.label}</p>
                       <p className="mt-0.5 text-slate-500">{k.reports} {k.reports === 1 ? 'report' : 'reports'} · made {day(k.created_at)}</p>
-                      <div className="mt-2"><LinkActions id={k.id} url={`https://homeverb.co.uk/report/${k.token}`} /></div>
+                      <div className="mt-2"><LinkActions id={k.id} url={`https://homeverb.co.uk/repair/${k.token}`} /></div>
                     </li>
                   ))}
                 </ul>
