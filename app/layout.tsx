@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import { CompareProvider } from '@/components/property/compare-provider';
 import { SavedProvider } from '@/components/property/saved-provider';
 import { SavedDrawer } from '@/components/property/saved-drawer';
+import { AnalyticsLoader } from '@/components/analytics/analytics-loader';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -24,6 +25,7 @@ export default function RootLayout({
         <SavedProvider>
           <CompareProvider>{children}</CompareProvider>
           <SavedDrawer />
+          <AnalyticsLoader />
         </SavedProvider>
       </body>
     </html>

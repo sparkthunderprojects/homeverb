@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { AdminNav } from '@/components/layout/admin-nav';
 import { HeroBannerManager } from '@/components/admin/hero-banner-manager';
+import { AnalyticsManager } from '@/components/admin/analytics-manager';
 
 export default async function AdminSettingsPage() {
   const supabase = await createSupabaseServerClient();
@@ -27,6 +28,8 @@ export default async function AdminSettingsPage() {
     .eq('key', 'hero_banner_url')
     .maybeSingle();
 
+  const { data: gaSetting } = await supabase.from('site_settings').select('value').eq('key', 'analytics_id').maybeSingle();
+
   const currentBannerUrl = bannerSetting?.value || null;
   const bannerUpdatedAt = bannerSetting?.updated_at || null;
 
@@ -46,6 +49,7 @@ export default async function AdminSettingsPage() {
           currentBannerUrl={currentBannerUrl}
           bannerUpdatedAt={bannerUpdatedAt}
         />
+        <AnalyticsManager currentId={gaSetting?.value ?? null} />
       </div>
     </div>
   );
