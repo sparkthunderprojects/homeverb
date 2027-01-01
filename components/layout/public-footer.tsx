@@ -96,6 +96,7 @@ export function PublicFooter() {
   const link = 'text-slate-300 transition hover:text-white hover:underline underline-offset-2';
   return (
     <footer className="mt-16 bg-[#0d3a3c] text-slate-300 print:hidden">
+      <NetworkStrip />
       {/* top band: brand + app badges */}
       <div className="border-b border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
@@ -103,7 +104,6 @@ export function PublicFooter() {
             <Link href="/" aria-label="Homeverb home"><HomeverbLogo tone="light" height={34} /></Link>
             <p className="mt-3 text-sm text-slate-300">Property search, estate agents, sold prices and area price trends in one place.</p>
           </div>
-          <NetworkStrip />
           <div>
             <p className="mb-2.5 text-sm font-semibold text-white">Get the Homeverb app</p>
             <AppBadges />

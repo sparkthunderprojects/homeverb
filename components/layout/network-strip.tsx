@@ -1,17 +1,27 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
+import { HomeverbLogo } from '@/components/brand/logo';
 
-/** "Also from the same team" tile in the footer: Roomverb, with a link to the Our sites page. Logo sits on a white tile so it reads on the dark footer. */
+/** Full-width "Our sites" band at the top of the footer: one white logo tile per live site, so each logo reads on the dark footer. */
 export function NetworkStrip() {
+  const tile = 'flex h-20 items-center justify-center bg-white px-5 transition hover:shadow-lg';
   return (
-    <div className="flex items-center gap-4 border border-white/20 bg-white/5 px-4 py-3" style={{ borderRadius: 6 }}>
-      <a href="https://roomverb.co.uk" target="_blank" rel="noopener" className="flex shrink-0 items-center bg-white px-3 py-2" style={{ borderRadius: 5 }} aria-label="Roomverb: rooms to rent and flatshares">
-        <img src="/brand/roomverb-logo.png" alt="Roomverb" height={34} width={122} style={{ height: 34, width: 'auto' }} loading="lazy" />
-      </a>
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Also from our team</p>
-        <p className="text-sm text-white">Rooms to rent and flatshares across the UK</p>
-        <Link href="/our-sites" className="text-xs text-slate-300 underline-offset-2 hover:text-white hover:underline">See all our sites</Link>
+    <div className="border-b border-white/10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-base font-semibold text-white">Our sites</p>
+          <p className="text-sm text-slate-400">Independent UK-built websites · <Link href="/our-sites" className="underline-offset-2 hover:text-white hover:underline">See all our sites</Link></p>
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+          <div>
+            <Link href="/" className={tile} style={{ borderRadius: 8 }} aria-label="Homeverb: property search and sold prices"><HomeverbLogo height={30} /></Link>
+            <p className="mt-2 text-center text-xs text-slate-400">Property search and sold prices</p>
+          </div>
+          <div>
+            <a href="https://roomverb.co.uk" target="_blank" rel="noopener" className={tile} style={{ borderRadius: 8 }} aria-label="Roomverb: rooms to rent and flatshares"><img src="/brand/roomverb-logo.png" alt="Roomverb" height={44} width={158} style={{ height: 44, width: 'auto' }} loading="lazy" /></a>
+            <p className="mt-2 text-center text-xs text-slate-400">Rooms and flatshares</p>
+          </div>
+        </div>
       </div>
     </div>
   );
