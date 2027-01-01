@@ -24,6 +24,11 @@ export type ProductContent = {
   stepsTitle?: string;
   form?: { title: string; text: string; node: ReactNode };
   secondary?: { href: string; label: string };
+  /** Replaces the default promises band (for businesses the agent wording does not fit). */
+  principles?: { title: string; text: string }[];
+  principlesTitle?: string;
+  noteLink?: { href: string; label: string };
+  ctaText?: string;
   /** Optional picture for the top of the page. The page switches to a light hero with dark text. */
   /** A full-width picture across the top; the heading, buttons and preview sit under it on white. */
   topBanner?: { src: string; bg: string; position?: string; fit?: 'contain'; width?: number; height?: number };
@@ -102,7 +107,7 @@ export function ProductPage({ c }: { c: ProductContent }) {
               </li>
             ))}
           </ol>
-          {c.note && <p className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600">{c.note} <Link href="/terms/professionals" className="font-semibold text-teal-700 underline-offset-4 hover:underline">Terms for agents and brokers</Link></p>}
+          {c.note && <p className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600">{c.note} <Link href={c.noteLink?.href || '/terms/professionals'} className="font-semibold text-teal-700 underline-offset-4 hover:underline">{c.noteLink?.label || 'Terms for agents and brokers'}</Link></p>}
         </div>
       </section>
 
@@ -114,13 +119,13 @@ export function ProductPage({ c }: { c: ProductContent }) {
         </section>
       )}
 
-      <ProPrinciples />
+      <ProPrinciples items={c.principles} title={c.principlesTitle} />
 
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-[#0d3a3c] px-8 py-10 text-white">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">{c.form ? 'Not for you?' : 'Ready to start?'}</h2>
-            <p className="mt-1 text-slate-300">{c.form ? 'See the other Homeverb 360 accounts.' : 'Create an account and go live once your business is approved.'}</p>
+            <p className="mt-1 text-slate-300">{c.form ? 'See the other Homeverb 360 accounts.' : (c.ctaText || 'Create an account and go live once your business is approved.')}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {!c.form && <Link href={c.signup} className="rounded-lg bg-white px-5 py-3 text-[15px] font-semibold text-[#0d3a3c] hover:bg-teal-50">{c.signupLabel}</Link>}

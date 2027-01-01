@@ -84,6 +84,7 @@ const COLUMNS: Col[] = [
       ['For commercial agents', '/360/commercial'],
       ['For housebuilders', '/360/housebuilders'],
       ['For mortgage brokers', '/360/brokers'],
+      ['For tradespeople', '/360/tradespeople'],
       ['Broker plans', '/for-brokers'],
       ['Terms for agents and brokers', '/terms/professionals'],
       ['Schools: manage your page', '/for-schools'],

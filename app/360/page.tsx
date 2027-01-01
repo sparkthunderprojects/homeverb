@@ -28,6 +28,7 @@ const PATHS = [
   { href: '/360/commercial', title: 'Commercial agents', text: 'Offices, retail and industrial priced per sq ft.', points: ['Commercial search by use and size', 'Its own agent search', 'Same workspace as residential'], soon: false },
   { href: '/360/brokers', title: 'Mortgage brokers', text: 'A profile checked against the FCA Register, and enquiries from buyers who choose you.', points: ['Leads, cases and appointments', 'Referrals from agents who pick you', 'Reply time on your profile'], soon: false },
   { href: '/360/conveyancers', title: 'Conveyancers', text: 'Your firm is probably already listed. Claim the page and keep it accurate.', points: ['Your services and areas', 'The contact details you choose', 'Seen beside homes near you'], soon: false },
+  { href: '/360/tradespeople', title: 'Tradespeople', text: 'Be on the list letting agents contact for repairs, maintenance and building work.', points: ['Contractor profile subscription', 'Joined on Traderverb', 'Agents choose who to contact'] },
   { href: '/360/housebuilders', title: 'Housebuilders', text: 'New-homes developments and plots. Join the waiting list.', points: ['Developments and plots'], soon: true },
 ];
 

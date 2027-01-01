@@ -5,14 +5,14 @@ const ITEMS = [
 ];
 
 /** The promises shown on every 360 page. */
-export function ProPrinciples() {
+export function ProPrinciples({ items = ITEMS, title = 'How we treat professionals' }: { items?: { title: string; text: string }[]; title?: string }) {
   return (
     <section className="bg-[#0d3a3c] text-white" aria-labelledby="principles">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <h2 id="principles" className="text-3xl font-semibold tracking-tight">How we treat professionals</h2>
+        <h2 id="principles" className="text-3xl font-semibold tracking-tight">{title}</h2>
         <p className="mt-3 max-w-2xl text-lg text-slate-300">Written down, so you can hold us to it.</p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {ITEMS.map((i) => (
+          {items.map((i) => (
             <div key={i.title} className="rounded-2xl border border-white/15 bg-white/[0.06] p-6">
               <h3 className="text-lg font-semibold">{i.title}</h3>
               <p className="mt-2 leading-relaxed text-slate-300">{i.text}</p>
