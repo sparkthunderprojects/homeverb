@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { TRADERVERB_URL, tradeLabel } from '@/lib/trade-list';
 
 export type TraderRow = {
@@ -15,7 +16,7 @@ export function TraderCard({ t, extra, children }: { t: TraderRow; extra?: React
   return (
     <article className="flex flex-col rounded-[3px] border border-slate-200 bg-white p-5">
       <h3 className="text-[17px] font-semibold text-slate-900">
-        {t.business_name}
+        <Link href={`/dashboard/tradespeople/${t.slug}`} className="hover:underline">{t.business_name}</Link>
         {t.featured && <span className="ml-2 rounded-[3px] border border-[#124E50] px-1.5 py-px align-middle text-[11px] font-bold text-[#124E50]">Paid listing</span>}
       </h3>
       <p className="mt-0.5 text-[13px] text-slate-600">{[t.town, trades.join(', ')].filter(Boolean).join(' · ')}</p>
@@ -30,6 +31,7 @@ export function TraderCard({ t, extra, children }: { t: TraderRow; extra?: React
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         <a href={`tel:${t.phone.replace(/[^+\d]/g, '')}`} className={btnMain}>Call {t.phone}</a>
         <a href={`mailto:${t.email}`} className={btnAlt}>Email</a>
+        <Link href={`/dashboard/tradespeople/${t.slug}`} className={btnAlt}>View profile</Link>
         <a href={`${TRADERVERB_URL}/traders/${t.slug}`} target="_blank" rel="noopener noreferrer" className={btnAlt}>View on Traderverb</a>
         {children}
       </div>
