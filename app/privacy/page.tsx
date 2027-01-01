@@ -100,7 +100,7 @@ export default function Privacy() {
       <p>Homeverb is for adults who can enter into a property transaction. It is not aimed at children, and we do not knowingly collect their information. If you think a child has given us personal information, contact us and we will delete it.</p>
 
       <h2>Cookies and device storage</h2>
-      <p>Our <Link href="/cookies">cookies page</Link> lists exactly what the site stores on your device.</p>
+      <p>Our <Link href="/cookies">cookies page</Link> lists exactly what the site stores on your device. We use Google Analytics for visitor statistics only, and you can opt out on that page at any time.</p>
 
       <h2>Changes to this policy</h2>
       <p>We will update this page when we change how we use personal information, and change the date at the top. If a change is significant we will tell signed-in users and people who receive our alerts.</p>

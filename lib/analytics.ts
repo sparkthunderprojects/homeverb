@@ -4,5 +4,5 @@ export function parseAnalyticsId(input: string): string | null {
   return m ? m[1] : null;
 }
 export const ANALYTICS_KEY = 'analytics_id';
-export const CONSENT_KEY = 'hv_analytics_consent';
-export const CONSENT_EVENT = 'hv-analytics-consent';
+/** Set to '1' on a visitor's device when they opt out of analytics on the Cookies page. */
+export const OPTOUT_KEY = 'hv_analytics_optout';
