@@ -24,7 +24,7 @@ export default function OurSites() {
       <header className="bg-[#0d3a3c] text-white">
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 lg:px-12">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7fb3ae]">Our sites</p>
-          <h1 className="mt-3 max-w-3xl text-[44px] font-bold leading-[1.1]">Independent websites built in the UK</h1>
+          <h1 className="mt-3 max-w-4xl text-[44px] font-bold leading-[1.1]">Independent websites built in the UK</h1>
           <p className="mt-3.5 max-w-2xl text-[17px] text-slate-300">Each site does one job well, with its own data, its own sources and its own team behind it.</p>
           <dl className="mt-8 flex gap-[46px]">
             <div><dt className="sr-only">Live sites</dt><dd className="text-[26px] font-bold">{SITES.length}</dd><p className="text-[12.5px] text-slate-400">live sites</p></div>
