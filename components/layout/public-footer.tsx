@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
 import { HomeverbLogo } from '@/components/brand/logo';
 import { AppBadges } from '@/components/layout/app-badges';
+import { NetworkStrip } from '@/components/layout/network-strip';
 
 type Col = { title: string; links: [string, string][] };
 
@@ -68,6 +69,8 @@ const COLUMNS: Col[] = [
       ['Property guides', '/guides'],
       ['Area guides', '/place'],
       ['About Homeverb', '/about'],
+      ['Our sites', '/our-sites'],
+      ['Press and logos', '/press'],
       ['How Homeverb works', '/how-homeverb-works'],
       ['Estate agent directory', '/estate-agents'],
     ],
@@ -100,6 +103,7 @@ export function PublicFooter() {
             <Link href="/" aria-label="Homeverb home"><HomeverbLogo tone="light" height={34} /></Link>
             <p className="mt-3 text-sm text-slate-300">Property search, estate agents, sold prices and area price trends in one place.</p>
           </div>
+          <NetworkStrip />
           <div>
             <p className="mb-2.5 text-sm font-semibold text-white">Get the Homeverb app</p>
             <AppBadges />
