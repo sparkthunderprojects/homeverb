@@ -22,11 +22,11 @@ export function NetworkStrip() {
             <p className="mt-2 text-center text-xs text-slate-400">Rooms and flatshares</p>
           </div>
           <div>
-            <div className={tile} style={{ borderRadius: 8 }} role="img" aria-label="Traderverb, coming soon" title="Coming soon"><img src="/brand/traderverb-logo.png" alt="" height={44} width={151} style={{ height: 44, width: 'auto' }} loading="lazy" /></div>
+            <div className={tile} style={{ borderRadius: 8 }} role="img" aria-label="Traderverb, coming soon" title="Coming soon"><img src="/brand/traderverb-logo.png" alt="" height={56} width={310} style={{ height: 56, width: 'auto' }} loading="lazy" /></div>
             <p className="mt-2 text-center text-xs text-slate-400">Coming soon</p>
           </div>
           <div>
-            <div className={tile} style={{ borderRadius: 8 }} role="img" aria-label="Stayfect, coming soon" title="Coming soon"><img src="/brand/stayfect-logo.png" alt="" height={44} width={190} style={{ height: 44, width: 'auto' }} loading="lazy" /></div>
+            <div className={tile} style={{ borderRadius: 8 }} role="img" aria-label="Stayfect, coming soon" title="Coming soon"><img src="/brand/stayfect-logo.png" alt="" height={50} width={216} style={{ height: 50, width: 'auto' }} loading="lazy" /></div>
             <p className="mt-2 text-center text-xs text-slate-400">Coming soon</p>
           </div>
         </div>
