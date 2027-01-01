@@ -32,6 +32,9 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
   const { data: jobData, error } = await tv.rpc('agent_my_jobs');
   const jobs = (jobData || []) as Job[];
   const current = jobs.find((j) => j.id === searchParams.job) ?? jobs[0];
+  const { data: propData } = jobs.length ? await tv.rpc('job_properties', { p_jobs: jobs.map((j) => j.id) }) : { data: [] };
+  const props = new Map(((propData || []) as { id: string; properties: number }[]).map((r) => [r.id, r.properties]));
+  const count = current ? props.get(current.id) ?? 1 : 1;
   const { data: appData } = current ? await tv.rpc('agent_job_applicants', { p_job: current.id }) : { data: [] };
   const applicants = (appData || []) as Applicant[];
 
@@ -72,12 +75,12 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-bold text-slate-900">{current.title}</h2>
-                    <p className="mt-1 text-[13px] text-slate-600">{tradeLabel(current.trade_slug)} · {current.outcode}{current.town ? `, ${current.town}` : ''} · {NEEDED[current.needed]} · posted {day(current.created_at)} · {current.applicants} applied, shown in the order they arrived</p>
+                    <p className="mt-1 text-[13px] text-slate-600">{tradeLabel(current.trade_slug)} · {current.outcode}{current.town ? `, ${current.town}` : ''}{count > 1 ? ` · ${count} properties` : ''} · {NEEDED[current.needed]} · posted {day(current.created_at)} · {current.applicants} applied, shown in the order they arrived</p>
                   </div>
                   {current.status === 'open' && <CloseJobButton jobId={current.id} text="Close without choosing" alt />}
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{current.description}</p>
-                {current.address && <p className="mt-2 text-[13px] text-slate-500">Address (private): {current.address}</p>}
+                {current.address && <p className="mt-2 whitespace-pre-line text-[13px] text-slate-500">{count > 1 ? 'Addresses (private):\n' : 'Address (private): '}{current.address}</p>}
                 {current.status === 'closed' && <p className="mt-3 text-sm font-semibold text-slate-600">This job is closed{current.chosen_trader ? `. You chose ${current.chosen_name || 'a tradesperson'}.` : ' without choosing anyone.'}{current.completed_at ? ` Completed, confirmed ${day(current.completed_at)}.` : ''}</p>}
                 {current.status === 'closed' && current.chosen_trader && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -92,7 +95,7 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
                     <TraderCard key={a.trader_id} t={a} extra={
                       <div className="mt-3 rounded-[3px] bg-slate-50 p-3 text-[13.5px] text-slate-700">
                         <p className="whitespace-pre-line">{a.message}</p>
-                        <p className="mt-1.5 text-[13px] font-bold text-[#124E50]">{a.price_pence ? `Price offered: ${gbp(a.price_pence)}` : 'No price given'}</p>
+                        <p className="mt-1.5 text-[13px] font-bold text-[#124E50]">{a.price_pence ? (count > 1 ? `Price offered: ${gbp(a.price_pence)} per property, about ${gbp(a.price_pence * count)} for all ${count}` : `Price offered: ${gbp(a.price_pence)}`) : 'No price given'}</p>
                       </div>
                     }>
                       {current.status === 'open' && <span className="ml-auto"><CloseJobButton jobId={current.id} traderId={a.trader_id} text="Mark as chosen" /></span>}

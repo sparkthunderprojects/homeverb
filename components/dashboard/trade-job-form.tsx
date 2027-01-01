@@ -14,20 +14,25 @@ export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [batch, setBatch] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const area = parseArea(String(f.get('area') || ''));
     if (!/^[A-Z]{1,2}[0-9][A-Z0-9]?$/.test(area.outcode)) { setErr('Enter the postcode or postcode district of the home, for example LS6 or LS6 2AB.'); return; }
     setBusy(true); setErr('');
-    const { data, error } = await createSupabaseBrowserClient().schema('traderverb').rpc('agent_post_job', {
+    const common = {
       p_trade: String(f.get('trade')), p_title: String(f.get('title')), p_description: String(f.get('description')), p_outcode: area.outcode,
-      p_town: String(f.get('town') || ''), p_needed: String(f.get('needed')), p_address: String(f.get('address') || ''),
-      p_invite: prefill.inviteId ?? null,
-    });
+      p_town: String(f.get('town') || ''), p_needed: String(f.get('needed')), p_invite: prefill.inviteId ?? null,
+    };
+    const sb = createSupabaseBrowserClient().schema('traderverb');
+    const { data, error } = batch
+      ? await sb.rpc('agent_post_batch', { ...common, p_addresses: String(f.get('addresses') || '') })
+      : await sb.rpc('agent_post_job', { ...common, p_address: String(f.get('address') || '') });
     setBusy(false);
     if (error) { setErr(error.message.length < 160 ? error.message : 'Could not post the job. Check each field and try again.'); return; }
     (e.target as HTMLFormElement).reset();
+    setBatch(false);
     router.push(`/dashboard/trade-jobs?job=${data}`);
     router.refresh();
   }
@@ -58,11 +63,22 @@ export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
       <label className={label}>When is it needed
         <select name="needed" defaultValue="week" className={`${field} mt-1.5 font-normal`}>{Object.entries(NEEDED).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </label>
-      <label className={label}>Full address (optional)
-        <input name="address" maxLength={300} placeholder="Only shown to the tradesperson you choose" className={`${field} mt-1.5 font-normal`} />
+      <label className="flex items-start gap-2 text-[13px] text-slate-700">
+        <input type="checkbox" checked={batch} onChange={(e) => setBatch(e.target.checked)} className="mt-0.5" />
+        <span><b>This covers several properties</b>, such as annual gas safety checks. Tradespeople quote a price per property.</span>
       </label>
+      {batch ? (
+        <label className={label}>Addresses, one per line (2 to 200)
+          <textarea name="addresses" required rows={6} maxLength={20000} placeholder={'Flat 1, 12 Acre Road\nFlat 2, 12 Acre Road'} className={`${field} mt-1.5 font-normal`} />
+          <span className="mt-1 block text-[12px] font-normal text-slate-500">Use the postcode of the main area above. The list is shown only to the tradesperson you choose.</span>
+        </label>
+      ) : (
+        <label className={label}>Full address (optional)
+          <input name="address" maxLength={300} placeholder="Only shown to the tradesperson you choose" className={`${field} mt-1.5 font-normal`} />
+        </label>
+      )}
       {err && <p role="alert" className="rounded-[3px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">{err}</p>}
-      <button disabled={busy} className="w-full rounded-[3px] bg-[#124E50] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{busy ? 'Posting…' : prefill.inviteId ? 'Send job' : 'Post job'}</button>
+      <button disabled={busy} className="w-full rounded-[3px] bg-[#124E50] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{busy ? 'Posting…' : prefill.inviteId ? 'Send job' : batch ? 'Post batch' : 'Post job'}</button>
       <p className="text-xs text-slate-500">Only the trade, area and description are shown to tradespeople. The exact address is shared only with the one you choose.</p>
     </form>
   );
