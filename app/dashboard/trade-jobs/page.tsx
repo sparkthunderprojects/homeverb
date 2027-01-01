@@ -6,6 +6,7 @@ import { AgentNav } from '@/components/layout/agent-nav';
 import { TraderCard, type TraderRow } from '@/components/dashboard/trader-card';
 import { CloseJobButton, CompleteJobButton, TradeJobForm, type JobPrefill } from '@/components/dashboard/trade-job-form';
 import { NEEDED, TRADE_LIST, tradeLabel } from '@/lib/trade-list';
+import { tradeForKind } from '@/lib/repairs';
 
 export const metadata = { title: 'Jobs for tradespeople', robots: { index: false } };
 
@@ -15,7 +16,7 @@ type Applicant = TraderRow & { trader_id: string; message: string; price_pence: 
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const gbp = (p: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100);
 
-export default async function TradeJobsPage({ searchParams }: { searchParams: { job?: string; invite?: string; name?: string; trade?: string; area?: string; town?: string } }) {
+export default async function TradeJobsPage({ searchParams }: { searchParams: { report?: string; job?: string; invite?: string; name?: string; trade?: string; area?: string; town?: string } }) {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/dashboard/login');
@@ -29,6 +30,14 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
     area: (searchParams.area || '').slice(0, 9), town: (searchParams.town || '').slice(0, 80),
   } : {};
   const tv = supabase.schema('traderverb');
+  if (uuid.test(searchParams.report || '') && !prefill.inviteId) {
+    const { data: rr } = await tv.rpc('agent_repair_reports');
+    const rep = ((rr || []) as { id: string; label: string; outcode: string; category: string; description: string; status: string }[]).find((x) => x.id === searchParams.report && x.status === 'new');
+    if (rep) {
+      const trade = tradeForKind(rep.category);
+      Object.assign(prefill, { reportId: rep.id, trade, area: rep.outcode, title: rep.category === 'Something else' ? 'Repair needed' : rep.category, description: rep.description, address: rep.label });
+    }
+  }
   const { data: jobData, error } = await tv.rpc('agent_my_jobs');
   const jobs = (jobData || []) as Job[];
   const current = jobs.find((j) => j.id === searchParams.job) ?? jobs[0];
@@ -48,7 +57,7 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
 
         <div className="grid items-start gap-5 lg:grid-cols-[380px_1fr]">
           <div className="space-y-5">
-            <TradeJobForm key={prefill.inviteId ?? 'open'} prefill={prefill} />
+            <TradeJobForm key={prefill.reportId ?? prefill.inviteId ?? 'open'} prefill={prefill} />
             {jobs.length > 0 && (
               <div>
                 <h2 className="mb-2 text-[15px] font-bold text-slate-900">Your jobs</h2>

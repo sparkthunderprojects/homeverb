@@ -9,7 +9,7 @@ const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2.5
 const label = 'block text-[12.5px] font-semibold text-slate-700';
 
 /** Post a job for tradespeople on the Contractor profile to apply for. The address stays private until a tradesperson is chosen. */
-export type JobPrefill = { inviteId?: string; inviteName?: string; trade?: string; area?: string; town?: string };
+export type JobPrefill = { inviteId?: string; inviteName?: string; trade?: string; area?: string; town?: string; title?: string; description?: string; address?: string; reportId?: string };
 export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -29,6 +29,7 @@ export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
     const { data, error } = batch
       ? await sb.rpc('agent_post_batch', { ...common, p_addresses: String(f.get('addresses') || '') })
       : await sb.rpc('agent_post_job', { ...common, p_address: String(f.get('address') || '') });
+    if (!error && prefill.reportId) await sb.rpc('agent_repair_set', { p_report: prefill.reportId, p_status: 'sent', p_job: data });
     setBusy(false);
     if (error) { setErr(error.message.length < 160 ? error.message : 'Could not post the job. Check each field and try again.'); return; }
     (e.target as HTMLFormElement).reset();
@@ -39,6 +40,7 @@ export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
   return (
     <form onSubmit={submit} className="space-y-3.5 rounded-[3px] border border-slate-200 bg-white p-5">
       <h2 className="text-[15px] font-bold text-slate-900">{prefill.inviteId ? 'Send a job to one tradesperson' : 'Post a job'}</h2>
+      {prefill.reportId && <p className="rounded-[3px] bg-slate-50 p-3 text-[13px] text-slate-700">From a tenant report. Check the wording first. Tenant names and phone numbers are not included.</p>}
       {prefill.inviteId && <p className="rounded-[3px] bg-emerald-50 p-3 text-[13px] text-emerald-900">This job goes only to <b>{prefill.inviteName || 'this tradesperson'}</b>. Nobody else can see it. <a href="/dashboard/trade-jobs" className="font-semibold underline underline-offset-4">Post to everyone instead</a></p>}
       <label className={label}>Trade
         <select name="trade" required defaultValue={prefill.trade ?? ''} key={prefill.trade} className={`${field} mt-1.5 font-normal`}>
@@ -47,10 +49,10 @@ export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
         </select>
       </label>
       <label className={label}>Job title
-        <input name="title" required minLength={3} maxLength={100} placeholder="Leaking radiator valve" className={`${field} mt-1.5 font-normal`} />
+        <input name="title" required minLength={3} maxLength={100} defaultValue={prefill.title} placeholder="Leaking radiator valve" className={`${field} mt-1.5 font-normal`} />
       </label>
       <label className={label}>What needs doing
-        <textarea name="description" required minLength={10} maxLength={2000} rows={4} placeholder="Describe the work. Do not include tenant names or phone numbers." className={`${field} mt-1.5 font-normal`} />
+        <textarea name="description" required minLength={10} maxLength={2000} rows={4} defaultValue={prefill.description} placeholder="Describe the work. Do not include tenant names or phone numbers." className={`${field} mt-1.5 font-normal`} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className={label}>Postcode
@@ -74,7 +76,7 @@ export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
         </label>
       ) : (
         <label className={label}>Full address (optional)
-          <input name="address" maxLength={300} placeholder="Only shown to the tradesperson you choose" className={`${field} mt-1.5 font-normal`} />
+          <input name="address" maxLength={300} defaultValue={prefill.address} placeholder="Only shown to the tradesperson you choose" className={`${field} mt-1.5 font-normal`} />
         </label>
       )}
       {err && <p role="alert" className="rounded-[3px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">{err}</p>}
