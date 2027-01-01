@@ -9,7 +9,7 @@ export const metadata = { title: 'Find a tradesperson', robots: { index: false }
 
 const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#124E50] focus:ring-2 focus:ring-[#124E50]/20';
 
-export default async function TradespeoplePage({ searchParams }: { searchParams: { trade?: string; area?: string; insured?: string } }) {
+export default async function TradespeoplePage({ searchParams }: { searchParams: { trade?: string; area?: string; insured?: string; regulars?: string } }) {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/dashboard/login');
@@ -20,9 +20,10 @@ export default async function TradespeoplePage({ searchParams }: { searchParams:
   const areaText = (searchParams.area || '').slice(0, 80);
   const { outcode, town } = parseArea(areaText);
   const insured = searchParams.insured === '1';
-  const { data, error } = await supabase.schema('traderverb').rpc('agent_search_traders', { p_trade: trade || null, p_outcode: outcode || null, p_town: town || null, p_insured: insured });
+  const regulars = searchParams.regulars === '1';
+  const { data, error } = await supabase.schema('traderverb').rpc('agent_search_traders', { p_trade: trade || null, p_outcode: outcode || null, p_town: town || null, p_insured: insured, p_regulars: regulars });
   const rows = (data || []) as TraderRow[];
-  const searched = Boolean(trade || areaText || insured);
+  const searched = Boolean(trade || areaText || insured || regulars);
   const what = [trade ? tradeLabel(trade).toLowerCase() : 'tradespeople', areaText ? `covering ${outcode || town}` : ''].filter(Boolean).join(' ');
 
   return (
@@ -32,7 +33,7 @@ export default async function TradespeoplePage({ searchParams }: { searchParams:
         <h1 className="ag-display text-4xl font-semibold text-slate-900">Find a tradesperson</h1>
         <p className="mt-2 mb-6 max-w-2xl text-sm leading-relaxed text-slate-600">Tradespeople who have joined Traderverb and chosen the Contractor profile. Search by trade and area, then contact them directly for repairs, maintenance and building work on the homes you manage. Or <a className="font-semibold text-[#124E50] underline underline-offset-4" href="/dashboard/trade-jobs">post a job</a> and let them apply.</p>
 
-        <form method="get" className="grid gap-3 rounded-[3px] border border-slate-200 bg-white p-4 sm:grid-cols-[1.2fr_1.2fr_auto_auto] sm:items-end">
+        <form method="get" className="grid gap-3 rounded-[3px] border border-slate-200 bg-white p-4 sm:grid-cols-[1.2fr_1.2fr_auto_auto_auto] sm:items-end">
           <label className="block text-[12.5px] font-semibold text-slate-700">Trade
             <select name="trade" defaultValue={trade} className={`${field} mt-1.5 font-normal`}>
               <option value="">Any trade</option>
@@ -43,6 +44,7 @@ export default async function TradespeoplePage({ searchParams }: { searchParams:
             <input name="area" defaultValue={areaText} placeholder="LS6, or Leeds" maxLength={80} className={`${field} mt-1.5 font-normal`} />
           </label>
           <label className="flex items-center gap-2 pb-2.5 text-[13.5px] text-slate-700"><input type="checkbox" name="insured" value="1" defaultChecked={insured} className="h-4 w-4 accent-[#124E50]" />Insurance checked</label>
+          <label className="flex items-center gap-2 pb-2.5 text-[13.5px] text-slate-700"><input type="checkbox" name="regulars" value="1" defaultChecked={regulars} className="h-4 w-4 accent-[#124E50]" />Our regulars only</label>
           <button className="rounded-[3px] bg-[#124E50] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90">Search</button>
         </form>
 

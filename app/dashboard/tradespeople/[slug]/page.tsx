@@ -4,11 +4,12 @@ import { notFound, redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { TRADERVERB_URL, tradeLabel } from '@/lib/trade-list';
+import { ShortlistPanel } from '@/components/dashboard/shortlist-button';
 
 export const metadata = { title: 'Tradesperson', robots: { index: false } };
 
 type Profile = {
-  slug: string; business_name: string; description: string | null; trade_slugs: string[]; town: string; coverage: string[];
+  id: string; jobs_completed: number; shortlisted: boolean; note: string; slug: string; business_name: string; description: string | null; trade_slugs: string[]; town: string; coverage: string[];
   phone: string; email: string; website: string | null; checked_id: boolean; checked_insurance: boolean; checked_address: boolean;
   featured: boolean; review_count: number; qualifications: string[];
   services: { title: string; description: string | null; price_pence: number | null }[];
@@ -65,6 +66,7 @@ export default async function TradespersonProfile({ params }: { params: { slug: 
                 {t.checked_address && <span className="rounded-[3px] bg-emerald-50 px-2 py-0.5 text-emerald-800">Address checked</span>}
                 {!t.checked_id && !t.checked_insurance && !t.checked_address && <span className="text-sm text-slate-600">No checks completed yet.</span>}
               </div>
+              {t.jobs_completed > 0 && <p className="mt-3 text-[13px] text-slate-600">{t.jobs_completed} job{t.jobs_completed === 1 ? '' : 's'} completed through Homeverb, confirmed by the letting agent.</p>}
               {t.qualifications.length > 0 && <p className="mt-3 text-[13px] text-slate-600">Qualifications they have added: {t.qualifications.join(', ')}.</p>}
               <p className="mt-2 text-[13px] text-slate-500">Ask to see insurance and qualifications yourself before you instruct anyone.</p></section>
             {t.services.length > 0 && (
@@ -98,7 +100,11 @@ export default async function TradespersonProfile({ params }: { params: { slug: 
               </div></section>
             <section className={card}><h2 className="mb-2 text-[15px] font-semibold text-slate-900">Need them for a job?</h2>
               <p className="mb-3 text-[13px] leading-relaxed text-slate-600">Post a {firstTrade} job and they and others covering the area can apply. You choose who to contact.</p>
-              <Link href="/dashboard/trade-jobs" className={btnAlt}>Post a job for a tradesperson</Link></section>
+              <div className="space-y-2">
+                <Link href="/dashboard/trade-jobs" className={btnAlt}>Post a job for a tradesperson</Link>
+                <Link href={`/dashboard/trade-jobs?${new URLSearchParams({ invite: t.id, name: t.business_name, ...(t.trade_slugs[0] ? { trade: t.trade_slugs[0] } : {}), ...(t.town ? { town: t.town } : {}) }).toString()}`} className={btnAlt}>Send a job to them only</Link>
+              </div></section>
+            <section className={card}><h2 className="mb-2 text-[15px] font-semibold text-slate-900">Our regulars</h2><ShortlistPanel key={`${t.shortlisted}`} traderId={t.id} on={t.shortlisted} note={t.note} /></section>
           </aside>
         </div>
         <p className="mt-5 max-w-3xl text-xs leading-relaxed text-slate-500">You contact tradespeople directly: Homeverb does not pass on or assign jobs, and does not check the work they do.</p>

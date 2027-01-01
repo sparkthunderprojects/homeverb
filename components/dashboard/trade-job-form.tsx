@@ -9,7 +9,8 @@ const field = 'w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2.5
 const label = 'block text-[12.5px] font-semibold text-slate-700';
 
 /** Post a job for tradespeople on the Contractor profile to apply for. The address stays private until a tradesperson is chosen. */
-export function TradeJobForm() {
+export type JobPrefill = { inviteId?: string; inviteName?: string; trade?: string; area?: string; town?: string };
+export function TradeJobForm({ prefill = {} }: { prefill?: JobPrefill }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -22,6 +23,7 @@ export function TradeJobForm() {
     const { data, error } = await createSupabaseBrowserClient().schema('traderverb').rpc('agent_post_job', {
       p_trade: String(f.get('trade')), p_title: String(f.get('title')), p_description: String(f.get('description')), p_outcode: area.outcode,
       p_town: String(f.get('town') || ''), p_needed: String(f.get('needed')), p_address: String(f.get('address') || ''),
+      p_invite: prefill.inviteId ?? null,
     });
     setBusy(false);
     if (error) { setErr(error.message.length < 160 ? error.message : 'Could not post the job. Check each field and try again.'); return; }
@@ -31,9 +33,10 @@ export function TradeJobForm() {
   }
   return (
     <form onSubmit={submit} className="space-y-3.5 rounded-[3px] border border-slate-200 bg-white p-5">
-      <h2 className="text-[15px] font-bold text-slate-900">Post a job</h2>
+      <h2 className="text-[15px] font-bold text-slate-900">{prefill.inviteId ? 'Send a job to one tradesperson' : 'Post a job'}</h2>
+      {prefill.inviteId && <p className="rounded-[3px] bg-emerald-50 p-3 text-[13px] text-emerald-900">This job goes only to <b>{prefill.inviteName || 'this tradesperson'}</b>. Nobody else can see it. <a href="/dashboard/trade-jobs" className="font-semibold underline underline-offset-4">Post to everyone instead</a></p>}
       <label className={label}>Trade
-        <select name="trade" required defaultValue="" className={`${field} mt-1.5 font-normal`}>
+        <select name="trade" required defaultValue={prefill.trade ?? ''} key={prefill.trade} className={`${field} mt-1.5 font-normal`}>
           <option value="" disabled>Choose a trade</option>
           {TRADE_LIST.map(([s, n]) => <option key={s} value={s}>{n}</option>)}
         </select>
@@ -46,10 +49,10 @@ export function TradeJobForm() {
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className={label}>Postcode
-          <input name="area" required maxLength={9} placeholder="LS6 2AB or LS6" className={`${field} mt-1.5 font-normal`} />
+          <input name="area" required maxLength={9} defaultValue={prefill.area} placeholder="LS6 2AB or LS6" className={`${field} mt-1.5 font-normal`} />
         </label>
         <label className={label}>Town (optional)
-          <input name="town" maxLength={80} placeholder="Leeds" className={`${field} mt-1.5 font-normal`} />
+          <input name="town" maxLength={80} defaultValue={prefill.town} placeholder="Leeds" className={`${field} mt-1.5 font-normal`} />
         </label>
       </div>
       <label className={label}>When is it needed
@@ -59,7 +62,7 @@ export function TradeJobForm() {
         <input name="address" maxLength={300} placeholder="Only shown to the tradesperson you choose" className={`${field} mt-1.5 font-normal`} />
       </label>
       {err && <p role="alert" className="rounded-[3px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">{err}</p>}
-      <button disabled={busy} className="w-full rounded-[3px] bg-[#124E50] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{busy ? 'Posting…' : 'Post job'}</button>
+      <button disabled={busy} className="w-full rounded-[3px] bg-[#124E50] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{busy ? 'Posting…' : prefill.inviteId ? 'Send job' : 'Post job'}</button>
       <p className="text-xs text-slate-500">Only the trade, area and description are shown to tradespeople. The exact address is shared only with the one you choose.</p>
     </form>
   );
@@ -84,4 +87,20 @@ export function CloseJobButton({ jobId, traderId, text, alt }: { jobId: string; 
       {err && <span className="text-xs text-red-700">{err}</span>}
     </>
   );
+}
+
+/** The agent confirms the chosen tradesperson did the job. Profiles count these as jobs completed through Homeverb. */
+export function CompleteJobButton({ jobId }: { jobId: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function go() {
+    if (!window.confirm('Confirm the chosen tradesperson completed this job? It adds to the number of jobs completed shown on their profile.')) return;
+    setBusy(true); setErr('');
+    const { error } = await createSupabaseBrowserClient().schema('traderverb').rpc('agent_complete_job', { p_job: jobId });
+    setBusy(false);
+    if (error) { setErr('Could not update the job.'); return; }
+    router.refresh();
+  }
+  return (<><button type="button" onClick={go} disabled={busy} className="rounded-[3px] bg-[#124E50] px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60">Confirm job completed</button>{err && <span className="text-xs text-red-700">{err}</span>}</>);
 }

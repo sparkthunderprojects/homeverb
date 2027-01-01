@@ -4,24 +4,30 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AgentNav } from '@/components/layout/agent-nav';
 import { TraderCard, type TraderRow } from '@/components/dashboard/trader-card';
-import { CloseJobButton, TradeJobForm } from '@/components/dashboard/trade-job-form';
-import { NEEDED, tradeLabel } from '@/lib/trade-list';
+import { CloseJobButton, CompleteJobButton, TradeJobForm, type JobPrefill } from '@/components/dashboard/trade-job-form';
+import { NEEDED, TRADE_LIST, tradeLabel } from '@/lib/trade-list';
 
 export const metadata = { title: 'Jobs for tradespeople', robots: { index: false } };
 
-type Job = { id: string; title: string; trade_slug: string; outcode: string; town: string; needed: string; description: string; address: string; status: string; created_at: string; applicants: number; chosen_trader: string | null };
+type Job = { id: string; title: string; trade_slug: string; outcode: string; town: string; needed: string; description: string; address: string; status: string; created_at: string; applicants: number; chosen_trader: string | null; completed_at: string | null; chosen_name: string | null; chosen_slug: string | null; invited_trader: string | null };
 type Applicant = TraderRow & { trader_id: string; message: string; price_pence: number | null; applied_at: string };
 
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const gbp = (p: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100);
 
-export default async function TradeJobsPage({ searchParams }: { searchParams: { job?: string } }) {
+export default async function TradeJobsPage({ searchParams }: { searchParams: { job?: string; invite?: string; name?: string; trade?: string; area?: string; town?: string } }) {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/dashboard/login');
   const { data: au } = await supabase.from('agent_users').select('agent_id').eq('id', user.id).maybeSingle();
   if (!au) redirect('/dashboard/claim');
 
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const prefill: JobPrefill = uuid.test(searchParams.invite || '') ? {
+    inviteId: searchParams.invite, inviteName: (searchParams.name || '').slice(0, 80),
+    trade: TRADE_LIST.some(([s]) => s === searchParams.trade) ? searchParams.trade : undefined,
+    area: (searchParams.area || '').slice(0, 9), town: (searchParams.town || '').slice(0, 80),
+  } : {};
   const tv = supabase.schema('traderverb');
   const { data: jobData, error } = await tv.rpc('agent_my_jobs');
   const jobs = (jobData || []) as Job[];
@@ -39,7 +45,7 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
 
         <div className="grid items-start gap-5 lg:grid-cols-[380px_1fr]">
           <div className="space-y-5">
-            <TradeJobForm />
+            <TradeJobForm key={prefill.inviteId ?? 'open'} prefill={prefill} />
             {jobs.length > 0 && (
               <div>
                 <h2 className="mb-2 text-[15px] font-bold text-slate-900">Your jobs</h2>
@@ -48,8 +54,8 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
                     <li key={j.id}>
                       <Link href={`/dashboard/trade-jobs?job=${j.id}`} className={`block rounded-[3px] bg-white px-3.5 py-3 ${current?.id === j.id ? 'border-2 border-[#124E50]' : 'border border-slate-200 hover:border-slate-300'}`}>
                         <span className="text-[14.5px] font-bold text-slate-900">{j.title}</span>
-                        <span className={`ml-2 rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold ${j.status === 'open' ? 'bg-emerald-50 text-emerald-800' : 'bg-orange-50 text-orange-800'}`}>{j.status === 'open' ? 'Open' : 'Closed'}</span>
-                        <span className="mt-1 block text-[12.5px] text-slate-500">{tradeLabel(j.trade_slug)} · {j.outcode} · {j.applicants} applied{j.chosen_trader ? ' · chosen' : ''}</span>
+                        <span className={`ml-2 rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold ${j.status === 'open' ? 'bg-emerald-50 text-emerald-800' : 'bg-orange-50 text-orange-800'}`}>{j.status === 'open' ? 'Open' : j.completed_at ? 'Completed' : 'Closed'}</span>
+                        <span className="mt-1 block text-[12.5px] text-slate-500">{tradeLabel(j.trade_slug)} · {j.outcode} · {j.invited_trader ? 'sent to one tradesperson' : `${j.applicants} applied`}{j.chosen_trader ? ' · chosen' : ''}</span>
                       </Link>
                     </li>
                   ))}
@@ -72,7 +78,13 @@ export default async function TradeJobsPage({ searchParams }: { searchParams: { 
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{current.description}</p>
                 {current.address && <p className="mt-2 text-[13px] text-slate-500">Address (private): {current.address}</p>}
-                {current.status === 'closed' && <p className="mt-3 text-sm font-semibold text-slate-600">This job is closed{current.chosen_trader ? '. You chose a tradesperson below.' : ' without choosing anyone.'}</p>}
+                {current.status === 'closed' && <p className="mt-3 text-sm font-semibold text-slate-600">This job is closed{current.chosen_trader ? `. You chose ${current.chosen_name || 'a tradesperson'}.` : ' without choosing anyone.'}{current.completed_at ? ` Completed, confirmed ${day(current.completed_at)}.` : ''}</p>}
+                {current.status === 'closed' && current.chosen_trader && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {!current.completed_at && <CompleteJobButton jobId={current.id} />}
+                    <Link href={`/dashboard/trade-jobs?${new URLSearchParams({ invite: current.chosen_trader, name: current.chosen_name || '', trade: current.trade_slug, area: current.outcode, town: current.town }).toString()}`} className="rounded-[3px] border border-[#124E50] px-3 py-2 text-[13px] font-semibold text-[#124E50] hover:bg-[#124E50]/5">Use them again</Link>
+                  </div>
+                )}
 
                 <div className="mt-5 space-y-3.5">
                   {applicants.length === 0 && <p className="rounded-[3px] border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">{current.status === 'open' ? 'Nobody has applied yet. Tradespeople who cover this area see the job and can apply.' : 'Nobody applied.'}</p>}

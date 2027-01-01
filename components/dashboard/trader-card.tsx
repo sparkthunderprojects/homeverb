@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { TRADERVERB_URL, tradeLabel } from '@/lib/trade-list';
+import { ShortlistButton } from '@/components/dashboard/shortlist-button';
 
 export type TraderRow = {
   slug: string; business_name: string; trade_slugs: string[]; town: string; coverage?: string[]; phone: string; email: string; website: string | null;
   checked_id: boolean; checked_insurance: boolean; checked_address: boolean; review_count: number; featured?: boolean;
+  id?: string; trader_id?: string; jobs_completed?: number; shortlisted?: boolean; note?: string;
 };
 
 const btnMain = 'inline-flex items-center rounded-[3px] bg-[#124E50] px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90';
@@ -26,13 +28,16 @@ export function TraderCard({ t, extra, children }: { t: TraderRow; extra?: React
         {t.checked_address && <span className="rounded-[3px] bg-emerald-50 px-2 py-0.5 text-emerald-800">Address checked</span>}
         {areas && <span className="rounded-[3px] bg-slate-100 px-2 py-0.5 text-slate-700">{areas}</span>}
       </div>
+      {(t.jobs_completed ?? 0) > 0 && <p className="text-[13px] text-slate-600">{t.jobs_completed} job{t.jobs_completed === 1 ? '' : 's'} completed through Homeverb, confirmed by the letting agent</p>}
       <p className="text-[13px] text-slate-600">{t.review_count > 0 ? `${t.review_count} review${t.review_count === 1 ? '' : 's'} on Traderverb` : 'No reviews yet'}</p>
+      {t.shortlisted && t.note && <p className="mt-2 rounded-[3px] bg-amber-50 px-3 py-2 text-[13px] text-amber-900">Your note: {t.note}</p>}
       {extra}
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         <a href={`tel:${t.phone.replace(/[^+\d]/g, '')}`} className={btnMain}>Call {t.phone}</a>
         <a href={`mailto:${t.email}`} className={btnAlt}>Email</a>
         <Link href={`/dashboard/tradespeople/${t.slug}`} className={btnAlt}>View profile</Link>
         <a href={`${TRADERVERB_URL}/traders/${t.slug}`} target="_blank" rel="noopener noreferrer" className={btnAlt}>View on Traderverb</a>
+        {t.shortlisted !== undefined && (t.id || t.trader_id) && <ShortlistButton traderId={(t.id || t.trader_id)!} on={t.shortlisted} />}
         {children}
       </div>
     </article>
