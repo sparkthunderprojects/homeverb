@@ -9,6 +9,7 @@ import { ShortlistPanel } from '@/components/dashboard/shortlist-button';
 export const metadata = { title: 'Tradesperson', robots: { index: false } };
 
 type Profile = {
+  start_from: string | null; documents: { kind: string; label: string; expires_on: string | null }[];
   id: string; jobs_completed: number; shortlisted: boolean; note: string; slug: string; business_name: string; description: string | null; trade_slugs: string[]; town: string; coverage: string[];
   phone: string; email: string; website: string | null; checked_id: boolean; checked_insurance: boolean; checked_address: boolean;
   featured: boolean; review_count: number; qualifications: string[];
@@ -19,6 +20,7 @@ type Profile = {
 const btnMain = 'block rounded-[3px] bg-[#124E50] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white hover:opacity-90';
 const btnAlt = 'block rounded-[3px] border border-[#124E50] px-3 py-2.5 text-center text-[13.5px] font-semibold text-[#124E50] hover:bg-[#124E50]/5';
 const card = 'rounded-[3px] border border-slate-200 bg-white p-5';
+const longDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const pounds = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 export default async function TradespersonProfile({ params }: { params: { slug: string } }) {
@@ -45,7 +47,7 @@ export default async function TradespersonProfile({ params }: { params: { slug: 
           {t.business_name}
           {t.featured && <span className="ml-3 rounded-[3px] border border-[#124E50] px-1.5 py-px align-middle text-xs font-bold text-[#124E50]">Paid listing</span>}
         </h1>
-        <p className="mt-1.5 mb-5 text-sm text-slate-600">{[t.town, trades.join(', '), "On Traderverb's Contractor profile"].filter(Boolean).join(' · ')}</p>
+        <p className="mt-1.5 mb-5 text-sm text-slate-600">{[t.town, trades.join(', '), "On Traderverb's Contractor profile", t.start_from ? `Can start from ${longDate(t.start_from)}` : ''].filter(Boolean).join(' · ')}</p>
 
         <div className="grid items-start gap-4 lg:grid-cols-[1fr_320px]">
           <div className="space-y-3.5">
@@ -67,7 +69,13 @@ export default async function TradespersonProfile({ params }: { params: { slug: 
                 {!t.checked_id && !t.checked_insurance && !t.checked_address && <span className="text-sm text-slate-600">No checks completed yet.</span>}
               </div>
               {t.jobs_completed > 0 && <p className="mt-3 text-[13px] text-slate-600">{t.jobs_completed} job{t.jobs_completed === 1 ? '' : 's'} completed through Homeverb, confirmed by the letting agent.</p>}
-              {t.qualifications.length > 0 && <p className="mt-3 text-[13px] text-slate-600">Qualifications they have added: {t.qualifications.join(', ')}.</p>}
+              {t.documents.length > 0 && (
+                <div className="mt-3 text-[13px] text-slate-600">
+                  <p className="font-semibold text-slate-700">Documents they have added</p>
+                  <ul className="mt-1 space-y-0.5">{t.documents.map((d, i) => <li key={i}>{d.label}{d.expires_on ? `, expires ${longDate(d.expires_on)}` : ', no expiry date given'}</li>)}</ul>
+                  <p className="mt-1 text-xs text-slate-500">Expiry dates are as entered by the tradesperson.</p>
+                </div>
+              )}
               <p className="mt-2 text-[13px] text-slate-500">Ask to see insurance and qualifications yourself before you instruct anyone.</p></section>
             {t.services.length > 0 && (
               <section className={card}><h2 className="mb-2 text-[15px] font-semibold text-slate-900">Fixed-price services</h2>

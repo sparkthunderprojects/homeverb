@@ -5,7 +5,7 @@ import { ShortlistButton } from '@/components/dashboard/shortlist-button';
 export type TraderRow = {
   slug: string; business_name: string; trade_slugs: string[]; town: string; coverage?: string[]; phone: string; email: string; website: string | null;
   checked_id: boolean; checked_insurance: boolean; checked_address: boolean; review_count: number; featured?: boolean;
-  id?: string; trader_id?: string; jobs_completed?: number; shortlisted?: boolean; note?: string;
+  id?: string; trader_id?: string; jobs_completed?: number; shortlisted?: boolean; note?: string; start_from?: string | null;
 };
 
 const btnMain = 'inline-flex items-center rounded-[3px] bg-[#124E50] px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90';
@@ -26,6 +26,7 @@ export function TraderCard({ t, extra, children }: { t: TraderRow; extra?: React
         {t.checked_id && <span className="rounded-[3px] bg-emerald-50 px-2 py-0.5 text-emerald-800">ID checked</span>}
         {t.checked_insurance && <span className="rounded-[3px] bg-emerald-50 px-2 py-0.5 text-emerald-800">Insurance checked</span>}
         {t.checked_address && <span className="rounded-[3px] bg-emerald-50 px-2 py-0.5 text-emerald-800">Address checked</span>}
+        {t.start_from && <span className="rounded-[3px] bg-sky-50 px-2 py-0.5 text-sky-900">Can start from {new Date(t.start_from + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>}
         {areas && <span className="rounded-[3px] bg-slate-100 px-2 py-0.5 text-slate-700">{areas}</span>}
       </div>
       {(t.jobs_completed ?? 0) > 0 && <p className="text-[13px] text-slate-600">{t.jobs_completed} job{t.jobs_completed === 1 ? '' : 's'} completed through Homeverb, confirmed by the letting agent</p>}
