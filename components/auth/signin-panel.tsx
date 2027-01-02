@@ -67,7 +67,7 @@ export function SignInPanel() {
       <button type="button" aria-label="Close sign in" tabIndex={-1} onClick={close}
         className={`absolute inset-0 h-full w-full cursor-default bg-slate-900/55 transition-opacity duration-200 motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`} />
       <aside role="dialog" aria-modal="true" aria-labelledby="signin-title"
-        className={`absolute inset-y-0 right-0 flex w-full flex-col bg-white px-6 py-7 sm:shadow-2xl transition-transform duration-200 motion-reduce:transition-none sm:max-w-[420px] sm:px-8 ${shown ? 'translate-x-0' : 'translate-x-full'}`}>
+        className={`absolute inset-y-0 right-0 flex w-full flex-col overflow-y-auto bg-white px-6 py-7 sm:shadow-2xl transition-transform duration-200 motion-reduce:transition-none sm:max-w-[420px] sm:px-8 ${shown ? 'translate-x-0' : 'translate-x-full'}`}>
         <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 rounded-[3px] p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#124E50]">
           <X className="h-5 w-5" />
         </button>
@@ -90,9 +90,11 @@ export function SignInPanel() {
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <p className="mt-auto border-t border-slate-200 pt-5 text-center text-sm text-slate-700">
+        <p className="mt-auto shrink-0 border-t border-slate-200 pt-5 text-center text-sm text-slate-700">
           Don&apos;t have an account? <a href="/signup" className="font-semibold text-[#124E50] underline underline-offset-4">Create an account</a>
         </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/signin-cottage.webp" alt="" aria-hidden="true" width={900} height={638} loading="lazy" className="mx-auto mt-3 hidden h-auto max-h-[200px] w-full shrink-0 object-contain [@media(min-height:680px)]:block" />
       </aside>
     </div>,
     document.body,
