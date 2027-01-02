@@ -10,7 +10,7 @@ export function NetworkStrip() {
       <div className="mx-auto max-w-7xl px-4 py-[34px] sm:px-6 lg:px-8">
         <div className="mb-[18px] flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-[17px] font-bold text-white">Our sites</p>
-          <p className="text-sm text-slate-400">Independent UK-built websites · <Link href="/our-sites" className="underline-offset-2 hover:text-white hover:underline">See all our sites</Link></p>
+          <p className="text-sm text-slate-400"><Link href="/our-sites" className="underline-offset-2 hover:text-white hover:underline">See all our sites</Link></p>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           <div>
