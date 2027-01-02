@@ -9,6 +9,15 @@ export async function POST(request: Request) {
   const wanted = (formData.get('redirect') as string) || '';
   const redirectPath = wanted.startsWith('/') && !wanted.startsWith('//') ? wanted : '/account';
 
+  // The sign-in panel asks for JSON so it can show errors without leaving the page; the /login form still gets redirects.
+  const wantsJson = (request.headers.get('accept') || '').includes('application/json');
+  const fail = (message: string) => {
+    if (wantsJson) return NextResponse.json({ ok: false, error: message }, { status: 401 });
+    const url = new URL('/login', request.url);
+    url.searchParams.set('error', message);
+    return NextResponse.redirect(url, { status: 302 });
+  };
+
   const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -16,11 +25,7 @@ export async function POST(request: Request) {
     password,
   });
 
-  if (error || !data.user) {
-    const url = new URL('/login', request.url);
-    url.searchParams.set('error', 'Invalid email or password');
-    return NextResponse.redirect(url, { status: 302 });
-  }
+  if (error || !data.user) return fail('Invalid email or password');
 
   // Check if this user is actually an agent or admin — they should use their own login
   const { data: agentUser } = await supabase
@@ -38,11 +43,10 @@ export async function POST(request: Request) {
   if (agentUser || adminUser) {
     // Sign out and redirect back with error
     await supabase.auth.signOut();
-    const url = new URL('/login', request.url);
-    url.searchParams.set('error', 'Please use the correct login page for your account type');
-    return NextResponse.redirect(url, { status: 302 });
+    return fail('Please use the correct login page for your account type');
   }
 
+  if (wantsJson) return NextResponse.json({ ok: true });
   const url = new URL(redirectPath, request.url);
   return NextResponse.redirect(url, { status: 302 });
 }

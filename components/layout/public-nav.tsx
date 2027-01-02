@@ -3,6 +3,7 @@ import { NavDrawerButtons } from '@/components/layout/nav-drawer-buttons';
 import { HomeverbLogo } from '@/components/brand/logo';
 import { MobileMenu } from '@/components/layout/mobile-menu';
 import { AccountLink } from '@/components/layout/account-link';
+import { SignInPanel } from '@/components/auth/signin-panel';
 
 const link = 'rounded-md px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white';
 
@@ -31,7 +32,7 @@ export function PublicNav({ wide = false }: { wide?: boolean } = {}) {
         </nav>
         <div className="ml-auto flex items-center sm:ml-0 md:hidden"><NavDrawerButtons /><MobileMenu /></div>
       </div>
-
+      <SignInPanel />
     </header>
   );
 }
