@@ -11,12 +11,13 @@ export function PublicNav({ wide = false }: { wide?: boolean } = {}) {
   return (
     <header className="sticky top-0 z-40 bg-[#124E50] text-white shadow-md">
       <div className={`mx-auto flex h-16 items-center gap-4 px-4 sm:px-6 lg:px-8 ${wide ? 'max-w-[1440px]' : 'max-w-7xl'}`}>
-        <Link href="/" className="flex shrink-0 items-center" aria-label="Homeverb home">
-          <HomeverbLogo tone="light" height={30} />
-        </Link>
+        <div className="flex flex-1 items-center">
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Homeverb home">
+            <HomeverbLogo tone="light" height={30} />
+          </Link>
+        </div>
 
-
-        <nav className="ml-auto hidden items-center gap-0.5 text-sm md:flex">
+        <nav className="hidden items-center gap-0.5 text-sm md:flex" aria-label="Main">
           <Link href="/properties?listing_type=sale" className={link}>Buy</Link>
           <Link href="/properties?listing_type=rent" className={link}>Rent</Link>
           <Link href="/student" className={link}>Student</Link>
@@ -27,10 +28,12 @@ export function PublicNav({ wide = false }: { wide?: boolean } = {}) {
           <Link href="/estate-agents" className={link}>Agents</Link>
           <Link href="/guides" className={`${link} hidden lg:inline-block`}>Guides</Link>
           <Link href="/mortgage-calculator" className={`${link} hidden lg:inline-block`}>Mortgages</Link>
+        </nav>
+        <div className="hidden flex-1 items-center justify-end gap-0.5 text-sm md:flex">
           <NavDrawerButtons className="ml-1" />
           <AccountLink className={link} />
-        </nav>
-        <div className="ml-auto flex items-center sm:ml-0 md:hidden"><NavDrawerButtons /><MobileMenu /></div>
+        </div>
+        <div className="flex flex-1 items-center justify-end md:hidden"><NavDrawerButtons /><MobileMenu /></div>
       </div>
       <SignInPanel />
     </header>
