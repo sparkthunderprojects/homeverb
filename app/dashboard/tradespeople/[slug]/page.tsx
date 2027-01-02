@@ -9,7 +9,7 @@ import { ShortlistPanel } from '@/components/dashboard/shortlist-button';
 export const metadata = { title: 'Tradesperson', robots: { index: false } };
 
 type Profile = {
-  start_from: string | null; documents: { kind: string; label: string; expires_on: string | null }[];
+  start_from: string | null; documents: { kind: string; label: string; expires_on: string | null; scheme?: string | null; reference?: string | null; seen_on?: string | null }[];
   id: string; jobs_completed: number; shortlisted: boolean; note: string; slug: string; business_name: string; description: string | null; trade_slugs: string[]; town: string; coverage: string[];
   phone: string; email: string; website: string | null; checked_id: boolean; checked_insurance: boolean; checked_address: boolean;
   featured: boolean; review_count: number; qualifications: string[];
@@ -20,6 +20,13 @@ type Profile = {
 const btnMain = 'block rounded-[3px] bg-[#124E50] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white hover:opacity-90';
 const btnAlt = 'block rounded-[3px] border border-[#124E50] px-3 py-2.5 text-center text-[13.5px] font-semibold text-[#124E50] hover:bg-[#124E50]/5';
 const card = 'rounded-[3px] border border-slate-200 bg-white p-5';
+const SCHEMES: Record<string, { name: string; register?: string }> = {
+  pli: { name: 'Public liability insurance' },
+  gas_safe: { name: 'Gas Safe', register: 'https://www.gassaferegister.co.uk' },
+  niceic: { name: 'NICEIC', register: 'https://www.niceic.com' },
+  napit: { name: 'NAPIT', register: 'https://www.napit.org.uk' },
+  other: { name: 'Other scheme' },
+};
 const longDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const pounds = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
@@ -71,9 +78,21 @@ export default async function TradespersonProfile({ params }: { params: { slug: 
               {t.jobs_completed > 0 && <p className="mt-3 text-[13px] text-slate-600">{t.jobs_completed} job{t.jobs_completed === 1 ? '' : 's'} completed through Homeverb, confirmed by the letting agent.</p>}
               {t.documents.length > 0 && (
                 <div className="mt-3 text-[13px] text-slate-600">
-                  <p className="font-semibold text-slate-700">Documents they have added</p>
-                  <ul className="mt-1 space-y-0.5">{t.documents.map((d, i) => <li key={i}>{d.label}{d.expires_on ? `, expires ${longDate(d.expires_on)}` : ', no expiry date given'}</li>)}</ul>
-                  <p className="mt-1 text-xs text-slate-500">Expiry dates are as entered by the tradesperson.</p>
+                  <p className="font-semibold text-slate-700">Certificates and insurance</p>
+                  <ul className="mt-1.5 space-y-2">{t.documents.map((d, i) => {
+                    const sc = d.scheme ? SCHEMES[d.scheme] : undefined;
+                    return (
+                      <li key={i} className="rounded-[3px] border border-slate-200 px-3 py-2">
+                        <span className="font-semibold text-slate-800">{sc ? sc.name : d.label}</span>
+                        {sc && d.label && <span className="text-slate-600"> · {d.label}</span>}
+                        <span className="mt-0.5 block text-slate-600">
+                          {[d.reference ? `Number ${d.reference}` : '', d.seen_on ? `Certificate seen ${longDate(d.seen_on)}` : 'Approved by Traderverb', d.expires_on ? `Expires ${longDate(d.expires_on)}` : 'No expiry date given'].filter(Boolean).join(' · ')}
+                        </span>
+                        {sc?.register && d.reference && <a href={sc.register} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-block text-[#124E50] underline underline-offset-2">Check the number on the {sc.name} register</a>}
+                      </li>
+                    );
+                  })}</ul>
+                  <p className="mt-2 text-xs text-slate-500">Certificate seen means the Traderverb team looked at the document. It is not a check made by the scheme itself. Numbers and expiry dates are as entered by the tradesperson.</p>
                 </div>
               )}
               <p className="mt-2 text-[13px] text-slate-500">Ask to see insurance and qualifications yourself before you instruct anyone.</p></section>
