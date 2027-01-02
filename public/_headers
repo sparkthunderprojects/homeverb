@@ -1,0 +1,11 @@
+# Browser protections for pages that Cloudflare serves as ready-made files.
+# (Pages generated on request get the same headers from next.config.js.)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+# The embeddable house-price widget is meant to be shown inside other sites.
+/embed/*
+  ! X-Frame-Options
