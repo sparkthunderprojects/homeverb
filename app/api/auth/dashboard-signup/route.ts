@@ -15,7 +15,10 @@ export async function POST(request: Request) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name, phone, role: 'agent' } },
+    options: {
+      data: { full_name: name, phone, role: 'agent' },
+      emailRedirectTo: `${new URL(request.url).origin}/api/auth/callback?next=${encodeURIComponent('/dashboard/claim' + (/^[0-9a-f-]{36}$/i.test(agency) ? `?agency=${agency}` : ''))}`,
+    },
   });
 
   if (error || !data.user) {

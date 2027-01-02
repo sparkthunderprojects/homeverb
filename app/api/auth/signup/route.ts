@@ -12,6 +12,7 @@ export async function POST(request: Request) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
+    options: { emailRedirectTo: `${new URL(request.url).origin}/api/auth/callback?next=/account` },
   });
 
   if (error || !data.user) {
