@@ -12,6 +12,17 @@ const BOT_UA = /bot|crawl|spider|slurp|scrape|fetch|scan|python|curl|wget|httpcl
 const SEARCH_BOT = /googlebot|google-inspectiontool|bingbot|applebot\/|duckduckbot/i;
 const SEARCH_SPACES = ['/properties', '/estate-agents', '/commercial/properties', '/student', '/sold-prices', '/mortgage-brokers', '/conveyancers'];
 
+// Browser protections. next.config.js and public/_headers cover API and file responses, but pages built on request go through here.
+// The embeddable house-price widget (/embed/...) is meant to be framed by other sites, so it gets no frame rule.
+function secure(res: NextResponse, path: string) {
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=()');
+  res.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  if (!path.startsWith('/embed/')) res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  return res;
+}
+
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
@@ -78,9 +89,9 @@ export async function middleware(request: NextRequest) {
   // Only the signed-in areas need a session check (it costs a call to the auth service).
   // Public pages skip it entirely, which is most of the traffic.
   const needsSession = ['/dashboard', '/admin', '/broker', '/account'].some((p) => path === p || path.startsWith(`${p}/`));
-  if (!needsSession) return NextResponse.next();
+  if (!needsSession) return secure(NextResponse.next(), path);
 
-  return await updateSession(request);
+  return secure(await updateSession(request), path);
 }
 
 export const config = {
